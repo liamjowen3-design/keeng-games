@@ -1,5 +1,0 @@
-A &#38;quot; B
-C &QUOT; D
-E \" H
-F ' J
-G &nbsp; K
