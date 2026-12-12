@@ -1,0 +1,2133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Marble Realms - a spectator marble battle simulation</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#2a1f13;color:#f6ecd2;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100%}
+#topbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:6px 10px;background:#3b2c1a;border-bottom:3px solid #2b1d10}
+.brand{font-weight:900;font-size:18px;letter-spacing:.5px;display:flex;align-items:center;gap:8px;color:#ffd166}
+.logo{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 8%,#7bdff2 25%,#3a86ff 60%,#123a7a 100%);box-shadow:0 0 8px #3a86ff}
+.info{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:800;font-size:13px}
+.phase{padding:3px 8px;border-radius:6px;background:#2a3a4d;color:#fff}
+.phase.battle{background:#b5172b}.phase.pinboard{background:#6b3fd1}.phase.result{background:#b88600}.phase.map{background:#1f7a52}
+.spect{padding:3px 8px;border-radius:6px;background:#f6ecd2;color:#1f4f8f;border:2px solid #2b1d10}
+.muted{color:#cdb88f}.card .muted{color:#6b5636}
+.controls{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;align-items:center}
+button{font:inherit;font-weight:800;font-size:13px;color:#2b1d10;background:#e8d8b5;border:2px solid #2b1d10;border-radius:8px;padding:6px 10px;cursor:pointer;min-height:34px}
+button:hover{background:#f6ecd2}
+button.on{background:#9b2f22;color:#fff;border-color:#2b1d10}
+.speeds{display:flex;gap:3px;align-items:center}
+.speeds .lbl{font-size:11px;color:#9fb3c8;margin-right:2px}
+#main{flex:1;display:flex;min-height:0}
+#stage{flex:1;position:relative;min-width:0;min-height:0}
+#cv{position:absolute;left:0;top:0;display:block}
+#side{width:250px;background:#e8d8b5;color:#2b1d10;border-left:3px solid #2b1d10;overflow-y:auto;padding:8px 10px}
+#side h3{margin:6px 0;font-size:13px;letter-spacing:1px;color:#9b2f22;text-transform:uppercase}
+.row{display:flex;align-items:center;gap:7px;padding:5px 4px;border-bottom:1px solid #cdb88f}
+.row.dead{opacity:.45}
+.sw{width:14px;height:14px;border-radius:50%;flex:none;border:2px solid #2b1d10;box-shadow:inset -3px -3px 4px rgba(0,0,0,.4),inset 2px 2px 3px rgba(255,255,255,.5)}
+.nm{flex:1;min-width:0;font-size:12.5px;line-height:1.2}
+.nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#2b1d10!important;text-decoration:underline;text-decoration-thickness:3px}
+.nm small.royal{color:#7a4a00;white-space:normal;font-weight:700}.nm small{color:#4a3a22;font-size:11px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hpb{width:58px;height:14px;background:#2b1d10;border-radius:4px;position:relative;overflow:hidden;flex:none}
+.hpb i{position:absolute;left:0;top:0;bottom:0;background:#4ade80}
+.hpb em{position:absolute;inset:0;font-size:10px;font-style:normal;font-weight:800;text-align:center;line-height:14px;text-shadow:0 0 3px #000}
+#log{list-style:none;margin:0;padding:0;font-size:12px}
+#log li{border-left:5px solid #888;padding:4px 6px;margin:3px 0;background:#f6ecd2;color:#2b1d10;border-radius:0 6px 6px 0;line-height:1.3}
+#toasts{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;opacity:.96;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:min(560px,94%)}
+.toast{background:rgba(246,236,210,.97);color:#2b1d10;border:3px solid #ffd166;border-radius:12px;padding:8px 14px;text-align:center;transition:opacity .5s, transform .5s;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.toast b{display:block;font-size:14px;text-shadow:0 0 2px #2b1d10}.toast span{font-size:12.5px;color:#2b1d10}
+.toast.camp{padding:12px 18px}.toast.camp b{font-size:19px}.toast.camp span{font-size:15px;font-weight:700}
+.toast.out{opacity:0;transform:translateY(10px)}
+.modal{position:fixed;inset:0;background:rgba(3,6,10,.78);display:flex;align-items:center;justify-content:center;z-index:10;padding:12px}
+.modal.hidden{display:none}
+.card{background:#f3e7c9;color:#2b1d10;border:4px solid #2b1d10;border-radius:16px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.card h2{margin:0 0 8px;color:#9b2f22;font-family:Georgia,serif}
+.card p,.card li{font-size:14.5px;line-height:1.45}
+.card ul{padding-left:20px;margin:8px 0}
+.card .big{font-size:16px;font-weight:800;color:#1f4f8f}
+.card .btns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
+.card .go{background:#1e8f3e;border-color:#2b1d10;color:#fff}
+#basePick{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#basePick button{min-width:44px}
+ol.elim{font-size:13px;color:#4a3a22}
+@media (max-width:760px){
+  #main{flex-direction:column}
+  #side{width:auto;height:34vh;border-left:none;border-top:2px solid #263547}
+  .brand{font-size:16px}
+  button{padding:5px 8px;font-size:12px;min-height:32px}
+  .controls{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="brand"><span class="logo"></span>Marble Realms</div>
+    <div class="info"><span id="roundLbl">Round 1</span><span id="phaseLbl" class="phase map">MAP</span><span id="kingdomsLbl" class="muted"></span><span class="spect" title="Nobody controls the marbles">&#128065; Spectator only</span></div>
+    <div class="controls">
+      <button id="btnPause" title="Pause / resume playback (Space)">&#9208; Pause</button>
+      <div class="speeds" role="group" aria-label="Playback speed"><span class="lbl">Speed</span><button data-speed="0.5">0.5x</button><button data-speed="1" class="on">1x</button><button data-speed="2">2x</button><button data-speed="4">4x</button></div>
+      <button id="btnSound">&#128266; Sound</button>
+      <button id="btnHelp">&#10067; How it works</button>
+      <button id="btnNew">&#10227; New Sim</button>
+    </div>
+  </header>
+  <main id="main">
+    <div id="stage"><canvas id="cv"></canvas><div id="toasts"></div></div>
+    <aside id="side"><h3>Kingdoms</h3><div id="standings"></div><h3>Event Log</h3><ol id="log"></ol></aside>
+  </main>
+</div>
+
+<div id="tutorial" class="modal">
+  <div class="card">
+    <h2>&#128065; Welcome to Marble Realms</h2>
+    <p class="big">This is a spectator-only simulation. Nobody controls anything here: you just sit back and watch!</p>
+    <ul>
+      <li><b>Kingdoms:</b> 2 to 12 kingdoms each rule a castle on a big parchment map. More kingdoms means a much bigger map.</li>
+      <li><b>Army balls:</b> each army is a bouncing ball that rolls all over the map, bouncing off the map edge and crossing any border. The name under it is its <b>crowned Ruler</b> (King, Queen, Prince, Princess or Commander), or its strongest marble if the Ruler falls.</li>
+      <li><b>Battles:</b> two army balls bumping = a field battle. A ball bumping an enemy castle = a <b>castle siege</b>: smash the gate, pour into the courtyard and hit the keep! Every marble spins with its weapon sticking out, and it attacks <b>only when its weapon or body physically touches</b> an enemy. Then it bounces away and keeps rolling.</li>
+      <li><b>Royal upgrades:</b> only the Ruler upgrades the kingdom. When the Ruler levels up or wins an upgrade, it becomes a <b>Royal Decree</b> for the whole army. Castles never upgrade.</li>
+      <li><b>Shrinking arena:</b> the arena is sized to how many marbles are fighting, and the walls slide inward as marbles get knocked out, so final duels end fast.</li>
+      <li><b>Growing up:</b> marbles earn XP, level up, get a random name at Lv.2 and a 50/50 gear path.</li>
+      <li><b>Pin-Board:</b> after rounds 5, 10, 15 and so on, every surviving marble drops through the pins. The slot it lands in is its upgrade.</li>
+      <li><b>Bandit camps:</b> the marble that wrecks a camp wins an upgrade.</li>
+      <li>When a tower falls, that kingdom is out. The last kingdom standing is the <b>Simulation Result</b>.</li>
+    </ul>
+    <p class="muted">Pause, speed (0.5x / 1x / 2x / 4x) and sound only change how you watch. They never change what happens.</p>
+    <div class="btns"><button id="tutStart" class="go">&#9654; Start Watching</button></div>
+  </div>
+</div>
+
+<div id="newSim" class="modal hidden">
+  <div class="card">
+    <h2>&#10227; New Simulation</h2>
+    <p>How many bases (kingdoms)? Pick a number or let the simulation roll one. More bases make a bigger map.</p>
+    <div id="basePick"></div>
+    <div class="btns"><button id="newCancel">Cancel</button><button id="newGo" class="go">&#9654; Start New Simulation</button></div>
+  </div>
+</div>
+
+<div id="result" class="modal hidden">
+  <div class="card">
+    <h2>&#127942; Simulation Result</h2>
+    <h3 id="resTitle"></h3>
+    <div id="resBody"></div>
+    <div class="btns"><button id="resNew">New Simulation...</button><button id="resAgain" class="go">&#9654; Watch Again (same size)</button></div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   MARBLE REALMS - SIM_CONFIG   (the ONE easy-to-edit data block)
+   Every stat, chance, timer and size that shapes the simulation is here.
+   Change a number, save, reload the page - that's it!
+   ===================================================================== */
+const SIM_CONFIG = {
+  // ---------- BASE COUNT ----------
+  // A new simulation picks a random number of bases (kingdoms) in this range,
+  // unless a count is picked in the "New Sim" window. One base = one kingdom.
+  bases: { min: 2, max: 12 },
+
+  // ---------- MAP SCALING ----------
+  map: {
+    widthBase: 1300,       // map width before adding bases (world units)
+    widthPerBase: 220,     // extra width per base -> more bases = MUCH bigger map
+    objScalePerBase: 0.06, // castles & army balls also grow 6% per extra kingdom so big maps stay readable
+    aspect: 0.62,          // map height = width * aspect
+    baseRadius: 58,        // size of each kingdom tower on the map
+    minBaseGap: 150,        // empty space kept between two towers (no overlap)
+    edgeMargin: 90,        // towers stay this far from the outer walls
+    territoryCell: 12,     // resolution of the colored kingdom areas
+    armySpeed: 165,        // army ball speed on the map
+    armySpeedPerBase: 12,   // bigger maps -> slightly faster army balls
+    armyBallMin: 24, armyBallPerUnit: 1.8, armyBallMax: 42, // ball size grows with army size
+    hopHeight: 12, hopRate: 3.2,   // the bouncy "hop" look of army balls
+    wallJitterDeg: 9,      // small random angle on each outer-wall bounce (stops endless loops)
+    minAxisFrac: 0.22,     // balls always keep some sideways AND up/down motion
+    battleCooldown: 2.5,   // seconds a ball ignores new fights right after a battle
+    stallBoostAfter: 20, stallBoostMult: 1.6, // nothing bumped for a while? balls roll faster
+    // hand-inked parchment decorations
+    extraRoads: 0.35,      // extra roads beyond the ones that link every castle
+    forestsPerBase: 3,     // pine forest clusters per kingdom
+    mountainsPerBase: 1.2, // mountain ridges per kingdom
+    parchment: '#e8d8b5', parchmentDark: '#dcc89e', ink: '#2b1d10', road: '#c9a46a'
+  },
+
+  // ---------- FACTIONS (up to 12) ----------
+  factions: [
+    { name: 'Crimson Dominion', color: '#e8262f' },
+    { name: 'Azure Covenant',   color: '#1f6fff' },
+    { name: 'Verdant Reach',    color: '#1e8f3e' },
+    { name: 'Sunhold',          color: '#ffc81a' },
+    { name: 'Violet Spire',     color: '#8a3ffc' },
+    { name: 'Ember March',      color: '#ff7a00' },
+    { name: 'Frost Hollow',     color: '#4fd1ff' },
+    { name: 'Jade Tide',        color: '#00b894' },
+    { name: 'Rose Bastion',     color: '#ff3d9a' },
+    { name: 'Lime Lanterns',    color: '#8be000' },
+    { name: 'Copper Fang',      color: '#a0522d' },
+    { name: 'Moonveil',         color: '#f2f2f2' }
+  ],
+
+  // Commanders get one of these names at the start of every simulation
+  commanderNames: ['Aurelion', 'Brakka', 'Calyx', 'Dorvain', 'Elowen', 'Fenrik', 'Galora', 'Haskel',
+    'Isolde', 'Jorund', 'Kestra', 'Lumen', 'Mavrin', 'Nyssa', 'Orrin', 'Pellam', 'Quillan', 'Rhosk',
+    'Sablewyn', 'Tamsin', 'Ulrik', 'Vesna', 'Wrenna', 'Zephyrus'],
+
+  // Every ruler gets a royal title in front of its name (e.g. "Queen Elowen")
+  rulerTitles: ['King', 'Queen', 'Prince', 'Princess', 'Commander'],
+
+  // ROYAL UPGRADES: only the Ruler upgrades the kingdom. Its level-ups and its own
+  // upgrades (pin-board / bandit camp) become Royal Decrees for the WHOLE army.
+  // Castles/towers never upgrade.
+  royal: {
+    perKingLevel: { hp: 0.04, dmg: 0.03 }, // every Ruler level = +4% HP & +3% damage for every marble in the kingdom
+    decreeFrac: 1.0                        // Ruler's upgrades apply to the whole army at 100% strength
+  },
+
+  // Level-2 marbles get a unique random name built from these pieces
+  names: {
+    start: ['Bo', 'Ka', 'Ri', 'Zu', 'Mo', 'Ta', 'Fi', 'Lu', 'Gro', 'Ve', 'Pip', 'Dax', 'Nim', 'Sar', 'Tor',
+      'Quin', 'Mira', 'Jex', 'Ola', 'Bri', 'Kel', 'Rav', 'Yu', 'Hal', 'Ost', 'Fen', 'Cor', 'Wil'],
+    end: ['rin', 'dor', 'bo', 'lix', 'na', 'th', 'ka', 'mo', 'zle', 'ra', 'tt', 'vek', 'lo', 'sha', 'ndo',
+      'by', 'ric', 'x', 'mund', 'ette', 'gar', 'wyn', 'ly', 'sk']
+  },
+
+  // ---------- STARTING ARMY ----------
+  start: { squad: ['swordsman', 'archer', 'spearman', 'shield'] }, // + 1 Commander (golden helmet)
+
+  // ---------- MARBLE CLASSES ----------
+  // hp = max health, dmg = damage per hit, cd = attack cooldown (seconds),
+  // speed = bounce speed, range = archer arrow distance / mage blast radius,
+  // reach = how far the orbiting weapon sticks out past the marble's rim (the weapon is a real hitbox),
+  // spin = the marble's natural spin speed (radians/second) - its weapon sweeps around with it,
+  // armor = fraction of damage blocked (negative = takes extra), radius = marble size
+  units: {
+    commander: { name: 'Ruler',          hp: 240, dmg: 22, cd: 0.80, speed: 150, range: 0,   reach: 16, armor: 0.25,  radius: 17, spin: 2.2, trait: 'Golden crown. Rally: allies hit 10% harder while the Ruler lives. Its upgrades power up the whole army.' },
+    swordsman: { name: 'Swordsman',      hp: 95,  dmg: 11, cd: 0.50, speed: 195, range: 0,   reach: 14, armor: 0,     radius: 12, spin: 3.4, trait: 'Fast melee - quick spinning slashes.' },
+    archer:    { name: 'Archer',         hp: 70,  dmg: 9,  cd: 0.85, speed: 165, range: 240, reach: 7,  armor: 0,     radius: 11, spin: 1.6, trait: 'On contact also looses an arrow that flies on through the target (range = arrow distance).' },
+    spearman:  { name: 'Spearman',       hp: 115, dmg: 13, cd: 0.75, speed: 165, range: 0,   reach: 24, armor: 0.05,  radius: 12.5, spin: 2.0, trait: 'Long spear/halberd sweeps a wide circle.' },
+    axeman:    { name: 'Axeman',         hp: 180, dmg: 22, cd: 1.15, speed: 130, range: 0,   reach: 15, armor: 0.10,  radius: 15, spin: 1.8, trait: 'Heavy blows that cleave nearby enemies.' },
+    shield:    { name: 'Shield Footman', hp: 210, dmg: 8,  cd: 0.85, speed: 120, range: 0,   reach: 9,  armor: 0.40,  radius: 15, spin: 1.4, trait: 'High armor tank.' },
+    mage:      { name: 'Mage',           hp: 75,  dmg: 15, cd: 1.25, speed: 140, range: 70,  reach: 12, armor: 0,     radius: 12, spin: 1.6, trait: 'On contact, a magic blast splashes enemies within range.' },
+    knight:    { name: 'Knight',         hp: 230, dmg: 19, cd: 0.85, speed: 175, range: 0,   reach: 17, armor: 0.30,  radius: 16, spin: 2.4, trait: 'Elite. First hit each battle is a 1.6x Charge.' },
+    berserker: { name: 'Berserker',      hp: 150, dmg: 20, cd: 0.60, speed: 185, range: 0,   reach: 14, armor: -0.10, radius: 14, spin: 4.0, trait: 'Spins fastest; hits harder the more hurt it is; low armor.' },
+    bandit:    { name: 'Bandit',         hp: 70,  dmg: 9,  cd: 0.80, speed: 150, range: 0,   reach: 10, armor: 0,     radius: 12, spin: 2.6, trait: 'Camp guard.' }
+  },
+  armorCap: 0.7,
+
+  // ---------- 50/50 BRANCHES (picked at Level 2, boosted again on Lv 4, 6) ----------
+  branchChance: 0.5, // chance of path A (the rest go path B)
+  branches: {
+    commander: { A: { name: 'Royal Greatsword', dmgMult: 1.2, reachAdd: 3 },  B: { name: 'Gilded Aegis', armorAdd: 0.08, hpMult: 1.15 } },
+    swordsman: { A: { name: 'Dual Swords', cdMult: 0.75 },                     B: { name: 'Longer Sword', reachAdd: 7, dmgMult: 1.15 } },
+    archer:    { A: { name: 'Longer Bow', rangeMult: 1.35, reachAdd: 3 },      B: { name: 'Faster Short Bow', cdMult: 0.7 } },
+    spearman:  { A: { name: 'Longer Spear', reachAdd: 8, dmgMult: 1.1 },       B: { name: 'Spear + Small Shield', armorAdd: 0.15, hpMult: 1.1 } },
+    axeman:    { A: { name: 'Big Two-Handed Axe', dmgMult: 1.35, reachAdd: 3 }, B: { name: 'Dual Hand Axes', cdMult: 0.7 } },
+    shield:    { A: { name: 'Bigger Shield', armorAdd: 0.15, hpMult: 1.15 },   B: { name: 'Better Sword', dmgMult: 1.5 } },
+    mage:      { A: { name: 'Longer Staff', rangeMult: 1.35, reachAdd: 4 },    B: { name: 'Dual-Orb Style', cdMult: 0.7 } },
+    knight:    { A: { name: 'Heavier Armor', armorAdd: 0.12, hpMult: 1.15 },   B: { name: 'Longer Weapon (Lance)', reachAdd: 8, dmgMult: 1.15 } },
+    berserker: { A: { name: 'Dual Axes', cdMult: 0.72 },                       B: { name: 'One Large Axe', dmgMult: 1.4, reachAdd: 3 } }
+  },
+
+  // ---------- LEVELING ----------
+  leveling: {
+    xpForLevel: [0, 0, 35, 90, 170, 280, 420, 600], // total XP needed to reach Lv1..Lv7 (max)
+    perLevel: { hp: 0.12, dmg: 0.10, cdMult: 0.97, reach: 0.8 }, // every level always improves stats
+    branchAtLevel: 2, nameAtLevel: 2,
+    branchEnhance: 0.5,   // on Lv 4, 6 the chosen path gets +50% of its bonus again
+    healOnLevel: 0.25,
+    xpPerDamage: 1, xpPerKill: 15, xpPerBaseDamage: 0.25,
+    maxReach: 36
+  },
+
+  // ---------- ROUNDS & DIFFICULTY ----------
+  rounds: {
+    baseHp: 2200,             // tower health of every kingdom
+    battleMaxTime: 32,        // seconds before a battle round times out
+    battleEndPause: 1.6,      // seconds the round result stays on screen
+    overrunTime: 5,           // army battle: winners keep bouncing into the enemy gate this long
+    healAfterBattle: 0.3,     // survivors heal 30% of max HP after each round
+    gateDamageMult: 0.5,      // army battles: hits on the far gate damage that kingdom's tower at 50%
+    baseDamagePerRound: 0.05, // tower damage grows +5% every round (round difficulty)
+    suddenDeathRound: 45, suddenDeathMult: 2.5,
+    garrisonSize: 4, garrisonPerRounds: 8, // defenders when an army ball hits an enemy tower
+    garrisonClasses: ['shield', 'archer', 'swordsman', 'spearman'],
+    reinforcePerRound: 1, reinforceExtraEvery: 8, maxArmy: 9,
+    unlockRound: { swordsman: 0, archer: 0, spearman: 0, shield: 2, axeman: 3, mage: 5, berserker: 6, knight: 9 },
+    classWeights: { swordsman: 4, archer: 3, spearman: 3, shield: 2, axeman: 2, mage: 2, berserker: 2, knight: 1 }
+  },
+
+  // ---------- BATTLE ARENA ----------
+  arena: {
+    w: 1000, h: 600, towerRadius: 58, campRadius: 48, // w/h = reference size (used only if dynamic sizing is off)
+    // DYNAMIC WAR ARENA: the arena grows with the number of marbles at war and
+    // smoothly shrinks inward as marbles are knocked out (walls push marbles inside).
+    dynamicSize: true,
+    sizeBaseW: 300,      // arena width before counting marbles
+    sizePerMarble: 30,   // extra width for every marble still fighting
+    sizeMinW: 460,       // smallest arena (final 1v1 duels)
+    sizeMaxW: 1300,      // biggest arena (huge wars)
+    sizeAspect: 0.6,     // arena height = width * aspect
+    sizeLerp: 1.4,       // how quickly walls slide toward the new size (per second)
+    spawnDepth: 0.22, launchSpreadDeg: 55, speedScale: 1.2,
+    wallJitterDeg: 10, minAxisFrac: 0.25,
+    arrowSpeed: 620, pierceFrac: 0.7, splashFrac: 0.5, cleaveFrac: 0.35, cleaveRadius: 44,
+    damageScale: 1.8,   // global battle damage multiplier (higher = faster battles)
+    knightChargeMult: 1.6, rallyMult: 1.1, berserkRage: 0.8
+  },
+
+  // ---------- UPGRADES (pin-board slots + bandit-camp rewards) ----------
+  upgrades: {
+    hp:     { label: '+HP',           desc: '+20% Max HP',                    color: '#2ecc71', hpBonus: 0.20 },
+    dmg:    { label: '+Damage',       desc: '+15% Damage',                    color: '#ff4d4d', dmgBonus: 0.15 },
+    atkspd: { label: '+Attack Speed', desc: '-12% attack cooldown',           color: '#ffd166', cdMult: 0.88 },
+    range:  { label: '+Range/Speed',  desc: '+20% range, +3 reach, +8% speed', color: '#4cc9f0', rangeBonus: 0.20, reachAdd: 3, speedBonus: 0.08 },
+    armor:  { label: '+Armor',        desc: '+6% armor',                      color: '#c0c7d1', armorAdd: 0.06 }
+  },
+  campRewardWeights: { hp: 1, dmg: 1, atkspd: 1, range: 1, armor: 1 },
+
+  // ---------- PIN-BOARD (after rounds 5, 10, 15 ...) ----------
+  pinboard: {
+    everyRounds: 5,
+    rows: 8, // 8 rows of pins -> 9 landing slots
+    slots: ['armor', 'range', 'hp', 'dmg', 'atkspd', 'dmg', 'hp', 'range', 'armor'],
+    dropTime: 1.5, minDropTime: 0.3, speedupPerDrop: 0.08, // later drops fall faster
+    landPause: 0.6, minLandPause: 0.2, endPause: 1.2
+  },
+
+  // ---------- SPIN PHYSICS ----------
+  // Every marble always spins (its weapon orbits with it). Bounces and clashes add an
+  // angular impulse from the sideways (tangential) speed of the hit - this can boost or
+  // reverse the spin. The spin then relaxes back toward the marble's natural spin.
+  spin: {
+    impulse: 0.9,        // how much a glancing hit changes spin
+    reverseChance: 0.2,  // chance a clash flips the spin direction
+    maxSpin: 16,         // fastest spin (radians/second)
+    decay: 0.9,          // how quickly extra spin settles back to normal
+    knockback: 0.55,     // a weapon hit shoves the target (fraction of its speed)
+    mapBase: 0.8, mapChance: 0.6, mapMaxSpeed: 8, minSpeed: 3 // army balls on the map
+  },
+
+  // ---------- CASTLE SIEGE ARENA (army ball bumps an enemy castle) ----------
+  // Top: attackers' field. Middle: moat + stone wall + twin watchtowers + gate.
+  // Bottom: cobblestone courtyard with the keep. The keep's HP is the kingdom's castle HP.
+  siege: {
+    aspect: 0.95,      // arena height = width * aspect
+    wallY: 0.42,       // wall center (fraction of arena height)
+    wallT: 0.075,      // wall thickness
+    moatH: 0.05,       // moat width in front of the wall
+    gateW: 0.15,       // gate opening width (fraction of arena width)
+    towerR: 0.06,      // watchtower radius
+    keepR: 0.1,        // keep radius (half sticks out of the bottom wall)
+    gateHp: 240,       // the gate must be smashed before the keep can be hit (castles never upgrade)
+    maxTime: 42
+  },
+
+  // ---------- BANDIT CAMPS ----------
+  bandits: {
+    firstRound: 2,          // no camps before this round
+    chancePerRound: 0.3,    // chance after each round that a new camp appears
+    maxCamps: 2,
+    campHp: 150, campHpPerRound: 6,
+    count: 2, extraPerRounds: 10, maxCount: 5,
+    radius: 26, color: '#7a5636'
+  }
+};
+
+'use strict';
+/* ===================== SIMULATION CORE (rules only, no drawing) ===================== */
+var STEP = 1 / 60;
+var TAU = Math.PI * 2;
+function rand(a, b) { return a + Math.random() * (b - a); }
+function randi(a, b) { return Math.floor(a + Math.random() * (b - a + 1)); }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+function hyp(x, y) { return Math.sqrt(x * x + y * y); }
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function weightedPick(w) { let tot = 0, k; for (k in w) tot += w[k]; let r = Math.random() * tot; for (k in w) { r -= w[k]; if (r <= 0) return k; } return Object.keys(w)[0]; }
+
+let S = null;
+let UID = 1;
+const Hooks = { sfx: function () {}, toast: function () {}, onResult: function () {} };
+// Self-check counters (read by the automated tests)
+const TEST = { attacks: 0, contactViolations: 0, maxSlack: -1e9, chaseViolations: 0, wallBounces: 0, marbleBounces: 0, towerHits: 0, spinKicks: 0, maxSpin: 0, outsideArena: 0, arenaShrinks: 0, insideWall: 0, weaponHits: 0, bodyHits: 0 };
+
+function logEvent(text, color) {
+  if (!S) return;
+  S.events.unshift({ text: text, color: color || '#cfd8e3', round: S.round });
+  if (S.events.length > 80) S.events.length = 80;
+  S.eventsVer++;
+}
+function colorOf(m) { return m.fid === 'B' ? SIM_CONFIG.bandits.color : S.factions[m.fid].color; }
+function facName(fid) { return fid === 'B' ? 'Bandits' : S.factions[fid].name; }
+function displayName(m) { return m.name || SIM_CONFIG.units[m.cls].name; }
+function classLabel(m) {
+  let s = SIM_CONFIG.units[m.cls].name;
+  if (m.branch) s += ' (' + SIM_CONFIG.branches[m.cls][m.branch].name + ')';
+  return s;
+}
+
+/* ---------- marbles ---------- */
+function makeMarble(fid, cls, isCmd, name) {
+  const m = { id: UID++, fid: fid, cls: cls, isCmd: !!isCmd, name: name || null, level: 1, xp: 0, branch: null,
+    ups: { hp: 0, dmg: 0, atkspd: 0, range: 0, armor: 0 }, upList: [], kills: 0, dmgDealt: 0, s: null, hp: 0, temp: false };
+  recalc(m, true);
+  return m;
+}
+function branchPower(level) { return level < 2 ? 0 : 1 + SIM_CONFIG.leveling.branchEnhance * Math.floor((level - 2) / 2); }
+function recalc(m, full) {
+  const C = SIM_CONFIG, u = C.units[m.cls], L = C.leveling, lv = m.level - 1;
+  let hpM = 1 + L.perLevel.hp * lv, dmgM = 1 + L.perLevel.dmg * lv, cdM = Math.pow(L.perLevel.cdMult, lv);
+  let reach = u.reach + L.perLevel.reach * lv, rangeM = 1, armor = u.armor, speedM = 1;
+  if (m.branch) {
+    const b = C.branches[m.cls][m.branch], k = branchPower(m.level);
+    if (b.hpMult) hpM *= 1 + (b.hpMult - 1) * k;
+    if (b.dmgMult) dmgM *= 1 + (b.dmgMult - 1) * k;
+    if (b.cdMult) cdM *= Math.max(0.3, 1 - (1 - b.cdMult) * k);
+    if (b.reachAdd) reach += b.reachAdd * k;
+    if (b.rangeMult) rangeM *= 1 + (b.rangeMult - 1) * k;
+    if (b.armorAdd) armor += b.armorAdd * k;
+  }
+  const U = C.upgrades, up = m.ups;
+  hpM *= 1 + U.hp.hpBonus * up.hp;
+  dmgM *= 1 + U.dmg.dmgBonus * up.dmg;
+  cdM *= Math.pow(U.atkspd.cdMult, up.atkspd);
+  rangeM *= 1 + U.range.rangeBonus * up.range;
+  reach += U.range.reachAdd * up.range;
+  speedM *= 1 + U.range.speedBonus * up.range;
+  armor += U.armor.armorAdd * up.armor;
+  // ROYAL DECREES: the Ruler's level & upgrades power up every marble in its kingdom
+  const fac = (typeof m.fid === 'number' && S && S.factions) ? S.factions[m.fid] : null;
+  if (fac && fac.royal) {
+    const R = fac.royal, RY = C.royal, fr = RY.decreeFrac;
+    hpM *= 1 + RY.perKingLevel.hp * R.kingLv + U.hp.hpBonus * R.ups.hp * fr;
+    dmgM *= 1 + RY.perKingLevel.dmg * R.kingLv + U.dmg.dmgBonus * R.ups.dmg * fr;
+    cdM *= Math.pow(U.atkspd.cdMult, R.ups.atkspd * fr);
+    rangeM *= 1 + U.range.rangeBonus * R.ups.range * fr; reach += U.range.reachAdd * R.ups.range * fr; speedM *= 1 + U.range.speedBonus * R.ups.range * fr;
+    armor += U.armor.armorAdd * R.ups.armor * fr;
+  }
+  const old = m.s, maxHp = Math.round(u.hp * hpM);
+  m.s = { maxHp: maxHp, dmg: u.dmg * dmgM, cd: Math.max(0.2, u.cd * cdM), speed: u.speed * speedM, range: u.range * rangeM,
+    reach: Math.min(L.maxReach, reach), armor: Math.min(C.armorCap, armor), radius: u.radius + (m.level - 1) * 0.6 };
+  if (full || !old) m.hp = maxHp; else m.hp = Math.min(maxHp, m.hp + Math.max(0, maxHp - old.maxHp));
+}
+function uniqueName() {
+  const N = SIM_CONFIG.names;
+  for (let t = 0; t < 60; t++) { const nm = pick(N.start) + pick(N.end); if (!S.usedNames.has(nm)) { S.usedNames.add(nm); return nm; } }
+  const base = pick(N.start) + pick(N.end); let i = 2;
+  while (S.usedNames.has(base + ' ' + i)) i++;
+  S.usedNames.add(base + ' ' + i); return base + ' ' + i;
+}
+function gainXp(m, amt) {
+  if (m.fid === 'B' || m.temp || m.hp <= 0) return;
+  const L = SIM_CONFIG.leveling;
+  m.xp += amt;
+  while (m.level < L.xpForLevel.length - 1 && m.xp >= L.xpForLevel[m.level + 1]) {
+    m.level++;
+    let note = '';
+    if (m.level >= L.branchAtLevel && !m.branch && SIM_CONFIG.branches[m.cls]) {
+      const ch = SIM_CONFIG.branchChance;
+      m.branch = Math.random() < ch ? 'A' : 'B';
+      const t = S.stats.branches[m.cls] || (S.stats.branches[m.cls] = { A: 0, B: 0 });
+      t[m.branch]++;
+      note = SIM_CONFIG.branches[m.cls][m.branch].name;
+    }
+    if (m.level >= L.nameAtLevel && !m.name) m.name = uniqueName();
+    recalc(m, false);
+    m.hp = Math.min(m.s.maxHp, m.hp + m.s.maxHp * L.healOnLevel);
+    if (m.isCmd && typeof m.fid === 'number') royalLevelUp(m);
+    if (S.battle) {
+      const e = S.battle.ents.find(function (x) { return x.m === m; });
+      if (e) addFx(S.battle, { type: 'lvl', x: e.x, y: e.y - 20, life: 1.1, text: 'Lv.' + m.level + '!' });
+    }
+    Hooks.sfx('level');
+    if (m.level === L.branchAtLevel) logEvent('\u2b50 ' + m.name + ' (' + facName(m.fid) + ' ' + SIM_CONFIG.units[m.cls].name + ') hit Lv.2 \u2192 ' + note, colorOf(m));
+    else if (m.level >= 5) logEvent('\u2b50 ' + displayName(m) + ' (' + facName(m.fid) + ') reached Lv.' + m.level + '!', colorOf(m));
+  }
+}
+function applyUpgrade(m, key) {
+  const U = SIM_CONFIG.upgrades[key];
+  m.upList.push(key);
+  if (m.isCmd && typeof m.fid === 'number') {
+    // the Ruler's upgrade becomes a Royal Decree for the WHOLE army (the Ruler included)
+    const f = S.factions[m.fid];
+    f.royal.ups[key]++; f.royal.tier++; S.stats.royalDecrees++;
+    applyRoyal(f);
+    logEvent('👑 Royal Decree! ' + m.name + ' earned ' + U.label + ' - every ' + f.name + ' marble gets ' + U.desc + ' (Royal Tier ' + f.royal.tier + ').', f.color);
+    return U;
+  }
+  m.ups[key] = (m.ups[key] || 0) + 1;
+  recalc(m, false);
+  return U;
+}
+function applyRoyal(f) { for (const m of f.roster) recalc(m, false); }
+function royalLevelUp(m) {
+  const f = S.factions[m.fid]; if (!f || !f.royal) return;
+  f.royal.kingLv = m.level - 1; f.royal.tier++; S.stats.royalDecrees++;
+  applyRoyal(f);
+  const RY = SIM_CONFIG.royal;
+  logEvent('👑 ' + m.name + ' reached Lv.' + m.level + '! Royal Decree: the whole ' + f.name + ' army now has +' + Math.round(RY.perKingLevel.hp * f.royal.kingLv * 100) + '% HP & +' + Math.round(RY.perKingLevel.dmg * f.royal.kingLv * 100) + '% damage (Royal Tier ' + f.royal.tier + ').', f.color);
+}
+function royalSummary(f) {
+  const R = f.royal, RY = SIM_CONFIG.royal, U = SIM_CONFIG.upgrades, fr = RY.decreeFrac, out = [];
+  const hp = RY.perKingLevel.hp * R.kingLv + U.hp.hpBonus * R.ups.hp * fr, dmg = RY.perKingLevel.dmg * R.kingLv + U.dmg.dmgBonus * R.ups.dmg * fr;
+  if (hp > 0) out.push('+' + Math.round(hp * 100) + '% HP');
+  if (dmg > 0) out.push('+' + Math.round(dmg * 100) + '% DMG');
+  if (R.ups.atkspd) out.push('+' + R.ups.atkspd + ' Atk Spd');
+  if (R.ups.range) out.push('+' + R.ups.range + ' Rng/Spd');
+  if (R.ups.armor) out.push('+' + R.ups.armor + ' Armor');
+  return out.join(', ');
+}
+
+/* ---------- motion helpers ---------- */
+function setDir(o, ang, sp) { o.vx = Math.cos(ang) * sp; o.vy = Math.sin(ang) * sp; }
+function renorm(o, sp) { const v = hyp(o.vx, o.vy) || 1; o.vx = o.vx / v * sp; o.vy = o.vy / v * sp; }
+function jitter(o, sp, jitDeg, minAxis) {
+  const a = Math.atan2(o.vy, o.vx) + (Math.random() * 2 - 1) * jitDeg * Math.PI / 180;
+  let vx = Math.cos(a), vy = Math.sin(a);
+  const other = Math.sqrt(1 - minAxis * minAxis);
+  if (Math.abs(vx) < minAxis) { vx = (vx < 0 ? -1 : 1) * minAxis; vy = (vy < 0 ? -1 : 1) * other; }
+  if (Math.abs(vy) < minAxis) { vy = (vy < 0 ? -1 : 1) * minAxis; vx = (vx < 0 ? -1 : 1) * other; }
+  o.vx = vx * sp; o.vy = vy * sp;
+}
+// reflect off an outer wall: sgn is the sign the velocity must have afterwards (moving away from the wall)
+function wallReflect(o, axis, sgn, sp, jit, minAxis) {
+  if (axis === 'x') o.vx = Math.abs(o.vx) * sgn; else o.vy = Math.abs(o.vy) * sgn;
+  jitter(o, sp, jit, minAxis);
+  if (axis === 'x') o.vx = Math.abs(o.vx) * sgn; else o.vy = Math.abs(o.vy) * sgn;
+}
+// SPIN: a bounce may kick the marble into a visible spin that slowly decays
+// map army balls: a bounce may kick a random spin
+function kickSpin(o, chance, maxSp) {
+  const P = SIM_CONFIG.spin;
+  if (Math.random() < chance) { o.spin = (Math.random() < 0.5 ? -1 : 1) * rand(P.minSpeed, maxSp || P.maxSpin); TEST.spinKicks++; }
+}
+// battle marbles: angular impulse from the tangential speed at the contact (can boost or reverse the spin)
+function spinImpulse(o, nx, ny, rvx, rvy, r) {
+  const P = SIM_CONFIG.spin;
+  const vt = rvx * -ny + rvy * nx;
+  o.spin += P.impulse * vt / Math.max(6, r) * 0.25;
+  if (Math.random() < P.reverseChance) o.spin = -o.spin * rand(0.7, 1.2);
+  o.spin = clamp(o.spin, -P.maxSpin, P.maxSpin);
+  TEST.spinKicks++;
+  if (Math.abs(o.spin) > TEST.maxSpin) TEST.maxSpin = Math.abs(o.spin);
+}
+// spin keeps turning; extra spin relaxes back to the marble's natural spin speed
+function updateSpin(o, dt) {
+  const P = SIM_CONFIG.spin, base = o.baseSpin || P.mapBase, sgn = (o.spin || 0) < 0 ? -1 : 1;
+  o.rot = (o.rot || 0) + (o.spin || 0) * dt;
+  o.spin = (o.spin || 0) + (sgn * base - (o.spin || 0)) * (1 - Math.exp(-P.decay * dt));
+}
+/* ---------- orbiting weapons = real hitboxes ---------- */
+function weaponOffsets(m) {
+  const b = m.branch;
+  if ((m.cls === 'swordsman' && b === 'A') || (m.cls === 'axeman' && b === 'B') || (m.cls === 'berserker' && b === 'A')) return [0, Math.PI];
+  return [0];
+}
+function weaponSeg(e, off) {
+  const a = e.rot + off, r = e.m.s.radius, c = Math.cos(a), s = Math.sin(a), L = r + e.m.s.reach;
+  return { x0: e.x + c * r * 0.7, y0: e.y + s * r * 0.7, x1: e.x + c * L, y1: e.y + s * L };
+}
+function segPointDist(g, px, py) {
+  const dx = g.x1 - g.x0, dy = g.y1 - g.y0, l2 = dx * dx + dy * dy || 1;
+  const t = clamp(((px - g.x0) * dx + (py - g.y0) * dy) / l2, 0, 1);
+  return hyp(px - (g.x0 + dx * t), py - (g.y0 + dy * t));
+}
+function weaponDist(e, px, py) { let best = Infinity; for (const o of weaponOffsets(e.m)) best = Math.min(best, segPointDist(weaponSeg(e, o), px, py)); return best; }
+function pointRectDist(px, py, o) { const cx = clamp(px, o.x, o.x + o.w), cy = clamp(py, o.y, o.y + o.h); return hyp(px - cx, py - cy); }
+function weaponRectDist(e, o) {
+  let best = Infinity;
+  for (const off of weaponOffsets(e.m)) { const g = weaponSeg(e, off); for (let k = 0; k <= 4; k++) { const t = k / 4; best = Math.min(best, pointRectDist(g.x0 + (g.x1 - g.x0) * t, g.y0 + (g.y1 - g.y0) * t, o)); } }
+  return best;
+}
+function bounceInBox(o, r, w, h, sp, jit, minAxis) {
+  let hit = null;
+  if (o.x < r) { o.x = r; wallReflect(o, 'x', 1, sp, jit, minAxis); hit = { nx: 1, ny: 0 }; }
+  else if (o.x > w - r) { o.x = w - r; wallReflect(o, 'x', -1, sp, jit, minAxis); hit = { nx: -1, ny: 0 }; }
+  if (o.y < r) { o.y = r; wallReflect(o, 'y', 1, sp, jit, minAxis); hit = { nx: 0, ny: 1 }; }
+  else if (o.y > h - r) { o.y = h - r; wallReflect(o, 'y', -1, sp, jit, minAxis); hit = { nx: 0, ny: -1 }; }
+  return hit;
+}
+
+/* ---------- new simulation & map ---------- */
+function placeBases(n, W, H) {
+  const M = SIM_CONFIG.map, minD = S.baseR * 2 + M.minBaseGap, mg = M.edgeMargin + S.baseR;
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+      let best = null, bd = -1;
+      for (let c = 0; c < 50; c++) {
+        const p = { x: rand(mg, W - mg), y: rand(mg, H - mg) };
+        let d = Infinity;
+        for (const q of pts) d = Math.min(d, hyp(p.x - q.x, p.y - q.y));
+        if (d > bd) { bd = d; best = p; }
+      }
+      pts.push(best);
+    }
+    let ok = true;
+    for (let i = 0; i < n && ok; i++) for (let j = i + 1; j < n; j++) if (hyp(pts[i].x - pts[j].x, pts[i].y - pts[j].y) < minD) { ok = false; break; }
+    if (ok) return pts;
+  }
+  const cols = Math.ceil(Math.sqrt(n * W / H)), rows = Math.ceil(n / cols), out = [];
+  for (let i = 0; i < n; i++) out.push({ x: (i % cols + 0.5) * W / cols, y: (Math.floor(i / cols) + 0.5) * H / rows });
+  return out;
+}
+function mapBallSpeed() { const M = SIM_CONFIG.map; return M.armySpeed + M.armySpeedPerBase * S.n; }
+function ballRadius(f) { const M = SIM_CONFIG.map; return S.objScale * Math.min(M.armyBallMax, M.armyBallMin + M.armyBallPerUnit * f.roster.length); }
+function launchBall(f, immune) {
+  const M = SIM_CONFIG.map, b = f.ball, a = rand(0, TAU);
+  b.r = ballRadius(f);
+  const off = S.baseR + b.r + 6;
+  b.x = clamp(f.base.x + Math.cos(a) * off, b.r, S.W - b.r);
+  b.y = clamp(f.base.y + Math.sin(a) * off, b.r, S.H - b.r);
+  setDir(b, a, mapBallSpeed());
+  jitter(b, mapBallSpeed(), 0, M.minAxisFrac);
+  b.immune = immune;
+}
+function newSimulation(baseCount) {
+  const C = SIM_CONFIG;
+  const n = (baseCount == null || baseCount === 'random') ? randi(C.bases.min, C.bases.max) : clamp(baseCount | 0, C.bases.min, C.bases.max);
+  const W = Math.round(C.map.widthBase + C.map.widthPerBase * n), H = Math.round(W * C.map.aspect);
+  S = { n: n, W: W, H: H, factions: [], camps: [], round: 1, completed: 0, phase: 'map', battle: null, pin: null, result: null,
+    t: 0, simTime: 0, sinceBattle: 0, events: [], eventsVer: 0, usedNames: new Set(), territoryDirty: true, campId: 1, layerVer: 1,
+    objScale: 1 + C.map.objScalePerBase * (n - 2), baseR: 0, deco: null,
+    stats: { battles: 0, sieges: 0, armyBattles: 0, campFights: 0, campsCleared: 0, campUpgrades: [], elimOrder: [], pinDrops: 0,
+      pinboards: [], branches: {}, leaderSwitches: 0, kills: 0, royalDecrees: 0, gatesBreached: 0, keepHits: 0 } };
+  S.baseR = C.map.baseRadius * S.objScale;
+  const pos = placeBases(n, W, H);
+  const facs = shuffle(C.factions.slice()).slice(0, n);
+  const cmdNames = shuffle(C.commanderNames.slice());
+  const titles = C.rulerTitles;
+  for (let i = 0; i < n; i++) {
+    const f = { id: i, name: facs[i].name, color: facs[i].color, alive: true, roster: [], wins: 0, kills: 0, elimRound: null,
+      base: { x: pos[i].x, y: pos[i].y, hp: C.rounds.baseHp, maxHp: C.rounds.baseHp },
+      ball: { x: 0, y: 0, vx: 0, vy: 0, r: 20, immune: 0, hop: rand(0, 6), rot: rand(0, TAU), spin: (Math.random() < 0.5 ? -1 : 1) * SIM_CONFIG.spin.mapBase, baseSpin: SIM_CONFIG.spin.mapBase },
+      commanderName: pick(titles) + ' ' + cmdNames[i % cmdNames.length], commanderAlive: true, leader: null, leaderName: '', leaderIsCmd: true,
+      royal: { kingLv: 0, tier: 0, ups: { hp: 0, dmg: 0, atkspd: 0, range: 0, armor: 0 } } };
+    S.usedNames.add(cmdNames[i % cmdNames.length]); S.usedNames.add(f.commanderName);
+    f.roster.push(makeMarble(i, 'commander', true, f.commanderName));
+    for (const cls of C.start.squad) f.roster.push(makeMarble(i, cls));
+    S.factions.push(f);
+    launchBall(f, 1.5);
+  }
+  S.deco = genMapDeco();
+  updateLeaders(false);
+  logEvent('\ud83c\udfc1 A new simulation begins: ' + n + ' kingdoms on a ' + W + '\u00d7' + H + ' map.', '#ffd166');
+  return S;
+}
+
+// hand-inked parchment decorations: roads between castles, pine forests, mountain ridges
+function genMapDeco() {
+  const M = SIM_CONFIG.map, F = S.factions, n = F.length, roads = [], forests = [], mountains = [];
+  // roads: minimum spanning tree over castles + a few extra links
+  const inT = [0], edges = [];
+  while (inT.length < n) {
+    let best = null;
+    for (const i of inT) for (let j = 0; j < n; j++) if (inT.indexOf(j) < 0) {
+      const d = hyp(F[i].base.x - F[j].base.x, F[i].base.y - F[j].base.y);
+      if (!best || d < best.d) best = { a: i, b: j, d: d };
+    }
+    inT.push(best.b); edges.push(best);
+  }
+  const extra = Math.round(n * M.extraRoads);
+  for (let k = 0; k < extra; k++) {
+    const a = randi(0, n - 1); let b = -1, bd = Infinity;
+    for (let j = 0; j < n; j++) { if (j === a || edges.some(function (e) { return (e.a === a && e.b === j) || (e.a === j && e.b === a); })) continue; const d = hyp(F[a].base.x - F[j].base.x, F[a].base.y - F[j].base.y); if (d < bd) { bd = d; b = j; } }
+    if (b >= 0) edges.push({ a: a, b: b, d: bd });
+  }
+  for (const e of edges) {
+    const A = F[e.a].base, B = F[e.b].base, mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2, nx = -(B.y - A.y) / (e.d || 1), ny = (B.x - A.x) / (e.d || 1), bend = rand(-0.18, 0.18) * e.d;
+    roads.push({ x0: A.x, y0: A.y, cx: mx + nx * bend, cy: my + ny * bend, x1: B.x, y1: B.y });
+  }
+  const clear = function (x, y, pad) { return F.every(function (f) { return hyp(f.base.x - x, f.base.y - y) > S.baseR * 1.6 + pad; }); };
+  const nF = Math.round(n * M.forestsPerBase);
+  for (let k = 0; k < nF; k++) for (let t = 0; t < 30; t++) {
+    const x = rand(60, S.W - 60), y = rand(60, S.H - 60); if (!clear(x, y, 60)) continue;
+    const trees = [], cnt = randi(5, 12), R = rand(40, 90) * S.objScale;
+    for (let i = 0; i < cnt; i++) { const a = rand(0, TAU), d = Math.sqrt(Math.random()) * R; trees.push({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, s: rand(11, 18) * S.objScale }); }
+    trees.sort(function (p, q) { return p.y - q.y; });
+    forests.push(trees); break;
+  }
+  const nM = Math.max(1, Math.round(n * M.mountainsPerBase));
+  for (let k = 0; k < nM; k++) for (let t = 0; t < 40; t++) {
+    let x = rand(80, S.W - 80), y = rand(80, S.H - 80); if (!clear(x, y, 90)) continue;
+    const a = rand(0, TAU), peaks = [], cnt = randi(4, 7); let ok = true;
+    for (let i = 0; i < cnt; i++) {
+      const px = x + Math.cos(a) * i * 44 * S.objScale + rand(-10, 10), py = y + Math.sin(a) * i * 44 * S.objScale + rand(-10, 10);
+      if (px < 40 || py < 40 || px > S.W - 40 || py > S.H - 40 || !clear(px, py, 70)) { ok = false; break; }
+      peaks.push({ x: px, y: py, s: rand(26, 42) * S.objScale });
+    }
+    if (!ok || peaks.length < 3) continue;
+    peaks.sort(function (p, q) { return p.y - q.y; });
+    mountains.push(peaks); break;
+  }
+  return { roads: roads, forests: forests, mountains: mountains };
+}
+function updateMap(dt) {
+  const M = SIM_CONFIG.map;
+  S.t += dt; S.sinceBattle += dt;
+  const sp = mapBallSpeed() * (S.sinceBattle > M.stallBoostAfter ? M.stallBoostMult : 1);
+  const balls = [];
+  for (const f of S.factions) {
+    if (!f.alive || f.roster.length === 0) continue;
+    const b = f.ball;
+    b.r = ballRadius(f); b.immune = Math.max(0, b.immune - dt); b.hop += dt * M.hopRate;
+    renorm(b, sp);
+    b.x += b.vx * dt; b.y += b.vy * dt;
+    if (bounceInBox(b, b.r, S.W, S.H, sp, M.wallJitterDeg, M.minAxisFrac)) kickSpin(b, SIM_CONFIG.spin.mapChance, SIM_CONFIG.spin.mapMaxSpeed);
+    updateSpin(b, dt);
+    balls.push(f);
+  }
+  // physical contact checks: ball vs ball, ball vs enemy tower, ball vs bandit camp
+  for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) {
+    const a = balls[i].ball, b = balls[j].ball;
+    if (a.immune > 0 || b.immune > 0) continue;
+    if (hyp(a.x - b.x, a.y - b.y) < a.r + b.r) { startBattle('army', balls[i].id, balls[j].id); return; }
+  }
+  for (const f of balls) {
+    const b = f.ball; if (b.immune > 0) continue;
+    for (const g of S.factions) {
+      if (g === f || !g.alive) continue;
+      if (hyp(b.x - g.base.x, b.y - g.base.y) < b.r + S.baseR) { startBattle('siege', f.id, g.id); return; }
+    }
+    for (const c of S.camps) {
+      if (hyp(b.x - c.x, b.y - c.y) < b.r + c.r) { startBattle('camp', f.id, c); return; }
+    }
+  }
+}
+
+/* ---------- battle rounds ---------- */
+function entSpeed(e) { return e.m.s.speed * SIM_CONFIG.arena.speedScale; }
+function addFx(B, o) { o.t = 0; B.fx.push(o); if (B.fx.length > 320) B.fx.shift(); }
+// Arena size target from how many marbles are fighting (DYNAMIC WAR ARENA)
+function arenaTarget(count, kind) {
+  const A = SIM_CONFIG.arena;
+  if (!A.dynamicSize) return { w: A.w, h: A.h };
+  const w = clamp(A.sizeBaseW + A.sizePerMarble * count, A.sizeMinW, A.sizeMaxW);
+  return { w: w, h: w * (kind === 'siege' ? SIM_CONFIG.siege.aspect : A.sizeAspect) };
+}
+// Castle siege geometry scales with the (shrinking) arena
+function siegeGeom(B) {
+  const SG = SIM_CONFIG.siege, W = B.aw, H = B.ah, cx = W / 2;
+  const wy = H * SG.wallY, wt = Math.max(22, H * SG.wallT), gw = Math.max(74, W * SG.gateW), tr = Math.max(24, W * SG.towerR);
+  const g = { cx: cx, wy: wy, wt: wt, top: wy - wt / 2, bot: wy + wt / 2, gx0: cx - gw / 2, gx1: cx + gw / 2, tr: tr,
+    tx: [cx - gw / 2 - tr * 0.55, cx + gw / 2 + tr * 0.55], moatTop: wy - wt / 2 - H * SG.moatH };
+  B.geo = g;
+  B.obst = [
+    { t: 'rect', x: -20, y: g.top, w: g.gx0 + 20, h: wt },
+    { t: 'rect', x: g.gx1, y: g.top, w: W - g.gx1 + 20, h: wt },
+    { t: 'circ', x: g.tx[0], y: wy, r: tr },
+    { t: 'circ', x: g.tx[1], y: wy, r: tr }
+  ];
+  if (!B.gate.broken) B.obst.push({ t: 'rect', x: g.gx0, y: g.top, w: g.gx1 - g.gx0, h: wt, gate: true });
+}
+function placeTowers(B) {
+  if (B.kind === 'siege') {
+    siegeGeom(B);
+    for (const T of B.towers) { T.x = B.aw / 2; T.y = B.ah; T.r = Math.max(40, B.aw * SIM_CONFIG.siege.keepR); }
+    return;
+  }
+  for (const T of B.towers) { T.x = T.side === 0 ? 0 : B.aw; T.y = B.ah / 2; T.r = T.baseR * clamp(B.ah / 600, 0.75, 1.25); }
+}
+function spawnSide(B, list, side) {
+  const A = SIM_CONFIG.arena, W = B.aw, H = B.ah, g = B.geo;
+  for (const m of list) {
+    if (m.hp <= 0) continue;
+    const u = SIM_CONFIG.units[m.cls];
+    const e = { m: m, side: side, x: 0, y: 0, vx: 0, vy: 0, px: 0, py: 0, cd: rand(0, 0.35), alive: true, flash: 0, charged: false, col: false,
+      rot: rand(0, TAU), baseSpin: u.spin || 2, spin: (Math.random() < 0.5 ? -1 : 1) * (u.spin || 2) };
+    const r = m.s.radius;
+    for (let tries = 0; tries < 50; tries++) {
+      if (B.kind === 'siege') {
+        e.x = rand(r + 8, W - r - 8);
+        e.y = side === 0 ? rand(r + 8, Math.max(r + 9, g.moatTop - r - 4)) : rand(g.bot + r + 6, Math.max(g.bot + r + 7, H - B.towers[0].r - r - 6));
+      } else {
+        const depth = rand(r + 8, W * A.spawnDepth);
+        e.x = side === 0 ? depth : W - depth; e.y = rand(r + 8, H - r - 8);
+      }
+      const clash = B.ents.some(function (o) { return hyp(o.x - e.x, o.y - e.y) < o.m.s.radius + r + 4; }) ||
+        B.towers.some(function (T) { return hyp(T.x - e.x, T.y - e.y) < T.r + r + 4; }) ||
+        (B.obst || []).some(function (o) { return o.t === 'circ' ? hyp(o.x - e.x, o.y - e.y) < o.r + r : pointRectDist(e.x, e.y, o) < r; });
+      if (!clash) break;
+    }
+    // launched toward the enemy side, then it simply keeps bouncing
+    const dirA = B.kind === 'siege' ? (side === 0 ? Math.PI / 2 : -Math.PI / 2) : (side === 0 ? 0 : Math.PI);
+    setDir(e, dirA + (Math.random() * 2 - 1) * A.launchSpreadDeg * Math.PI / 180, entSpeed(e));
+    e.px = e.x; e.py = e.y;
+    B.ents.push(e);
+  }
+}
+function startBattle(kind, fa, other) {
+  const C = SIM_CONFIG, A = C.arena, F = S.factions[fa];
+  const B = { kind: kind, t: 0, ents: [], towers: [], proj: [], fx: [], over: false, endT: 0, winSide: null, reason: '', resultText: '', ticker: [],
+    overrunAt: null, overrunSide: null, sides: [{ fid: fa, name: F.name, color: F.color }], camp: null, roundNo: S.round, cnt: [0, 0],
+    gate: { hp: C.siege.gateHp, maxHp: C.siege.gateHp, broken: false, flash: 0 }, obst: [], geo: null, seed: Math.floor(Math.random() * 1e9) };
+  let total = F.roster.length, gar = null, bl = null;
+  if (kind === 'army') total += S.factions[other].roster.length;
+  else if (kind === 'siege') {
+    gar = [];
+    const cnt = C.rounds.garrisonSize + Math.floor(S.completed / C.rounds.garrisonPerRounds);
+    for (let i = 0; i < cnt; i++) { const m = makeMarble(other, C.rounds.garrisonClasses[i % C.rounds.garrisonClasses.length]); m.temp = true; gar.push(m); }
+    total += gar.length;
+  } else { bl = []; for (let i = 0; i < other.count; i++) bl.push(makeMarble('B', 'bandit')); total += bl.length; }
+  const sz = arenaTarget(total, kind);
+  B.aw = sz.w; B.ah = sz.h; B.viewW = sz.w; B.viewH = sz.h; B.minW = sz.w; B.maxW = sz.w; B.startCount = total;
+  if (kind === 'army') {
+    const G = S.factions[other];
+    B.sides[1] = { fid: other, name: G.name, color: G.color };
+    B.towers.push({ side: 0, fid: fa, x: 0, y: 0, r: A.towerRadius, baseR: A.towerRadius, ref: F.base, mult: C.rounds.gateDamageMult, label: F.name + ' Outpost', flash: 0 });
+    B.towers.push({ side: 1, fid: other, x: 0, y: 0, r: A.towerRadius, baseR: A.towerRadius, ref: G.base, mult: C.rounds.gateDamageMult, label: G.name + ' Outpost', flash: 0 });
+    placeTowers(B); spawnSide(B, F.roster, 0); spawnSide(B, G.roster, 1);
+    B.title = F.name + ' vs ' + G.name;
+    S.stats.armyBattles++;
+    logEvent('\u2694\ufe0f Round ' + S.round + ': ' + F.name + ' collides with ' + G.name + ' in the open field!', F.color);
+  } else if (kind === 'siege') {
+    const G = S.factions[other];
+    B.sides[1] = { fid: other, name: G.name + ' (castle guard)', color: G.color };
+    B.towers.push({ side: 1, fid: other, x: 0, y: 0, r: 50, baseR: 50, ref: G.base, mult: 1, label: G.name + ' Keep', isKeep: true, flash: 0 });
+    placeTowers(B); spawnSide(B, F.roster, 0); spawnSide(B, gar, 1);
+    B.title = F.name + ' besieges ' + G.name + ' Castle';
+    S.stats.sieges++;
+    logEvent('\ud83c\udff0 Round ' + S.round + ': ' + F.name + ' rolls up to the ' + G.name + ' castle - SIEGE!', F.color);
+  } else {
+    const camp = other; B.camp = camp;
+    B.sides[1] = { fid: 'B', name: 'Bandit Camp', color: C.bandits.color };
+    B.towers.push({ side: 1, fid: 'B', x: 0, y: 0, r: A.campRadius, baseR: A.campRadius, ref: camp, mult: 1, label: 'Bandit Camp', isCamp: true, flash: 0 });
+    placeTowers(B); spawnSide(B, F.roster, 0); spawnSide(B, bl, 1);
+    B.title = F.name + ' vs a Bandit Camp';
+    S.stats.campFights++;
+    logEvent('\ud83c\udfd5\ufe0f Round ' + S.round + ': ' + F.name + ' rolls into a Bandit Camp!', '#d4a373');
+  }
+  S.battle = B; S.phase = 'battle';
+  Hooks.sfx('battle');
+}
+function roundMult() {
+  const R = SIM_CONFIG.rounds;
+  return (1 + R.baseDamagePerRound * S.completed) * (S.completed >= R.suddenDeathRound ? R.suddenDeathMult : 1);
+}
+function calcDmg(B, a) {
+  const A = SIM_CONFIG.arena, m = a.m;
+  let d = m.s.dmg * A.damageScale * rand(0.9, 1.1);
+  if (m.cls === 'berserker') d *= 1 + A.berserkRage * (1 - m.hp / m.s.maxHp);
+  if (m.cls === 'knight' && !a.charged) { d *= A.knightChargeMult; a.charged = true; }
+  if (!m.isCmd && m.fid !== 'B' && B.ents.some(function (o) { return o.alive && o.side === a.side && o.m.isCmd; })) d *= A.rallyMult;
+  return d;
+}
+function dealDamage(B, a, t, amt) {
+  if (!t.alive) return;
+  const L = SIM_CONFIG.leveling;
+  const eff = Math.max(1, amt * (1 - t.m.s.armor));
+  t.m.hp -= eff; t.flash = 0.12;
+  a.m.dmgDealt += eff;
+  addFx(B, { type: 'num', x: t.x + rand(-6, 6), y: t.y - t.m.s.radius, v: Math.round(eff), life: 0.7 });
+  if (t.m.hp <= 0) {
+    t.alive = false; t.m.hp = 0;
+    a.m.kills++; S.stats.kills++;
+    if (typeof a.m.fid === 'number') S.factions[a.m.fid].kills++;
+    addFx(B, { type: 'pop', x: t.x, y: t.y, r: t.m.s.radius, color: colorOf(t.m), life: 0.6 });
+    addFx(B, { type: 'ko', x: t.x, y: t.y - t.m.s.radius - 10, life: 1.0 });
+    B.ticker.unshift({ text: displayName(t.m) + ' was knocked out by ' + displayName(a.m), color: colorOf(a.m), victim: colorOf(t.m) });
+    if (B.ticker.length > 4) B.ticker.length = 4;
+    Hooks.sfx('pop');
+    if (t.m.isCmd) logEvent('\ud83d\udca5 ' + t.m.name + ' (' + facName(t.m.fid) + ') was knocked out by ' + displayName(a.m) + '!', colorOf(t.m));
+    gainXp(a.m, L.xpPerKill);
+  }
+  gainXp(a.m, eff * L.xpPerDamage);
+}
+function noteContact(slack) {
+  TEST.attacks++;
+  if (slack > TEST.maxSlack) TEST.maxSlack = slack;
+  if (slack > 0.01) TEST.contactViolations++;
+}
+// shove + spin after a hit; both marbles bounce away and keep moving (no chasing)
+function knock(a, b, nx, ny) {
+  const P = SIM_CONFIG.spin, sa = entSpeed(a), sb = entSpeed(b);
+  b.vx += nx * sb * P.knockback * 2; b.vy += ny * sb * P.knockback * 2; renorm(b, sb); b.col = true;
+  a.vx -= nx * sa * P.knockback; a.vy -= ny * sa * P.knockback; renorm(a, sa); a.col = true;
+  spinImpulse(b, nx, ny, a.vx - b.vx, a.vy - b.vy, b.m.s.radius);
+  spinImpulse(a, -nx, -ny, b.vx - a.vx, b.vy - a.vy, a.m.s.radius);
+}
+// CONTACT ATTACK: only when the body or the orbiting weapon physically touches the enemy
+function tryAttack(B, a, b, d, slack, body) {
+  if (a.cd > 0 || !a.alive || !b.alive) return;
+  const A = SIM_CONFIG.arena, ra = a.m.s.radius;
+  noteContact(slack);
+  if (!body) TEST.weaponHits++; else TEST.bodyHits++;
+  a.cd = a.m.s.cd;
+  const dmg = calcDmg(B, a);
+  const nx = (b.x - a.x) / (d || 1), ny = (b.y - a.y) / (d || 1);
+  addFx(B, { type: 'slash', x: b.x - nx * b.m.s.radius, y: b.y - ny * b.m.s.radius, ang: Math.atan2(ny, nx), color: colorOf(a.m), life: 0.25, spinDir: a.spin < 0 ? -1 : 1 });
+  addFx(B, { type: 'spark', x: b.x - nx * b.m.s.radius, y: b.y - ny * b.m.s.radius, life: 0.3 });
+  dealDamage(B, a, b, dmg);
+  if (!body && b.alive) knock(a, b, nx, ny); // weapon hits shove; body hits already bounce
+  const cls = a.m.cls;
+  if (cls === 'archer') {
+    B.proj.push({ x: b.x, y: b.y, vx: nx * A.arrowSpeed, vy: ny * A.arrowSpeed, left: a.m.s.range, dmg: dmg * A.pierceFrac,
+      side: a.side, owner: a, hit: new Set([b]), kind: 'arrow', color: colorOf(a.m) });
+  } else if (cls === 'mage') {
+    addFx(B, { type: 'ring', x: b.x, y: b.y, r: a.m.s.range, color: '#c77dff', life: 0.4 });
+    for (const e of B.ents) if (e.alive && e !== b && e.side !== a.side && hyp(e.x - b.x, e.y - b.y) <= a.m.s.range) dealDamage(B, a, e, dmg * A.splashFrac);
+  } else if (cls === 'axeman') {
+    for (const e of B.ents) if (e.alive && e !== b && e.side !== a.side && hyp(e.x - b.x, e.y - b.y) <= A.cleaveRadius) dealDamage(B, a, e, dmg * A.cleaveFrac);
+  }
+  Hooks.sfx('hit');
+}
+function damageTower(B, owner, T, amt) {
+  if (T.ref.hp <= 0) return;
+  T.ref.hp = Math.max(0, T.ref.hp - amt); T.flash = 0.15;
+  TEST.towerHits++; if (T.isKeep) S.stats.keepHits++;
+  gainXp(owner.m, amt * SIM_CONFIG.leveling.xpPerBaseDamage);
+  addFx(B, { type: 'num', x: T.x + (B.kind === 'siege' ? rand(-30, 30) : (T.side === 0 ? T.r * 0.6 : -T.r * 0.6)), y: T.y - T.r * 0.5 + rand(-20, 20), v: Math.round(amt), life: 0.8, tower: true });
+  if (T.ref.hp <= 0 && !T.destroyedBy) T.destroyedBy = owner;
+  Hooks.sfx('thud');
+}
+function tryAttackTower(B, e, T, slack) {
+  if (e.cd > 0) return;
+  noteContact(slack);
+  e.cd = e.m.s.cd;
+  const mult = T.isCamp ? 1 : T.mult * roundMult();
+  addFx(B, { type: 'slash', x: e.x, y: e.y, ang: Math.atan2(T.y - e.y, T.x - e.x), color: colorOf(e.m), life: 0.25, spinDir: 1 });
+  damageTower(B, e, T, calcDmg(B, e) * mult);
+}
+function damageGate(B, owner, amt) {
+  const G = B.gate; if (G.broken) return;
+  G.hp = Math.max(0, G.hp - amt); G.flash = 0.15;
+  gainXp(owner.m, amt * SIM_CONFIG.leveling.xpPerBaseDamage);
+  addFx(B, { type: 'num', x: B.geo.cx + rand(-25, 25), y: B.geo.wy, v: Math.round(amt), life: 0.8, tower: true });
+  Hooks.sfx('thud');
+  if (G.hp <= 0) {
+    G.broken = true; S.stats.gatesBreached++;
+    addFx(B, { type: 'breach', x: B.geo.cx, y: B.geo.wy, life: 1.2 });
+    B.ticker.unshift({ text: 'The gate is smashed open by ' + displayName(owner.m) + '!', color: colorOf(owner.m), victim: '#8b4513' });
+    logEvent('\ud83d\udca5 ' + displayName(owner.m) + ' smashed the ' + B.sides[1].name.replace(' (castle guard)', '') + ' gate - attackers pour into the courtyard!', colorOf(owner.m));
+    siegeGeom(B);
+  }
+}
+function tryAttackGate(B, e, slack) {
+  if (e.cd > 0 || B.gate.broken) return;
+  noteContact(slack);
+  e.cd = e.m.s.cd;
+  addFx(B, { type: 'slash', x: e.x, y: e.y, ang: Math.PI / 2, color: colorOf(e.m), life: 0.25, spinDir: 1 });
+  damageGate(B, e, calcDmg(B, e));
+}
+// circle vs rectangle (walls/gate): push out toward the side the marble came from
+function circleRect(e, r, o) {
+  const cx = clamp(e.x, o.x, o.x + o.w), cy = clamp(e.y, o.y, o.y + o.h);
+  const dx = e.x - cx, dy = e.y - cy, d = hyp(dx, dy);
+  if (d >= r) return null;
+  let nx, ny;
+  if (d < 1e-6) { const above = e.py < o.y + o.h / 2; nx = 0; ny = above ? -1 : 1; e.y = above ? o.y - r : o.y + o.h + r; }
+  else { nx = dx / d; ny = dy / d; e.x = cx + nx * r; e.y = cy + ny * r; }
+  return { nx: nx, ny: ny };
+}
+function bounceOff(e, nx, ny, sp) {
+  const vn = e.vx * nx + e.vy * ny;
+  if (vn < 0) { e.vx -= 2 * vn * nx; e.vy -= 2 * vn * ny; }
+  renorm(e, sp); e.col = true;
+  spinImpulse(e, nx, ny, e.vx, e.vy, e.m.s.radius);
+}
+function updateBattle(dt) {
+  const B = S.battle, A = SIM_CONFIG.arena, R = SIM_CONFIG.rounds;
+  B.t += dt;
+  for (const f of B.fx) f.t += dt;
+  B.fx = B.fx.filter(function (f) { return f.t < f.life; });
+  for (const T of B.towers) T.flash = Math.max(0, T.flash - dt);
+  B.gate.flash = Math.max(0, B.gate.flash - dt);
+  if (B.over) { B.endT += dt; for (const e of B.ents) if (e.alive) updateSpin(e, dt); if (B.endT >= R.battleEndPause) finishBattle(); return; }
+  const ents = B.ents;
+  // 0) DYNAMIC ARENA: walls slide toward the size that fits the marbles still fighting
+  {
+    let alive = 0; for (const e of ents) if (e.alive) alive++;
+    const tgt = arenaTarget(alive, B.kind), k = 1 - Math.exp(-A.sizeLerp * dt);
+    B.aw += (tgt.w - B.aw) * k; B.ah += (tgt.h - B.ah) * k;
+    B.minW = Math.min(B.minW, B.aw); B.maxW = Math.max(B.maxW, B.aw);
+    if (B.aw > B.viewW) { B.viewW = B.aw; B.viewH = B.ah; }
+    placeTowers(B);
+  }
+  const AW = B.aw, AH = B.ah;
+  // 1) move + bounce off outer walls, castle walls/towers/gate, outposts/keep
+  for (const e of ents) {
+    if (!e.alive) continue;
+    e.cd -= dt; e.flash = Math.max(0, e.flash - dt); e.col = false; e.pvx = e.vx; e.pvy = e.vy; e.px = e.x; e.py = e.y;
+    const sp = entSpeed(e), r = e.m.s.radius;
+    e.x += e.vx * dt; e.y += e.vy * dt;
+    const wn = bounceInBox(e, r, AW, AH, sp, A.wallJitterDeg, A.minAxisFrac);
+    if (wn) { e.col = true; TEST.wallBounces++; spinImpulse(e, wn.nx, wn.ny, e.pvx, e.pvy, r); }
+    for (const o of B.obst) {
+      if (o.gate && e.side === 0) {
+        const body = pointRectDist(e.x, e.y, o) - r, wpn = weaponRectDist(e, o);
+        if (body <= 0 || wpn <= 0) tryAttackGate(B, e, Math.min(body, wpn));
+      }
+      if (o.t === 'circ') {
+        const dx = e.x - o.x, dy = e.y - o.y, d = hyp(dx, dy) || 0.001;
+        if (d < r + o.r) { const nx = dx / d, ny = dy / d; e.x = o.x + nx * (r + o.r); e.y = o.y + ny * (r + o.r); bounceOff(e, nx, ny, sp); }
+      } else {
+        const n = circleRect(e, r, o);
+        if (n) bounceOff(e, n.nx, n.ny, sp);
+      }
+    }
+    for (const T of B.towers) {
+      if (T.ref.hp <= 0) continue;
+      const dx = e.x - T.x, dy = e.y - T.y, d = hyp(dx, dy) || 0.001;
+      if (T.side !== e.side) {
+        const body = d - (r + T.r), wpn = weaponDist(e, T.x, T.y) - T.r;
+        if (body <= 0 || wpn <= 0) tryAttackTower(B, e, T, Math.min(body, wpn));
+      }
+      if (d < r + T.r) {
+        const nx = dx / d, ny = dy / d;
+        e.x = T.x + nx * (r + T.r); e.y = T.y + ny * (r + T.r);
+        bounceOff(e, nx, ny, sp);
+      }
+    }
+  }
+  // 2) marble vs marble: body or spinning-weapon contact -> attack (on cooldown); bodies bounce apart
+  for (let i = 0; i < ents.length; i++) {
+    const a = ents[i]; if (!a.alive) continue;
+    for (let j = i + 1; j < ents.length; j++) {
+      const b = ents[j]; if (!b.alive || !a.alive) continue;
+      const dx = b.x - a.x, dy = b.y - a.y, d = hyp(dx, dy) || 0.001;
+      const ra = a.m.s.radius, rb = b.m.s.radius;
+      if (d > ra + rb + 2 * SIM_CONFIG.leveling.maxReach + 10) continue;
+      const body = d - (ra + rb);
+      if (a.side !== b.side) {
+        const wa = weaponDist(a, b.x, b.y) - rb, wb = weaponDist(b, a.x, a.y) - ra;
+        if (body <= 0 || wa <= 0) tryAttack(B, a, b, d, Math.min(body, wa), body <= 0);
+        if (b.alive && a.alive && (body <= 0 || wb <= 0)) tryAttack(B, b, a, d, Math.min(body, wb), body <= 0);
+      }
+      if (a.alive && b.alive && d < ra + rb) {
+        const nx = dx / d, ny = dy / d, ov = (ra + rb - d) / 2;
+        a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov;
+        const rvx = a.vx - b.vx, rvy = a.vy - b.vy, rel = rvx * nx + rvy * ny;
+        if (rel > 0) { a.vx -= rel * nx; a.vy -= rel * ny; b.vx += rel * nx; b.vy += rel * ny; }
+        if (hyp(a.vx, a.vy) < 1) { a.vx = -nx; a.vy = -ny; }
+        if (hyp(b.vx, b.vy) < 1) { b.vx = nx; b.vy = ny; }
+        renorm(a, entSpeed(a)); renorm(b, entSpeed(b));
+        a.col = b.col = true; TEST.marbleBounces++;
+        spinImpulse(a, nx, ny, -rvx, -rvy, ra); spinImpulse(b, -nx, -ny, rvx, rvy, rb);
+      }
+    }
+  }
+  for (const e of ents) if (e.alive) updateSpin(e, dt);
+  // keep everyone inside the (possibly shrinking) outer walls
+  for (const e of ents) if (e.alive) { const r = e.m.s.radius; e.x = clamp(e.x, r, AW - r); e.y = clamp(e.y, r, AH - r); }
+  for (const e of ents) if (e.alive) {
+    const r = e.m.s.radius;
+    if (e.x < r - 0.5 || e.x > AW - r + 0.5 || e.y < r - 0.5 || e.y > AH - r + 0.5) TEST.outsideArena++;
+    for (const o of B.obst) if (o.t === 'rect' && e.x > o.x + 1 && e.x < o.x + o.w - 1 && e.y > o.y + 1 && e.y < o.y + o.h - 1) TEST.insideWall++;
+  }
+  // self-check: a marble's direction may only change when it bounced or was hit (no chasing / steering)
+  for (const e of ents) {
+    if (!e.alive || e.col) continue;
+    const cross = e.pvx * e.vy - e.pvy * e.vx;
+    if (Math.abs(cross) > 1e-3 * (hyp(e.vx, e.vy) * hyp(e.pvx, e.pvy) + 1)) TEST.chaseViolations++;
+  }
+  // 3) arrows keep flying straight until they touch something
+  for (const p of B.proj) {
+    const stepLen = hyp(p.vx, p.vy) * dt;
+    p.x += p.vx * dt; p.y += p.vy * dt; p.left -= stepLen;
+    if (p.left <= 0 || p.x < 0 || p.x > AW || p.y < 0 || p.y > AH) { p.dead = true; continue; }
+    for (const e of ents) {
+      if (e.alive && e.side !== p.side && !p.hit.has(e) && hyp(e.x - p.x, e.y - p.y) < e.m.s.radius + 3) { dealDamage(B, p.owner, e, p.dmg); p.dead = true; break; }
+    }
+    if (p.dead) continue;
+    for (const o of B.obst) {
+      const inside = o.t === 'circ' ? hyp(o.x - p.x, o.y - p.y) < o.r : pointRectDist(p.x, p.y, o) <= 0;
+      if (inside) { if (o.gate && p.side === 0) damageGate(B, p.owner, p.dmg); p.dead = true; break; }
+    }
+    if (p.dead) continue;
+    for (const T of B.towers) if (T.side !== p.side && T.ref.hp > 0 && hyp(T.x - p.x, T.y - p.y) < T.r) {
+      damageTower(B, p.owner, T, p.dmg * (T.isCamp ? 1 : T.mult * roundMult())); p.dead = true; break;
+    }
+  }
+  B.proj = B.proj.filter(function (p) { return !p.dead; });
+  // 4) round end checks
+  const cnt = [0, 0];
+  for (const e of ents) if (e.alive) cnt[e.side]++;
+  B.cnt = cnt;
+  for (const T of B.towers) if (T.ref.hp <= 0) { endBattle(B, 1 - T.side, 'tower', T); return; }
+  if (B.kind === 'army') {
+    if (cnt[0] === 0 && cnt[1] === 0) { endBattle(B, null, 'mutual'); return; }
+    if (cnt[0] === 0 || cnt[1] === 0) {
+      if (B.overrunAt === null) { B.overrunAt = B.t; B.overrunSide = cnt[0] ? 0 : 1; }
+      else if (B.t - B.overrunAt >= R.overrunTime) { endBattle(B, B.overrunSide, 'wipe'); return; }
+    }
+  } else if (cnt[0] === 0) { endBattle(B, 1, 'wipe'); return; }
+  const maxT = B.kind === 'siege' ? SIM_CONFIG.siege.maxTime : R.battleMaxTime;
+  if (B.t >= maxT) endBattle(B, B.kind === 'army' ? null : 1, 'time');
+}
+function endBattle(B, w, reason, T) {
+  if (B.minW < B.maxW - 1) TEST.arenaShrinks++;
+  B.over = true; B.winSide = w; B.reason = reason;
+  if (reason === 'tower') B.resultText = T.isCamp ? (displayName(T.destroyedBy.m) + ' destroyed the Bandit Camp!') : (B.sides[w].name + ' destroyed the ' + T.label + '!');
+  else if (reason === 'mutual') B.resultText = 'Both armies were knocked out!';
+  else if (reason === 'time') B.resultText = B.kind === 'army' ? 'Time! The armies bounce apart.' : (B.sides[1].name + ' held out!');
+  else B.resultText = B.sides[w].name + ' wins the round!';
+  Hooks.sfx('roundEnd');
+}
+function campCleared(B, T) {
+  const m = T.destroyedBy.m, key = weightedPick(SIM_CONFIG.campRewardWeights), U = applyUpgrade(m, key);
+  S.camps = S.camps.filter(function (c) { return c !== B.camp; });
+  S.stats.campsCleared++;
+  S.stats.campUpgrades.push({ name: displayName(m), cls: m.cls, fid: m.fid, key: key, round: S.round });
+  const who = displayName(m) + ' (Lv.' + m.level + ' ' + SIM_CONFIG.units[m.cls].name + ', ' + facName(m.fid) + ')';
+  logEvent('\ud83c\udfc6 ' + who + ' destroyed the Bandit Camp and gained ' + U.label + ' (' + U.desc + ')!', colorOf(m));
+  Hooks.toast({ kind: 'camp', title: '\ud83c\udfc6 Bandit Camp destroyed!', body: who + ' wins the camp upgrade: ' + U.label + ' (' + U.desc + ')', color: colorOf(m) });
+  Hooks.sfx('camp');
+}
+function eliminateFaction(fid, byFid) {
+  const f = S.factions[fid]; if (!f.alive) return;
+  f.alive = false; f.base.hp = 0; f.elimRound = S.round;
+  for (const m of f.roster) m.hp = 0;
+  f.roster = [];
+  S.stats.elimOrder.push({ fid: fid, round: S.round, by: byFid });
+  S.territoryDirty = true;
+  const by = (typeof byFid === 'number') ? ' by ' + S.factions[byFid].name : '';
+  logEvent('\ud83d\udca5 ' + f.name + "'s tower fell" + by + ' - eliminated! Its marbles leave the simulation.', f.color);
+  Hooks.toast({ kind: 'elim', title: f.name + ' eliminated!', body: 'Its tower was destroyed' + by + '.', color: f.color });
+  Hooks.sfx('elim');
+}
+function finishBattle() {
+  const B = S.battle, C = SIM_CONFIG;
+  const involved = [B.sides[0].fid, B.sides[1].fid].filter(function (x) { return x !== 'B'; });
+  for (const fid of involved) {
+    const f = S.factions[fid];
+    f.roster = f.roster.filter(function (m) { return m.hp > 0; });
+    for (const m of f.roster) m.hp = Math.min(m.s.maxHp, m.hp + m.s.maxHp * C.rounds.healAfterBattle);
+  }
+  if (B.winSide != null && B.sides[B.winSide].fid !== 'B') S.factions[B.sides[B.winSide].fid].wins++;
+  for (const T of B.towers) {
+    if (T.ref.hp > 0) continue;
+    if (T.isCamp) campCleared(B, T); else eliminateFaction(T.fid, B.sides[1 - T.side].fid);
+  }
+  if (B.kind === 'camp' && B.camp.hp > 0) {
+    logEvent('\ud83c\udfd5\ufe0f The bandits held their camp - no upgrade awarded.', '#d4a373');
+    B.camp.hp = B.camp.maxHp;
+  }
+  for (const fid of involved) {
+    const f = S.factions[fid]; if (!f.alive) continue;
+    const b = f.ball; b.vx = -b.vx; b.vy = -b.vy; b.immune = C.map.battleCooldown; kickSpin(b, 1, C.spin.mapMaxSpeed);
+  }
+  logEvent('\ud83c\udfc1 Round ' + S.round + ' result: ' + B.resultText, B.winSide != null ? B.sides[B.winSide].color : '#cfd8e3');
+  S.battle = null; S.completed++; S.round = S.completed + 1; S.stats.battles++; S.sinceBattle = 0;
+  updateLeaders(true);
+  if (checkEnd()) return;
+  if (S.completed % C.pinboard.everyRounds === 0) startPinboard(); else afterRoundUpkeep();
+}
+function pickReinforcement() {
+  const R = SIM_CONFIG.rounds, w = {};
+  for (const k in R.classWeights) if ((R.unlockRound[k] || 0) <= S.completed) w[k] = R.classWeights[k];
+  return weightedPick(w);
+}
+function maybeSpawnCamp(force) {
+  const Bd = SIM_CONFIG.bandits, M = SIM_CONFIG.map;
+  if (!force && (S.completed < Bd.firstRound || S.camps.length >= Bd.maxCamps || Math.random() > Bd.chancePerRound)) return null;
+  for (let t = 0; t < 80; t++) {
+    const x = rand(Bd.radius + 30, S.W - Bd.radius - 30), y = rand(Bd.radius + 30, S.H - Bd.radius - 30);
+    if (S.factions.some(function (f) { return hyp(f.base.x - x, f.base.y - y) < S.baseR + Bd.radius + 60; })) continue;
+    if (S.camps.some(function (c) { return hyp(c.x - x, c.y - y) < Bd.radius * 4; })) continue;
+    if (S.factions.some(function (f) { return f.alive && f.roster.length && hyp(f.ball.x - x, f.ball.y - y) < f.ball.r + Bd.radius + 30; })) continue;
+    const hp = Bd.campHp + Bd.campHpPerRound * S.completed;
+    const camp = { id: S.campId++, x: x, y: y, r: Bd.radius, hp: hp, maxHp: hp, count: Math.min(Bd.maxCount, Bd.count + Math.floor(S.completed / Bd.extraPerRounds)) };
+    S.camps.push(camp);
+    logEvent('\ud83c\udfd5\ufe0f A Bandit Camp appeared on the map! (' + camp.count + ' bandits)', '#d4a373');
+    Hooks.toast({ kind: 'info', title: '\ud83c\udfd5\ufe0f Bandit Camp spotted!', body: 'The first marble to wreck it earns an upgrade.', color: '#d4a373' });
+    return camp;
+  }
+  return null;
+}
+function afterRoundUpkeep() {
+  const R = SIM_CONFIG.rounds;
+  for (const f of S.factions) {
+    if (!f.alive) continue;
+    const wasEmpty = f.roster.length === 0;
+    let add = R.reinforcePerRound + Math.floor(S.completed / R.reinforceExtraEvery);
+    while (add-- > 0 && f.roster.length < R.maxArmy) f.roster.push(makeMarble(f.id, pickReinforcement()));
+    if (wasEmpty && f.roster.length) { launchBall(f, 1.5); logEvent('\ud83d\udee1\ufe0f ' + f.name + ' rolls a fresh army out of its tower.', f.color); }
+  }
+  maybeSpawnCamp(false);
+  updateLeaders(false);
+  S.phase = 'map';
+}
+function strongest(roster) {
+  let best = null, bv = -1;
+  for (const m of roster) { const v = m.level * 1e6 + m.s.maxHp * m.s.dmg / m.s.cd; if (v > bv) { bv = v; best = m; } }
+  return best;
+}
+function updateLeaders(log) {
+  for (const f of S.factions) {
+    if (!f.alive) { f.leader = null; f.leaderName = '\u2014'; continue; }
+    const cmd = f.roster.find(function (m) { return m.isCmd; });
+    const L = cmd || strongest(f.roster);
+    f.leader = L; f.leaderName = L ? displayName(L) : '\u2014'; f.leaderIsCmd = !!cmd;
+    if (!cmd && f.commanderAlive) {
+      f.commanderAlive = false; S.stats.leaderSwitches++;
+      if (log !== false) {
+        logEvent('\ud83d\udc51 ' + f.commanderName + ' of ' + f.name + ' is gone. The army ball now shows ' + (L ? displayName(L) + ' (Lv.' + L.level + ')' : 'no leader yet') + '.', f.color);
+        Hooks.toast({ kind: 'cmd', title: f.commanderName + ' has fallen!', body: f.name + ' is now led by ' + (L ? displayName(L) : 'its next recruit') + '.', color: f.color });
+      }
+    }
+  }
+}
+function checkEnd() {
+  const alive = S.factions.filter(function (f) { return f.alive; });
+  if (alive.length <= 1) {
+    S.phase = 'result';
+    let top = null;
+    if (alive[0]) for (const m of alive[0].roster) if (!top || m.kills > top.kills) top = m;
+    S.result = { winner: alive[0] || null, rounds: S.completed, top: top };
+    logEvent('\ud83c\udfc6 SIMULATION RESULT: ' + (alive[0] ? alive[0].name + ' is the last kingdom standing!' : 'no kingdom survived.'), alive[0] ? alive[0].color : '#fff');
+    Hooks.sfx('result'); Hooks.onResult(S.result);
+    return true;
+  }
+  return false;
+}
+
+/* ---------- pin-board upgrades (every 5 rounds) ---------- */
+function startPinboard() {
+  const q = [];
+  for (const f of S.factions) if (f.alive) for (const m of f.roster) if (m.hp > 0) q.push(m);
+  S.pin = { queue: q, idx: 0, cur: null, doneT: 0, recent: [], afterRound: S.completed };
+  S.phase = 'pinboard';
+  S.stats.pinboards.push({ round: S.completed, queued: q.length, drops: 0, results: [] });
+  logEvent('\ud83d\udccd Pin-Board after Round ' + S.completed + ': ' + q.length + ' surviving marbles drop one at a time for upgrades!', '#ffd166');
+  Hooks.sfx('pinStart');
+}
+function makeDrop(m) {
+  const R = SIM_CONFIG.pinboard.rows, ks = [0]; let k = 0;
+  for (let i = 0; i < R; i++) { if (Math.random() < 0.5) k++; ks.push(k); }
+  return { m: m, ks: ks, slot: k, key: SIM_CONFIG.pinboard.slots[k], t: 0, landed: false, landT: 0, lastSeg: -1 };
+}
+function pinDur(i) { const P = SIM_CONFIG.pinboard; return Math.max(P.minDropTime, P.dropTime - P.speedupPerDrop * i); }
+function pinPause(i) { const P = SIM_CONFIG.pinboard; return Math.max(P.minLandPause, P.landPause - 0.03 * i); }
+function updatePinboard(dt) {
+  const P = S.pin, C = SIM_CONFIG.pinboard;
+  if (!P.cur) {
+    if (P.idx >= P.queue.length) { P.doneT += dt; if (P.doneT >= C.endPause) { S.pin = null; afterRoundUpkeep(); } return; }
+    P.cur = makeDrop(P.queue[P.idx]);
+  }
+  const c = P.cur, dur = pinDur(P.idx);
+  if (!c.landed) {
+    c.t += dt;
+    const seg = Math.floor(Math.min(0.999, c.t / dur) * (C.rows + 1));
+    if (seg !== c.lastSeg) { c.lastSeg = seg; if (seg > 0) Hooks.sfx('pin'); }
+    if (c.t >= dur) {
+      c.t = dur; c.landed = true;
+      const U = applyUpgrade(c.m, c.key);
+      c.label = U.label; c.desc = U.desc;
+      const rec = { name: displayName(c.m), color: colorOf(c.m), label: U.label, key: c.key, slot: c.slot, mid: c.m.id };
+      P.recent.unshift(rec); if (P.recent.length > 7) P.recent.pop();
+      const pb = S.stats.pinboards[S.stats.pinboards.length - 1]; pb.drops++; pb.results.push(rec);
+      S.stats.pinDrops++;
+      Hooks.sfx('land');
+    }
+  } else {
+    c.landT += dt;
+    if (c.landT >= pinPause(P.idx)) { P.idx++; P.cur = null; }
+  }
+}
+
+/* ---------- one simulation tick ---------- */
+function simUpdate(dt) {
+  if (!S) return;
+  S.simTime += dt;
+  if (S.phase === 'map') updateMap(dt);
+  else if (S.phase === 'battle') updateBattle(dt);
+  else if (S.phase === 'pinboard') updatePinboard(dt);
+}
+
+/* ===================== RENDERING v2: hand-inked medieval look (Canvas 2D, plain faceless marbles) ===================== */
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let VW = 800, VH = 600, DPR = 1;
+const VIEW = { s: 1, ox: 0, oy: 0 };
+let RT = 0; // render clock (real seconds) for flags / fire flicker only
+const INK = '#2b1d10', PARCH = '#e8d8b5', PARCH2 = '#dcc89e';
+const RGB = {};
+function hexRgb(h) { if (RGB[h]) return RGB[h]; const n = parseInt(h.slice(1), 16); return (RGB[h] = { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 }); }
+function shade(h, t) { const c = hexRgb(h), T = t > 0 ? 255 : 0, k = Math.abs(t); return 'rgb(' + Math.round(c.r + (T - c.r) * k) + ',' + Math.round(c.g + (T - c.g) * k) + ',' + Math.round(c.b + (T - c.b) * k) + ')'; }
+function rgba(h, a) { const c = hexRgb(h); return 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + a + ')'; }
+function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function resizeCanvas() {
+  const st = document.getElementById('stage'), r = st.getBoundingClientRect();
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  VW = Math.max(120, r.width); VH = Math.max(120, r.height);
+  cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR);
+  cv.style.width = VW + 'px'; cv.style.height = VH + 'px';
+}
+// fit a world-sized box (w x h) into a screen rectangle
+function fitRect(w, h, R, pad, padTop, padBottom) {
+  const pt = padTop == null ? pad : padTop, pb = padBottom == null ? pad : padBottom;
+  const s = Math.max(0.01, Math.min((R.w - 2 * pad) / w, (R.h - pt - pb) / h));
+  VIEW.s = s; VIEW.ox = R.x + (R.w - w * s) / 2; VIEW.oy = R.y + pt + ((R.h - pt - pb) - h * s) / 2;
+  ctx.setTransform(DPR * s, 0, 0, DPR * s, DPR * VIEW.ox, DPR * VIEW.oy);
+}
+function screenSpace() { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); VIEW.s = 1; }
+function px(n) { return n / VIEW.s; }
+const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+function setFont(sizePx, weight) { ctx.font = (weight || 700) + ' ' + px(sizePx) + 'px ' + FONT; }
+function sFont(sizePx, weight) { ctx.font = (weight || 700) + ' ' + sizePx + 'px ' + FONT; }
+function circ(x, y, r) { ctx.beginPath(); ctx.arc(x, y, Math.max(0.1, r), 0, TAU); }
+function ell(x, y, rx, ry, rot) { ctx.beginPath(); ctx.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), rot || 0, 0, TAU); }
+function rrect(x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function inkFill(fill, lw) { ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = lw; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.stroke(); }
+function outlinedText(t, x, y, fill, lw, stroke) { ctx.lineJoin = 'round'; ctx.lineWidth = lw; ctx.strokeStyle = stroke || 'rgba(20,12,4,0.9)'; ctx.strokeText(t, x, y); ctx.fillStyle = fill; ctx.fillText(t, x, y); }
+function darkText(h) { const c = hexRgb(h); return (c.r * 0.299 + c.g * 0.587 + c.b * 0.114) > 170 ? shade(h, -0.55) : shade(h, -0.25); }
+
+/* ===================== MARBLES (bold ink outline, bright, faceless) ===================== */
+const STEEL = '#dfe6ee', GOLD = '#ffcf33', WOOD = '#9a6230';
+function lw(r) { return Math.max(1.2, r * 0.13); }
+// weapon drawn along +x; the tip sits exactly at r + reach (the real hitbox)
+function swordInk(r, tip, w, col) {
+  const h0 = r * 0.72, g = r * 0.98;
+  ctx.fillStyle = WOOD; ctx.fillRect(h0, -w * 0.3, g - h0, w * 0.6); ctx.lineWidth = lw(r) * 0.6; ctx.strokeStyle = INK; ctx.strokeRect(h0, -w * 0.3, g - h0, w * 0.6);
+  ctx.beginPath(); ctx.moveTo(g, -w / 2); ctx.lineTo(tip - w * 0.9, -w / 2); ctx.lineTo(tip, 0); ctx.lineTo(tip - w * 0.9, w / 2); ctx.lineTo(g, w / 2); ctx.closePath();
+  inkFill(col, lw(r) * 0.7);
+  ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = w * 0.15; ctx.beginPath(); ctx.moveTo(g + w * 0.3, -w * 0.12); ctx.lineTo(tip - w * 1.2, -w * 0.12); ctx.stroke();
+  ctx.beginPath(); ctx.rect(g - w * 0.25, -w * 1.15, w * 0.5, w * 2.3); inkFill('#8a6a2a', lw(r) * 0.6);
+}
+function shaftInk(x0, x1, w) { ctx.beginPath(); ctx.rect(x0, -w / 2, x1 - x0, w); inkFill(WOOD, Math.max(0.8, w * 0.35)); }
+function axeHeadInk(x, s, col, dbl, r) {
+  ctx.beginPath(); ctx.moveTo(x, -s * 0.35); ctx.quadraticCurveTo(x + s * 0.2, -s * 1.1, x + s * 0.75, -s * 1.0); ctx.quadraticCurveTo(x + s * 0.45, 0, x + s * 0.75, s * 1.0); ctx.quadraticCurveTo(x + s * 0.2, s * 1.1, x, s * 0.35); ctx.closePath();
+  inkFill(col, lw(r) * 0.7);
+  if (dbl) { ctx.beginPath(); ctx.moveTo(x, -s * 0.35); ctx.quadraticCurveTo(x - s * 0.2, -s * 1.1, x - s * 0.75, -s * 1.0); ctx.quadraticCurveTo(x - s * 0.45, 0, x - s * 0.75, s * 1.0); ctx.quadraticCurveTo(x - s * 0.2, s * 1.1, x, s * 0.35); ctx.closePath(); inkFill(col, lw(r) * 0.7); }
+}
+function drawWeaponInk(m, r) {
+  const tip = r + m.s.reach, br = m.branch, col = m.level >= 4 ? GOLD : STEEL, w = Math.max(2, r * 0.3);
+  switch (m.cls) {
+    case 'commander': swordInk(r, tip, w * (br === 'A' ? 1.3 : 1.1), GOLD); break;
+    case 'swordsman': swordInk(r, tip, br === 'B' ? w * 1.2 : w, col); break;
+    case 'bandit': swordInk(r, tip, w * 0.85, '#c9c9c9'); break;
+    case 'knight':
+      if (br === 'B') { shaftInk(r * 0.5, r * 1.1, w * 0.7); ctx.beginPath(); ctx.moveTo(r * 1.0, -w * 0.75); ctx.lineTo(tip, 0); ctx.lineTo(r * 1.0, w * 0.75); ctx.closePath(); inkFill(col, lw(r) * 0.7); }
+      else swordInk(r, tip, w * 1.1, col);
+      break;
+    case 'spearman': {
+      const head = Math.max(r * 0.55, 6);
+      shaftInk(r * 0.3, tip - head * 0.7, Math.max(1.6, w * 0.5));
+      ctx.beginPath(); ctx.moveTo(tip, 0); ctx.lineTo(tip - head, -w * 0.55); ctx.lineTo(tip - head * 1.15, 0); ctx.lineTo(tip - head, w * 0.55); ctx.closePath(); inkFill(col, lw(r) * 0.6);
+      if (br === 'A') { ctx.beginPath(); ctx.moveTo(tip - head * 1.2, 0); ctx.quadraticCurveTo(tip - head * 1.3, -head * 1.2, tip - head * 0.5, -head * 1.1); ctx.quadraticCurveTo(tip - head * 0.9, -head * 0.5, tip - head * 0.6, 0); ctx.closePath(); inkFill(col, lw(r) * 0.6); }
+      break; }
+    case 'axeman': case 'berserker': {
+      const big = (m.cls === 'axeman' && br === 'A') || (m.cls === 'berserker' && br === 'B');
+      const s = big ? r * 0.75 : r * 0.5;
+      shaftInk(r * 0.5, tip - s * 0.2, Math.max(1.6, w * 0.5));
+      axeHeadInk(tip - s * 0.75, s, col, big, r);
+      break; }
+    case 'shield': swordInk(r, tip, w * (br === 'B' ? 1.2 : 0.9), br === 'B' ? GOLD : col); break;
+    case 'archer': {
+      const bx = r + m.s.reach * 0.35, R = Math.max(r * 0.8, m.s.reach * 0.65 + r * 0.4) * (br === 'A' ? 1.15 : br === 'B' ? 0.8 : 1);
+      ctx.strokeStyle = INK; ctx.lineWidth = lw(r) * 1.6; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(bx - R * 0.6, 0, R * 0.95, -0.9, 0.9); ctx.stroke();
+      ctx.strokeStyle = m.level >= 4 ? GOLD : WOOD; ctx.lineWidth = lw(r) * 0.8; ctx.stroke();
+      const ex = bx - R * 0.6 + Math.cos(0.9) * R * 0.95, ey = Math.sin(0.9) * R * 0.95;
+      ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(ex, -ey); ctx.lineTo(ex, ey); ctx.stroke();
+      ctx.strokeStyle = INK; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(r * 0.8, 0); ctx.lineTo(tip - 3, 0); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(tip, 0); ctx.lineTo(tip - 5, -2.8); ctx.lineTo(tip - 5, 2.8); ctx.closePath(); inkFill(STEEL, 0.8);
+      break; }
+    case 'mage': {
+      const orbR = Math.max(3, r * 0.3);
+      ctx.beginPath(); ctx.rect(r * 0.4, -w * 0.22, tip - orbR * 2 - r * 0.4, w * 0.44); inkFill('#6d4c9f', 1);
+      const g = ctx.createRadialGradient(tip - orbR, 0, 0, tip - orbR, 0, orbR * 2.4); g.addColorStop(0, 'rgba(255,255,255,0.95)'); g.addColorStop(0.4, 'rgba(199,125,255,0.6)'); g.addColorStop(1, 'rgba(199,125,255,0)');
+      ctx.fillStyle = g; circ(tip - orbR, 0, orbR * 2.4); ctx.fill();
+      circ(tip - orbR, 0, orbR); inkFill('#d9a6ff', 1);
+      break; }
+  }
+}
+// gear that is not a weapon: shields on the far side, dual orbs
+function drawOffGear(m, r) {
+  const br = m.branch;
+  if (m.cls === 'shield' || (m.cls === 'commander' && br === 'B')) {
+    ctx.save(); ctx.rotate(Math.PI);
+    const tall = (m.cls === 'shield' && br === 'A') ? r * 1.25 : r * 0.9;
+    if (m.cls === 'shield' && br === 'A') { rrect(r * 0.7, -tall, r * 0.55, tall * 2, r * 0.15); }
+    else { ctx.beginPath(); ctx.ellipse(r * 0.95, 0, r * 0.34, tall, 0, 0, TAU); }
+    inkFill(m.cls === 'commander' ? GOLD : (m.level >= 4 ? '#d8c37a' : '#aeb8c4'), lw(r));
+    circ(r * 1.0, 0, r * 0.14); inkFill(m.level >= 4 ? GOLD : '#7b8794', lw(r) * 0.5);
+    ctx.restore();
+  }
+  if (m.cls === 'spearman' && br === 'B') { ctx.save(); ctx.rotate(Math.PI * 0.62); circ(r * 1.0, 0, r * 0.5); inkFill('#b0bac6', lw(r)); circ(r * 1.0, 0, r * 0.15); inkFill('#6b7785', lw(r) * 0.5); ctx.restore(); }
+  if (m.cls === 'mage' && br === 'B') { ctx.save(); ctx.rotate(Math.PI); circ(r * 1.45, 0, r * 0.28); inkFill('#7bdff2', lw(r) * 0.7); ctx.restore(); }
+}
+function crownInk(x, y, s) {
+  // golden crown for the Ruler
+  ctx.beginPath();
+  ctx.moveTo(x - s, y); ctx.lineTo(x - s, y - s * 0.55); ctx.lineTo(x - s * 0.55, y - s * 0.2); ctx.lineTo(x - s * 0.28, y - s * 0.85); ctx.lineTo(x, y - s * 0.3);
+  ctx.lineTo(x + s * 0.28, y - s * 0.85); ctx.lineTo(x + s * 0.55, y - s * 0.2); ctx.lineTo(x + s, y - s * 0.55); ctx.lineTo(x + s, y); ctx.closePath();
+  const g = ctx.createLinearGradient(x, y - s, x, y); g.addColorStop(0, '#fff2a0'); g.addColorStop(1, '#e8a800');
+  inkFill(g, Math.max(1, s * 0.16));
+  ctx.fillStyle = '#e8262f'; circ(x, y - s * 0.17, s * 0.15); ctx.fill();
+  ctx.fillStyle = '#1f6fff'; circ(x - s * 0.62, y - s * 0.14, s * 0.11); ctx.fill(); circ(x + s * 0.62, y - s * 0.14, s * 0.11); ctx.fill();
+}
+function capInk(x, y, r, fill, sz) { ctx.beginPath(); ctx.arc(x, y - r * 0.18, r * sz, Math.PI * 1.02, Math.PI * 1.98); ctx.closePath(); inkFill(fill, lw(r)); }
+function drawHeadgearInk(x, y, r, m, color) {
+  if (m.isCmd) { crownInk(x, y - r * 0.62, r * 0.72); return; }
+  const lvl = m.level, br = m.branch;
+  switch (m.cls) {
+    case 'knight':
+      ctx.beginPath(); ctx.arc(x, y - r * 0.05, r * 0.98, Math.PI * 1.0, Math.PI * 2.0); ctx.lineTo(x + r * 0.98, y + r * 0.05); ctx.lineTo(x - r * 0.98, y + r * 0.05); ctx.closePath();
+      inkFill(br === 'A' ? '#c3ccd6' : '#d6dde5', lw(r));
+      ctx.beginPath(); ctx.rect(x - r * 0.9, y - r * 0.32, r * 1.8, r * 0.2); inkFill('#5b6672', lw(r) * 0.6); // visor band (solid, no openings)
+      ctx.beginPath(); ctx.ellipse(x, y - r * 1.12, r * 0.18, r * 0.32, 0, 0, TAU); inkFill(color, lw(r) * 0.6);
+      break;
+    case 'berserker':
+      for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x + sd * r * 0.5, y - r * 0.55); ctx.quadraticCurveTo(x + sd * r * 1.3, y - r * 0.8, x + sd * r * 1.05, y - r * 1.55); ctx.quadraticCurveTo(x + sd * r * 0.95, y - r * 0.95, x + sd * r * 0.2, y - r * 0.75); ctx.closePath(); inkFill('#f4ead2', lw(r) * 0.8); }
+      capInk(x, y, r, '#9aa5b1', 0.85);
+      break;
+    case 'shield': capInk(x, y, r, '#a9b4c0', 0.88); break;
+    case 'axeman': capInk(x, y, r, lvl >= 4 ? '#c8a64a' : '#8f9aa6', 0.86); circ(x, y - r * 0.88, r * 0.12); inkFill('#5b6672', lw(r) * 0.5); break;
+    case 'spearman': ctx.beginPath(); ctx.ellipse(x, y - r * 0.55, r * 1.05, r * 0.2, 0, 0, TAU); inkFill('#9aa5b1', lw(r) * 0.8); capInk(x, y - r * 0.2, r, '#b8c2cc', 0.6); break;
+    case 'archer': capInk(x, y, r, '#3f7a3a', 0.8); ctx.strokeStyle = '#f2e6c8'; ctx.lineWidth = lw(r); ctx.beginPath(); ctx.moveTo(x + r * 0.3, y - r * 0.8); ctx.lineTo(x + r * 0.9, y - r * 1.4); ctx.stroke(); break;
+    case 'mage': ctx.beginPath(); ctx.moveTo(x - r * 0.8, y - r * 0.5); ctx.lineTo(x + r * 0.18, y - r * 1.95); ctx.lineTo(x + r * 0.8, y - r * 0.5); ctx.closePath(); inkFill('#4b2a7a', lw(r)); ctx.fillStyle = '#ffd166'; circ(x + r * 0.12, y - r * 1.1, r * 0.11); ctx.fill(); break;
+    case 'bandit': ctx.beginPath(); ctx.arc(x, y - r * 0.15, r * 0.97, Math.PI * 1.08, Math.PI * 1.92); ctx.closePath(); inkFill('#7a1f1f', lw(r)); ctx.beginPath(); ctx.ellipse(x + r * 0.95, y - r * 0.5, r * 0.26, r * 0.12, 0.6, 0, TAU); inkFill('#7a1f1f', lw(r) * 0.5); break;
+    case 'swordsman': if (lvl >= 3) capInk(x, y, r, '#b8c2cc', 0.82); break;
+  }
+}
+// MARBLE: bright faction color, bold ink outline, one highlight, orbiting gear. No features drawn.
+function drawMarble(x, y, r, color, rot, m, flash) {
+  ctx.fillStyle = 'rgba(40,25,10,0.28)'; ell(x + r * 0.15, y + r * 0.88, r * 0.95, r * 0.3); ctx.fill();
+  if (m.level >= 6) { const g = ctx.createRadialGradient(x, y, r * 0.8, x, y, r * 1.9); g.addColorStop(0, 'rgba(255,210,60,0.6)'); g.addColorStop(1, 'rgba(255,210,60,0)'); ctx.fillStyle = g; circ(x, y, r * 1.9); ctx.fill(); }
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  for (const off of weaponOffsets(m)) { ctx.save(); ctx.rotate(off); drawWeaponInk(m, r); ctx.restore(); }
+  drawOffGear(m, r);
+  ctx.restore();
+  const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.1, x, y, r);
+  g.addColorStop(0, shade(color, 0.35)); g.addColorStop(0.55, color); g.addColorStop(1, shade(color, -0.25));
+  circ(x, y, r); inkFill(g, lw(r));
+  // spin marker: a faint stripe that turns with the marble so the spin is visible
+  ctx.save(); circ(x, y, r * 0.86); ctx.clip(); ctx.translate(x, y); ctx.rotate(rot);
+  ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(-r, -r * 0.13, r * 2, r * 0.26); ctx.restore();
+  if (m.s.armor >= 0.2) { ctx.strokeStyle = m.level >= 4 ? 'rgba(255,215,100,0.95)' : 'rgba(225,232,240,0.95)'; ctx.lineWidth = r * (m.s.armor >= 0.4 ? 0.2 : 0.13); circ(x, y, r * 0.8); ctx.stroke(); ctx.strokeStyle = INK; ctx.lineWidth = lw(r) * 0.35; circ(x, y, r * 0.8 + ctx.lineWidth * 2.5); ctx.stroke(); }
+  ctx.fillStyle = 'rgba(255,255,255,0.6)'; ell(x - r * 0.36, y - r * 0.42, r * 0.26, r * 0.14, -0.6); ctx.fill();
+  drawHeadgearInk(x, y, r, m, color);
+  if (flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + Math.min(0.8, flash * 6) + ')'; circ(x, y, r); ctx.fill(); }
+}
+function marbleLabels(x, y, r, m) {
+  const named = !!m.name;
+  const bw = Math.max(r * 2.3, px(28)), bh = px(4), top = y - r - (m.isCmd ? r * 0.9 : r * 0.6) - px(8);
+  const by = top - (named ? px(12) : 0);
+  ctx.fillStyle = INK; ctx.fillRect(x - bw / 2 - px(1), by - px(1), bw + px(2), bh + px(2));
+  const f = clamp(m.hp / m.s.maxHp, 0, 1);
+  ctx.fillStyle = f > 0.5 ? '#3ccf5a' : f > 0.25 ? '#f5c518' : '#ef4444'; ctx.fillRect(x - bw / 2, by, bw * f, bh);
+  setFont(8.5, 900); ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  outlinedText('Lv.' + m.level, x - bw / 2 - px(3), by + bh / 2, m.level >= 4 ? '#ffd166' : '#ffffff', px(2.6));
+  if (named) {
+    setFont(m.isCmd ? 10.5 : 9.5, 900); ctx.textAlign = 'center';
+    const t = m.name + (m.kills > 0 ? '  \u2694' + m.kills : '');
+    outlinedText(t, x, by + bh + px(8), m.isCmd ? '#ffd23f' : '#ffffff', px(3));
+  }
+}
+
+/* ===================== PARCHMENT WORLD MAP ===================== */
+let parchCache = null, parchCacheKey = '';
+function clipPoly(poly, f) {
+  const out = [];
+  for (let k = 0; k < poly.length; k++) {
+    const cur = poly[k], prev = poly[(k + poly.length - 1) % poly.length], fc = f(cur), fp = f(prev);
+    const X = function () { const t = fp / (fp - fc); return [prev[0] + (cur[0] - prev[0]) * t, prev[1] + (cur[1] - prev[1]) * t]; };
+    if (fc <= 0) { if (fp > 0) out.push(X()); out.push(cur); } else if (fp <= 0) out.push(X());
+  }
+  return out;
+}
+function voronoiCells() {
+  const F = S.factions, cells = [];
+  for (let i = 0; i < F.length; i++) {
+    let poly = [[0, 0], [S.W, 0], [S.W, S.H], [0, S.H]];
+    const a = F[i].base;
+    for (let j = 0; j < F.length; j++) {
+      if (j === i) continue;
+      const b = F[j].base, nx = b.x - a.x, ny = b.y - a.y, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      poly = clipPoly(poly, function (p) { return (p[0] - mx) * nx + (p[1] - my) * ny; });
+      if (!poly.length) break;
+    }
+    cells.push(poly);
+  }
+  return cells;
+}
+function polyPath(g, poly) { g.beginPath(); poly.forEach(function (p, k) { if (k) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); }); g.closePath(); }
+function pineInk(g, x, y, s) {
+  g.fillStyle = '#6b4a2a'; g.fillRect(x - s * 0.1, y, s * 0.2, s * 0.35);
+  for (let k = 0; k < 2; k++) {
+    const yy = y - k * s * 0.45, ww = s * (0.62 - k * 0.14);
+    g.beginPath(); g.moveTo(x, yy - s * 0.75); g.lineTo(x + ww, yy + s * 0.05); g.lineTo(x - ww, yy + s * 0.05); g.closePath();
+    g.fillStyle = k ? '#4f7f3c' : '#3d6a30'; g.fill(); g.lineWidth = Math.max(1.2, s * 0.09); g.strokeStyle = INK; g.lineJoin = 'round'; g.stroke();
+  }
+}
+function mountainInk(g, x, y, s) {
+  const w = s * 1.15;
+  g.beginPath(); g.moveTo(x - w, y); g.lineTo(x - s * 0.08, y - s * 1.15); g.lineTo(x + w, y); g.closePath();
+  g.fillStyle = '#d7c39a'; g.fill();
+  g.beginPath(); g.moveTo(x - s * 0.08, y - s * 1.15); g.lineTo(x + w, y); g.lineTo(x + s * 0.15, y); g.closePath(); g.fillStyle = '#b89d6e'; g.fill();
+  g.beginPath(); g.moveTo(x - s * 0.08, y - s * 1.15); g.lineTo(x - s * 0.34, y - s * 0.82); g.lineTo(x - s * 0.12, y - s * 0.88); g.lineTo(x + s * 0.06, y - s * 0.78); g.lineTo(x + s * 0.2, y - s * 0.86); g.closePath(); g.fillStyle = '#fbf6ea'; g.fill();
+  g.beginPath(); g.moveTo(x - w, y); g.lineTo(x - s * 0.08, y - s * 1.15); g.lineTo(x + w, y);
+  g.lineWidth = Math.max(1.5, s * 0.07); g.strokeStyle = INK; g.lineJoin = 'round'; g.stroke();
+  g.lineWidth = Math.max(0.8, s * 0.035);
+  for (let k = 1; k <= 3; k++) { g.beginPath(); g.moveTo(x + s * 0.15 * k, y - s * 0.2 * k); g.lineTo(x + s * 0.15 * k + s * 0.18, y - s * 0.05); g.stroke(); }
+}
+function buildParchment() {
+  const LW = Math.min(2600, S.W), ls = LW / S.W, LH = Math.round(S.H * ls);
+  const c = document.createElement('canvas'); c.width = LW; c.height = LH;
+  const g = c.getContext('2d'); g.scale(ls, ls);
+  const rnd = mulberry(S.n * 9973 + Math.round(S.W));
+  g.fillStyle = PARCH; g.fillRect(0, 0, S.W, S.H);
+  for (let i = 0; i < 160; i++) { const x = rnd() * S.W, y = rnd() * S.H, r = 40 + rnd() * 160; const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, rnd() < 0.6 ? 'rgba(170,140,90,0.10)' : 'rgba(255,250,235,0.14)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
+  // kingdom territories: smooth Voronoi polygons with bold colored inner borders
+  const cells = voronoiCells(), bw = 14 * S.objScale;
+  S.factions.forEach(function (f, i) {
+    const poly = cells[i]; if (!poly || poly.length < 3) return;
+    const col = f.alive ? f.color : '#8a8070';
+    polyPath(g, poly); g.fillStyle = rgba(col, f.alive ? 0.13 : 0.08); g.fill();
+    g.save(); polyPath(g, poly); g.clip();
+    g.lineWidth = bw * 2; g.strokeStyle = rgba(col, f.alive ? 0.55 : 0.25); g.lineJoin = 'round'; polyPath(g, poly); g.stroke();
+    g.restore();
+  });
+  S.factions.forEach(function (f, i) { const poly = cells[i]; if (!poly || poly.length < 3) return; polyPath(g, poly); g.lineWidth = 2.2; g.strokeStyle = 'rgba(43,29,16,0.75)'; g.setLineDash([10, 6]); g.stroke(); g.setLineDash([]); });
+  // roads
+  for (const rd of S.deco.roads) {
+    g.lineCap = 'round';
+    g.beginPath(); g.moveTo(rd.x0, rd.y0); g.quadraticCurveTo(rd.cx, rd.cy, rd.x1, rd.y1);
+    g.lineWidth = 14 * S.objScale; g.strokeStyle = 'rgba(43,29,16,0.55)'; g.stroke();
+    g.lineWidth = 10 * S.objScale; g.strokeStyle = '#c9a46a'; g.stroke();
+    g.lineWidth = 1.6; g.strokeStyle = 'rgba(255,240,205,0.7)'; g.setLineDash([12, 14]); g.stroke(); g.setLineDash([]);
+  }
+  for (const ridge of S.deco.mountains) for (const p of ridge) mountainInk(g, p.x, p.y, p.s);
+  for (const fr of S.deco.forests) for (const t of fr) pineInk(g, t.x, t.y, t.s);
+  // compass rose
+  const cx = S.W - 70 * S.objScale, cy = S.H - 70 * S.objScale, cr = 34 * S.objScale;
+  g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, cr, 0, TAU); g.stroke();
+  for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 - Math.PI / 2; g.beginPath(); g.moveTo(cx + Math.cos(a) * cr * 1.25, cy + Math.sin(a) * cr * 1.25); g.lineTo(cx + Math.cos(a + 0.5) * cr * 0.3, cy + Math.sin(a + 0.5) * cr * 0.3); g.lineTo(cx + Math.cos(a - 0.5) * cr * 0.3, cy + Math.sin(a - 0.5) * cr * 0.3); g.closePath(); g.fillStyle = k === 0 ? '#9b2f22' : '#d9c49a'; g.fill(); g.stroke(); }
+  g.fillStyle = INK; g.font = '900 ' + (16 * S.objScale) + 'px Georgia, serif'; g.textAlign = 'center'; g.fillText('N', cx, cy - cr * 1.45);
+  // vignette + inked frame
+  const vg = g.createRadialGradient(S.W / 2, S.H / 2, Math.min(S.W, S.H) * 0.35, S.W / 2, S.H / 2, Math.max(S.W, S.H) * 0.75);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(120,80,30,0.28)'); g.fillStyle = vg; g.fillRect(0, 0, S.W, S.H);
+  g.strokeStyle = INK; g.lineWidth = 6; g.strokeRect(3, 3, S.W - 6, S.H - 6); g.lineWidth = 2; g.strokeRect(14, 14, S.W - 28, S.H - 28);
+  parchCache = c; S.territoryDirty = false;
+}
+function castleInk(x, y, R, color, alive, hpFrac) {
+  ctx.fillStyle = 'rgba(60,40,15,0.25)'; ell(x, y + R * 0.55, R * 1.05, R * 0.3); ctx.fill();
+  if (!alive) {
+    for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.rect(x - R * 0.8 + i * R * 0.28, y + R * 0.1 - (i % 3) * R * 0.12, R * 0.24, R * 0.2 + (i % 3) * R * 0.12); inkFill('#a39a8a', 1.5); }
+    ctx.fillStyle = 'rgba(80,80,80,0.35)'; circ(x, y - R * 0.4 - Math.sin(RT * 2) * 4, R * 0.25); ctx.fill();
+    return;
+  }
+  const stone = '#ddd3bf', lwi = Math.max(1.5, R * 0.05);
+  // curtain wall
+  ctx.beginPath(); ctx.rect(x - R * 0.85, y - R * 0.25, R * 1.7, R * 0.75); inkFill(stone, lwi);
+  for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.rect(x - R * 0.82 + i * R * 0.29, y - R * 0.36, R * 0.16, R * 0.12); inkFill(stone, lwi * 0.8); }
+  ctx.strokeStyle = 'rgba(43,29,16,0.35)'; ctx.lineWidth = lwi * 0.5;
+  for (let k = 1; k < 3; k++) { ctx.beginPath(); ctx.moveTo(x - R * 0.85, y - R * 0.25 + k * R * 0.25); ctx.lineTo(x + R * 0.85, y - R * 0.25 + k * R * 0.25); ctx.stroke(); }
+  // side towers
+  for (const sd of [-1, 1]) {
+    const tx = x + sd * R * 0.85;
+    ctx.beginPath(); ctx.rect(tx - R * 0.22, y - R * 0.55, R * 0.44, R * 1.05); inkFill(stone, lwi);
+    ctx.beginPath(); ctx.moveTo(tx - R * 0.3, y - R * 0.55); ctx.lineTo(tx, y - R * 1.0); ctx.lineTo(tx + R * 0.3, y - R * 0.55); ctx.closePath(); inkFill(color, lwi);
+  }
+  // keep
+  ctx.beginPath(); ctx.rect(x - R * 0.32, y - R * 0.8, R * 0.64, R * 0.9); inkFill('#e6ddca', lwi);
+  for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.rect(x - R * 0.32 + i * R * 0.24, y - R * 0.9, R * 0.16, R * 0.12); inkFill('#e6ddca', lwi * 0.8); }
+  ctx.beginPath(); ctx.arc(x, y + R * 0.5, R * 0.2, Math.PI, 0); ctx.lineTo(x + R * 0.2, y + R * 0.5); ctx.closePath(); inkFill('#5a3a1e', lwi);
+  // banner
+  ctx.strokeStyle = INK; ctx.lineWidth = lwi; ctx.beginPath(); ctx.moveTo(x, y - R * 0.9); ctx.lineTo(x, y - R * 1.45); ctx.stroke();
+  const wv = Math.sin(RT * 4 + x * 0.01) * R * 0.06;
+  ctx.beginPath(); ctx.moveTo(x, y - R * 1.45); ctx.quadraticCurveTo(x + R * 0.3, y - R * 1.42 + wv, x + R * 0.6, y - R * 1.33); ctx.lineTo(x + R * 0.48, y - R * 1.22); ctx.lineTo(x + R * 0.6, y - R * 1.12); ctx.quadraticCurveTo(x + R * 0.3, y - R * 1.15 - wv, x, y - R * 1.15); ctx.closePath(); inkFill(color, lwi * 0.8);
+}
+function campInk(x, y, R) {
+  ctx.fillStyle = 'rgba(60,40,15,0.25)'; ell(x, y + R * 0.6, R * 1.3, R * 0.32); ctx.fill();
+  const lwi = Math.max(1.3, R * 0.06);
+  for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(x + i * R * 0.32 - R * 0.05, y + R * 0.75); ctx.lineTo(x + i * R * 0.32, y + R * 0.45); ctx.lineTo(x + i * R * 0.32 + R * 0.05, y + R * 0.75); ctx.closePath(); inkFill('#8a5a2b', lwi * 0.6); }
+  for (const t of [{ dx: -0.45, s: 0.8 }, { dx: 0.35, s: 0.95 }]) {
+    const tx = x + t.dx * R, s = t.s * R;
+    ctx.beginPath(); ctx.moveTo(tx - s * 0.7, y + R * 0.5); ctx.lineTo(tx, y + R * 0.5 - s * 1.1); ctx.lineTo(tx + s * 0.7, y + R * 0.5); ctx.closePath(); inkFill('#b07a3f', lwi);
+    ctx.strokeStyle = '#7a4a1f'; ctx.lineWidth = lwi; ctx.beginPath(); ctx.moveTo(tx - s * 0.35, y + R * 0.5); ctx.lineTo(tx, y + R * 0.5 - s * 1.1); ctx.moveTo(tx + s * 0.35, y + R * 0.5); ctx.lineTo(tx, y + R * 0.5 - s * 1.1); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(tx - s * 0.18, y + R * 0.5); ctx.lineTo(tx, y + R * 0.5 - s * 0.5); ctx.lineTo(tx + s * 0.18, y + R * 0.5); ctx.closePath(); inkFill('#3a2412', lwi * 0.6);
+  }
+  const fl = 0.8 + Math.sin(RT * 12 + x) * 0.2;
+  ctx.beginPath(); ctx.ellipse(x + R * 1.0, y + R * 0.3, R * 0.2 * fl, R * 0.36 * fl, 0, 0, TAU); inkFill('#ff9f1c', lwi * 0.6);
+  ctx.fillStyle = '#ffe066'; ell(x + R * 1.0, y + R * 0.38, R * 0.09, R * 0.18 * fl); ctx.fill();
+  ctx.fillStyle = '#7a1f1f'; ctx.strokeStyle = INK; ctx.lineWidth = lwi * 0.7; ctx.beginPath(); ctx.moveTo(x - R * 0.45, y - R * 0.45); ctx.lineTo(x - R * 0.45, y - R * 0.85); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x - R * 0.45, y - R * 0.85); ctx.lineTo(x - R * 0.12, y - R * 0.76); ctx.lineTo(x - R * 0.45, y - R * 0.67); ctx.closePath(); inkFill('#2a2a2a', lwi * 0.5);
+}
+function labelPlate(text, x, y, col, size, crown) {
+  setFont(size, 900); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const tw = ctx.measureText(text).width + px(crown ? 26 : 12), h = px(size + 8);
+  if (S && S.W) x = Math.max(tw / 2 + 4, Math.min(S.W - tw / 2 - 4, x));
+  rrect(x - tw / 2, y - h / 2, tw, h, px(5)); ctx.fillStyle = '#f6ecd2'; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = INK; ctx.stroke();
+  ctx.fillStyle = col; ctx.fillRect(x - tw / 2 + px(2), y + h / 2 - px(4), tw - px(4), px(2.5));
+  if (crown) crownInk(x - tw / 2 + px(12), y + px(4), px(6.5));
+  ctx.fillStyle = INK; ctx.fillText(text, x + (crown ? px(7) : 0), y - px(0.5));
+}
+function drawArmyBall(f, mini, hl) {
+  const M = SIM_CONFIG.map, b = f.ball, hop = Math.abs(Math.sin(b.hop)) * M.hopHeight * S.objScale, r = b.r;
+  ctx.fillStyle = 'rgba(60,40,15,0.32)'; ell(b.x, b.y + r * 0.62, r * 0.95 * (1 - hop / (r * 4)), r * 0.3); ctx.fill();
+  const y = b.y - hop;
+  if (hl) { ctx.strokeStyle = 'rgba(255,40,40,' + (0.5 + 0.5 * Math.sin(RT * 8)) + ')'; ctx.lineWidth = px(3); circ(b.x, y, r + px(6)); ctx.stroke(); }
+  const g = ctx.createRadialGradient(b.x - r * 0.3, y - r * 0.35, r * 0.1, b.x, y, r);
+  g.addColorStop(0, shade(f.color, 0.35)); g.addColorStop(0.55, f.color); g.addColorStop(1, shade(f.color, -0.25));
+  circ(b.x, y, r); inkFill(g, Math.max(px(2.2), r * 0.1));
+  const n = Math.min(10, f.roster.length);
+  for (let i = 0; i < n; i++) {
+    const a = b.rot + i / Math.max(1, n) * TAU, rr = n > 1 ? r * 0.55 : 0, m = f.roster[i];
+    circ(b.x + Math.cos(a) * rr, y + Math.sin(a) * rr, r * 0.17); inkFill(m.isCmd ? '#ffd23f' : shade(f.color, 0.45), Math.max(0.8, r * 0.04));
+  }
+  ctx.fillStyle = 'rgba(255,255,255,0.55)'; ell(b.x - r * 0.38, y - r * 0.45, r * 0.26, r * 0.13, -0.6); ctx.fill();
+  if (f.leaderIsCmd) crownInk(b.x, y - r * 0.82, r * 0.42);
+  if (!mini) labelPlate(f.leaderName, b.x, b.y + r + px(14), f.color, 12, f.leaderIsCmd);
+}
+function drawWorld(R, mini) {
+  if (!parchCache || parchCacheKey !== S || S.territoryDirty) { buildParchment(); parchCacheKey = S; }
+  const pad = mini ? 6 : 10;
+  fitRect(S.W, S.H, R, pad);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(parchCache, 0, 0, S.W, S.H);
+  const B = S.battle, involved = B ? B.sides.map(function (s) { return s.fid; }) : [];
+  for (const c of S.camps) {
+    campInk(c.x, c.y, c.r * 1.1);
+    if (!mini) { labelPlate('Bandit Camp', c.x, c.y - c.r * 1.25 - px(8), '#7a5636', 10, false); }
+  }
+  for (const f of S.factions) {
+    const b = f.base, R0 = S.baseR;
+    castleInk(b.x, b.y, R0, f.color, f.alive, b.hp / b.maxHp);
+    if (B && B.kind === 'siege' && involved[1] === f.id) { ctx.strokeStyle = 'rgba(255,40,40,' + (0.5 + 0.5 * Math.sin(RT * 8)) + ')'; ctx.lineWidth = px(3); circ(b.x, b.y, R0 * 1.4); ctx.stroke(); }
+    // colored square badge: marbles in the army + castle HP
+    const bs = px(mini ? 15 : 24), bx = b.x - R0 * 1.15 - bs / 2, by = b.y - R0 * 0.95 - bs / 2;
+    if (f.alive) {
+      ctx.beginPath(); ctx.rect(bx, by, bs, bs); inkFill(f.color, px(2));
+      setFont(mini ? 9 : 13, 900); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      outlinedText(String(f.roster.length), bx + bs / 2, by + bs / 2 + px(0.5), '#ffffff', px(3));
+    }
+    if (!mini) {
+      labelPlate(f.name, b.x, b.y + R0 * 0.85 + px(14), f.alive ? f.color : '#8a8070', 12, false);
+      if (f.alive) {
+        const w = Math.max(R0 * 1.7, px(60)), hy = b.y + R0 * 0.85 + px(28);
+        ctx.fillStyle = INK; ctx.fillRect(b.x - w / 2 - px(1.5), hy - px(1.5), w + px(3), px(8));
+        const fr = b.hp / b.maxHp; ctx.fillStyle = fr > 0.5 ? '#3ccf5a' : fr > 0.25 ? '#f5c518' : '#ef4444'; ctx.fillRect(b.x - w / 2, hy, w * fr, px(5));
+      }
+    }
+  }
+  for (const f of S.factions) if (f.alive && f.roster.length) drawArmyBall(f, mini, B && involved.indexOf(f.id) >= 0 && B.kind !== 'siege' ? true : (B && B.kind === 'siege' && involved[0] === f.id));
+}
+
+/* ===================== BATTLE ARENAS ===================== */
+function treeCanopy(x, y, s) {
+  ctx.fillStyle = 'rgba(40,30,10,0.25)'; ell(x + s * 0.15, y + s * 0.75, s * 0.9, s * 0.3); ctx.fill();
+  ctx.beginPath(); ctx.arc(x - s * 0.4, y + s * 0.1, s * 0.55, 0, TAU); ctx.arc(x + s * 0.4, y + s * 0.15, s * 0.5, 0, TAU); ctx.arc(x, y - s * 0.3, s * 0.6, 0, TAU);
+  ctx.fillStyle = '#4f8f3a'; ctx.fill();
+  ctx.lineWidth = Math.max(1.4, s * 0.08); ctx.strokeStyle = INK;
+  circ(x - s * 0.4, y + s * 0.1, s * 0.55); ctx.stroke(); circ(x + s * 0.4, y + s * 0.15, s * 0.5); ctx.stroke(); circ(x, y - s * 0.3, s * 0.6); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x - s * 0.4, y + s * 0.1, s * 0.53, 0, TAU); ctx.arc(x + s * 0.4, y + s * 0.15, s * 0.48, 0, TAU); ctx.arc(x, y - s * 0.3, s * 0.58, 0, TAU); ctx.fillStyle = '#4f8f3a'; ctx.fill();
+  ctx.fillStyle = 'rgba(190,230,120,0.5)'; ell(x - s * 0.15, y - s * 0.5, s * 0.25, s * 0.14, -0.4); ctx.fill();
+}
+function ruinInk(x, y, s) {
+  const blocks = [[-1, 0, 0.9, 0.6], [-0.05, -0.15, 0.7, 0.75], [0.7, 0.1, 0.6, 0.5], [-0.5, -0.7, 0.5, 0.45]];
+  for (const b of blocks) { ctx.beginPath(); ctx.rect(x + b[0] * s, y + b[1] * s, b[2] * s, b[3] * s); inkFill('#b9b1a1', Math.max(1.2, s * 0.06)); }
+}
+function getDeco(B) {
+  if (B.deco) return B.deco;
+  const rnd = mulberry(B.seed), d = { trees: [], ruins: [], paths: [], grass: [] };
+  for (let i = 0; i < 40; i++) d.grass.push({ fx: rnd(), fy: rnd(), s: 0.02 + rnd() * 0.05 });
+  if (B.kind === 'siege') {
+    for (let i = 0; i < 7; i++) d.trees.push({ fx: rnd() < 0.5 ? 0.03 + rnd() * 0.22 : 0.75 + rnd() * 0.22, fy: 0.03 + rnd() * 0.2, s: 0.035 + rnd() * 0.02 });
+  } else {
+    d.paths.push({ y0: 0.2 + rnd() * 0.6, y1: 0.2 + rnd() * 0.6, c: rnd() });
+    d.paths.push({ x0: 0.3 + rnd() * 0.4, x1: 0.3 + rnd() * 0.4, vertical: true });
+    for (let i = 0; i < 8; i++) { const top = rnd() < 0.5; d.trees.push({ fx: 0.12 + rnd() * 0.76, fy: top ? 0.02 + rnd() * 0.1 : 0.88 + rnd() * 0.1, s: 0.03 + rnd() * 0.02 }); }
+    for (let i = 0; i < 2; i++) d.ruins.push({ fx: 0.3 + rnd() * 0.4, fy: 0.2 + rnd() * 0.6, s: 0.025 + rnd() * 0.01 });
+  }
+  B.deco = d; return d;
+}
+function dirtPath(pts, w) {
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); ctx.bezierCurveTo(pts[1][0], pts[1][1], pts[2][0], pts[2][1], pts[3][0], pts[3][1]);
+  ctx.lineWidth = w + 4; ctx.strokeStyle = 'rgba(43,29,16,0.6)'; ctx.stroke();
+  ctx.lineWidth = w; ctx.strokeStyle = '#dcbc84'; ctx.stroke();
+}
+function stoneTowerTop(x, y, R, banner) {
+  circ(x, y, R); inkFill('#cfc8b8', Math.max(2, R * 0.06));
+  ctx.strokeStyle = 'rgba(43,29,16,0.55)'; ctx.lineWidth = Math.max(1, R * 0.03);
+  for (let k = 1; k <= 3; k++) { circ(x, y, R * (1 - k * 0.22)); ctx.stroke(); }
+  for (let k = 0; k < 4; k++) { const rr0 = R * (1 - k * 0.22), rr1 = R * (1 - (k + 1) * 0.22), n = 14 - k * 3; for (let i = 0; i < n; i++) { const a = (i + (k % 2) * 0.5) / n * TAU; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * rr0, y + Math.sin(a) * rr0); ctx.lineTo(x + Math.cos(a) * rr1, y + Math.sin(a) * rr1); ctx.stroke(); } }
+  for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; ctx.save(); ctx.translate(x + Math.cos(a) * R * 0.93, y + Math.sin(a) * R * 0.93); ctx.rotate(a); ctx.beginPath(); ctx.rect(-R * 0.08, -R * 0.11, R * 0.16, R * 0.22); inkFill('#e3ddd0', Math.max(1, R * 0.03)); ctx.restore(); }
+  if (banner) { circ(x, y, R * 0.2); inkFill(banner, Math.max(1.5, R * 0.04)); }
+}
+function drawFieldArena(B, W, H) {
+  const d = getDeco(B);
+  ctx.fillStyle = '#9cc65b'; ctx.fillRect(0, 0, W, H);
+  for (const g of d.grass) { ctx.fillStyle = 'rgba(200,230,140,0.35)'; ell(g.fx * W, g.fy * H, g.s * W, g.s * W * 0.45); ctx.fill(); }
+  for (const p of d.paths) {
+    if (p.vertical) dirtPath([[p.x0 * W, 0], [p.x0 * W + W * 0.1, H * 0.35], [p.x1 * W - W * 0.1, H * 0.65], [p.x1 * W, H]], H * 0.06);
+    else dirtPath([[0, p.y0 * H], [W * 0.35, p.y0 * H - H * 0.15 * p.c], [W * 0.65, p.y1 * H + H * 0.15], [W, p.y1 * H]], H * 0.07);
+  }
+  for (const r of d.ruins) ruinInk(r.fx * W, r.fy * H, r.s * W);
+  for (const t of d.trees) treeCanopy(t.fx * W, t.fy * H, t.s * W);
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
+  for (const T of B.towers) {
+    if (T.isCamp) { campInk(T.x - T.r * 0.55, T.y, T.r * 0.95); }
+    else stoneTowerTop(T.x, T.y, T.r, S.factions[T.fid].color);
+    if (T.flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + Math.min(0.5, T.flash * 4) + ')'; circ(T.x, T.y, T.r); ctx.fill(); }
+  }
+  ctx.restore();
+}
+function drawSiegeArena(B, W, H) {
+  const g = B.geo, d = getDeco(B), defCol = S.factions[B.sides[1].fid].color;
+  // top: grassy field with trees and a dirt path to the bridge
+  ctx.fillStyle = '#a6b95f'; ctx.fillRect(0, 0, W, g.moatTop);
+  for (const gr of d.grass) if (gr.fy * H < g.moatTop) { ctx.fillStyle = 'rgba(210,230,150,0.35)'; ell(gr.fx * W, gr.fy * H, gr.s * W, gr.s * W * 0.45); ctx.fill(); }
+  dirtPath([[g.cx - W * 0.15, 0], [g.cx - W * 0.05, g.moatTop * 0.35], [g.cx + W * 0.04, g.moatTop * 0.6], [g.cx, g.moatTop + 2]], (g.gx1 - g.gx0) * 0.7);
+  for (const t of d.trees) treeCanopy(t.fx * W, t.fy * H, t.s * W);
+  // courtyard: cream cobblestones in arches around the keep
+  ctx.fillStyle = '#efe4c8'; ctx.fillRect(0, g.bot, W, H - g.bot);
+  ctx.save(); ctx.beginPath(); ctx.rect(0, g.bot, W, H - g.bot); ctx.clip();
+  ctx.strokeStyle = 'rgba(150,130,95,0.55)'; ctx.lineWidth = 1.4;
+  const step = Math.max(16, W * 0.028);
+  for (let rr = step; rr < Math.hypot(W, H); rr += step) {
+    ctx.beginPath(); ctx.arc(g.cx, H, rr, Math.PI, TAU); ctx.stroke();
+    const n = Math.max(6, Math.round(rr * Math.PI / (step * 1.3)));
+    for (let i = 0; i <= n; i++) { const a = Math.PI + (i + (Math.round(rr / step) % 2) * 0.5) / n * Math.PI; ctx.beginPath(); ctx.moveTo(g.cx + Math.cos(a) * rr, H + Math.sin(a) * rr); ctx.lineTo(g.cx + Math.cos(a) * (rr - step), H + Math.sin(a) * (rr - step)); ctx.stroke(); }
+  }
+  ctx.restore();
+  // moat (light blue water) + drawbridge
+  ctx.fillStyle = '#8fd3f4'; ctx.fillRect(0, g.moatTop, W, g.top - g.moatTop);
+  ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 1.5;
+  for (let x = 10; x < W; x += 34) { const yy = g.moatTop + (g.top - g.moatTop) * 0.5 + Math.sin(RT * 2 + x) * 2; ctx.beginPath(); ctx.moveTo(x, yy); ctx.quadraticCurveTo(x + 8, yy - 4, x + 16, yy); ctx.stroke(); }
+  ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(0, g.moatTop); ctx.lineTo(W, g.moatTop); ctx.stroke();
+  ctx.beginPath(); ctx.rect(g.gx0 + 4, g.moatTop - 6, g.gx1 - g.gx0 - 8, g.top - g.moatTop + 8); inkFill('#a8743d', 2.2);
+  ctx.strokeStyle = 'rgba(43,29,16,0.6)'; ctx.lineWidth = 1.2;
+  for (let x = g.gx0 + 12; x < g.gx1 - 8; x += 10) { ctx.beginPath(); ctx.moveTo(x, g.moatTop - 6); ctx.lineTo(x, g.top + 2); ctx.stroke(); }
+  // stone wall with brick lines + merlons
+  for (const o of B.obst) {
+    if (o.t !== 'rect' || o.gate) continue;
+    ctx.beginPath(); ctx.rect(o.x, o.y, o.w, o.h); inkFill('#c4bcaa', 2.5);
+    ctx.save(); ctx.beginPath(); ctx.rect(o.x, o.y, o.w, o.h); ctx.clip();
+    ctx.strokeStyle = 'rgba(43,29,16,0.4)'; ctx.lineWidth = 1.1; const bh = o.h / 3;
+    for (let k = 1; k < 3; k++) { ctx.beginPath(); ctx.moveTo(o.x, o.y + k * bh); ctx.lineTo(o.x + o.w, o.y + k * bh); ctx.stroke(); }
+    for (let k = 0; k < 3; k++) for (let x = o.x + (k % 2) * 14; x < o.x + o.w; x += 28) { ctx.beginPath(); ctx.moveTo(x, o.y + k * bh); ctx.lineTo(x, o.y + (k + 1) * bh); ctx.stroke(); }
+    ctx.restore();
+    for (let x = o.x + 6; x < o.x + o.w - 6; x += 22) { ctx.beginPath(); ctx.rect(x, o.y - 7, 12, 8); inkFill('#d3ccbc', 1.6); }
+  }
+  // gate: red wooden planks with iron bands; cracks as it weakens; smashed when broken
+  const gw = g.gx1 - g.gx0;
+  if (!B.gate.broken) {
+    ctx.beginPath(); ctx.rect(g.gx0, g.top, gw, g.wt); inkFill('#a3362a', 2.5);
+    ctx.strokeStyle = 'rgba(43,29,16,0.6)'; ctx.lineWidth = 1.3;
+    for (let x = g.gx0 + gw / 6; x < g.gx1 - 2; x += gw / 6) { ctx.beginPath(); ctx.moveTo(x, g.top); ctx.lineTo(x, g.bot); ctx.stroke(); }
+    ctx.fillStyle = '#3b3b3b'; ctx.fillRect(g.gx0, g.top + g.wt * 0.22, gw, g.wt * 0.12); ctx.fillRect(g.gx0, g.top + g.wt * 0.66, gw, g.wt * 0.12);
+    const dmg = 1 - B.gate.hp / B.gate.maxHp, cracks = Math.floor(dmg * 7), rnd = mulberry(B.seed + 7);
+    ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    for (let k = 0; k < cracks; k++) { let x = g.gx0 + rnd() * gw, y = g.top + rnd() * g.wt; ctx.beginPath(); ctx.moveTo(x, y); for (let s = 0; s < 3; s++) { x += (rnd() - 0.5) * gw * 0.25; y += (rnd() - 0.5) * g.wt * 0.6; ctx.lineTo(x, y); } ctx.stroke(); }
+    if (B.gate.flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + Math.min(0.6, B.gate.flash * 4) + ')'; ctx.fillRect(g.gx0, g.top, gw, g.wt); }
+    const hw = gw * 1.1, hy = g.top - 16;
+    ctx.fillStyle = INK; ctx.fillRect(g.cx - hw / 2 - 2, hy - 2, hw + 4, 9);
+    ctx.fillStyle = '#ffb347'; ctx.fillRect(g.cx - hw / 2, hy, hw * B.gate.hp / B.gate.maxHp, 5);
+    setFont(9.5, 900); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; outlinedText('GATE ' + Math.ceil(B.gate.hp), g.cx, hy - px(8), '#ffe2b0', px(3));
+  } else {
+    ctx.fillStyle = 'rgba(40,25,10,0.35)'; ctx.fillRect(g.gx0, g.top, gw, g.wt);
+    for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) { ctx.save(); ctx.translate(g.cx + sd * (gw * 0.42), g.top + g.wt * (0.25 + k * 0.25)); ctx.rotate(sd * (0.5 + k * 0.3)); ctx.beginPath(); ctx.rect(-gw * 0.08, -3, gw * 0.16, 6); inkFill('#a3362a', 1.5); ctx.restore(); }
+    setFont(10, 900); ctx.textAlign = 'center'; outlinedText('BREACHED!', g.cx, g.top - px(10), '#ffb347', px(3));
+  }
+  // twin round watchtowers
+  for (const o of B.obst) if (o.t === 'circ') stoneTowerTop(o.x, o.y, o.r, defCol);
+  // the keep (its HP = the kingdom's castle HP)
+  for (const T of B.towers) {
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
+    stoneTowerTop(T.x, T.y, T.r, defCol);
+    if (T.flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + Math.min(0.5, T.flash * 4) + ')'; circ(T.x, T.y, T.r); ctx.fill(); }
+    ctx.restore();
+    const fx = T.x + T.r * 0.55, fy = T.y - T.r * 0.75, wv = Math.sin(RT * 5) * 4;
+    ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(fx, fy + 12); ctx.lineTo(fx, fy - 30); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(fx, fy - 30); ctx.quadraticCurveTo(fx + 14, fy - 28 + wv, fx + 28, fy - 24); ctx.lineTo(fx + 20, fy - 18); ctx.lineTo(fx + 28, fy - 12); ctx.quadraticCurveTo(fx + 14, fy - 16 - wv, fx, fy - 14); ctx.closePath(); inkFill(defCol, 1.8);
+  }
+}
+function drawBattleFx(B) {
+  for (const f of B.fx) {
+    const k = f.t / f.life;
+    if (f.type === 'slash') {
+      ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.ang); ctx.globalAlpha = 1 - k;
+      const sd = f.spinDir || 1;
+      ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(0, 0, 9 + k * 12, -1.1 * sd, 1.1 * sd, sd < 0); ctx.stroke();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.restore();
+    } else if (f.type === 'spark') {
+      ctx.globalAlpha = 1 - k; ctx.strokeStyle = '#fff6b0'; ctx.lineWidth = 2;
+      for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + f.x; ctx.beginPath(); ctx.moveTo(f.x + Math.cos(a) * (3 + k * 6), f.y + Math.sin(a) * (3 + k * 6)); ctx.lineTo(f.x + Math.cos(a) * (8 + k * 12), f.y + Math.sin(a) * (8 + k * 12)); ctx.stroke(); }
+      ctx.globalAlpha = 1;
+    } else if (f.type === 'num') {
+      setFont(f.tower ? 13 : 11, 900); ctx.textAlign = 'center'; ctx.globalAlpha = 1 - k;
+      outlinedText('-' + f.v, f.x, f.y - k * 26, f.tower ? '#ffb347' : '#ffffff', px(3)); ctx.globalAlpha = 1;
+    } else if (f.type === 'pop') {
+      ctx.globalAlpha = 1 - k;
+      for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; circ(f.x + Math.cos(a) * f.r * (0.5 + k * 1.7), f.y + Math.sin(a) * f.r * (0.5 + k * 1.7), f.r * 0.3 * (1 - k)); inkFill(i % 2 ? f.color : '#ffffff', 1); }
+      ctx.globalAlpha = 1;
+    } else if (f.type === 'ko') {
+      setFont(12, 900); ctx.textAlign = 'center'; ctx.globalAlpha = 1 - k; outlinedText('KO!', f.x, f.y - k * 18, '#ff5252', px(3.5)); ctx.globalAlpha = 1;
+    } else if (f.type === 'ring') {
+      ctx.globalAlpha = 1 - k; ctx.strokeStyle = f.color; ctx.lineWidth = 3; circ(f.x, f.y, f.r * (0.3 + 0.7 * k)); ctx.stroke(); ctx.globalAlpha = 1;
+    } else if (f.type === 'lvl') {
+      setFont(13, 900); ctx.textAlign = 'center'; ctx.globalAlpha = 1 - k * 0.8; outlinedText(f.text, f.x, f.y - k * 30, '#ffd166', px(3.5)); ctx.globalAlpha = 1;
+    } else if (f.type === 'breach') {
+      ctx.globalAlpha = 1 - k;
+      for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; ctx.beginPath(); ctx.rect(f.x + Math.cos(a) * k * 90 - 5, f.y + Math.sin(a) * k * 60 - 3, 10, 6); inkFill('#a3362a', 1); }
+      setFont(20, 900); ctx.textAlign = 'center'; outlinedText('GATE BREACHED!', f.x, f.y - 30 - k * 20, '#ffb347', px(4));
+      ctx.globalAlpha = 1;
+    }
+  }
+}
+function parchStrip(x, y, w, h) { rrect(x, y, w, h, 8); ctx.fillStyle = 'rgba(246,236,210,0.96)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke(); }
+function drawBattle(R) {
+  const B = S.battle, top = 52, bottom = 46;
+  fitRect(B.viewW, B.viewH, R, 8, top, bottom);
+  const ox = (B.viewW - B.aw) / 2, oy = (B.viewH - B.ah) / 2;
+  ctx.fillStyle = '#5b4a33'; ctx.fillRect(0, 0, B.viewW, B.viewH); // ground outside the shrinking walls
+  ctx.fillStyle = 'rgba(0,0,0,0.12)'; for (let x = 0; x < B.viewW; x += 30) ctx.fillRect(x, 0, 2, B.viewH);
+  ctx.translate(ox, oy);
+  const W = B.aw, H = B.ah;
+  if (B.kind === 'siege') drawSiegeArena(B, W, H); else drawFieldArena(B, W, H);
+  ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.strokeRect(-3.5, -3.5, W + 7, H + 7);
+  ctx.strokeStyle = '#8a7444'; ctx.lineWidth = 3; ctx.strokeRect(-3.5, -3.5, W + 7, H + 7);
+  for (const e of B.ents) if (e.alive) drawMarble(e.x, e.y, e.m.s.radius, colorOf(e.m), e.rot, e.m, e.flash);
+  for (const p of B.proj) {
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Math.atan2(p.vy, p.vx));
+    ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(6, 0); ctx.stroke();
+    ctx.strokeStyle = '#f5deb3'; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(4, -4); ctx.lineTo(4, 4); ctx.closePath(); inkFill(p.color, 1);
+    ctx.restore();
+  }
+  for (const e of B.ents) if (e.alive) marbleLabels(e.x, e.y, e.m.s.radius, e.m);
+  drawBattleFx(B);
+  // tower labels (field)
+  if (B.kind !== 'siege') for (const T of B.towers) {
+    const lx = T.side === 0 ? 8 : W - 8;
+    setFont(11, 900); ctx.textAlign = T.side === 0 ? 'left' : 'right'; ctx.textBaseline = 'middle';
+    outlinedText(T.label + '  ' + Math.ceil(T.ref.hp) + '/' + T.ref.maxHp, lx, T.y + T.r + px(14), '#ffffff', px(3));
+  } else {
+    const T = B.towers[0];
+    setFont(11, 900); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    outlinedText(T.label + '  ' + Math.ceil(T.ref.hp) + '/' + T.ref.maxHp, T.x, T.y - T.r - px(12), '#ffffff', px(3));
+  }
+  // banner + ticker (screen space)
+  screenSpace();
+  parchStrip(R.x + 6, R.y + 4, R.w - 12, top - 8);
+  const small = R.w < 560;
+  sFont(small ? 10 : 12, 900); ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillStyle = '#9b2f22';
+  const kindTxt = B.kind === 'army' ? 'FIELD BATTLE' : B.kind === 'siege' ? 'CASTLE SIEGE' : 'BANDIT CAMP';
+  ctx.fillText('ROUND ' + B.roundNo + ' \u00b7 ' + kindTxt, R.x + 16, R.y + 16);
+  ctx.textAlign = 'right'; ctx.fillStyle = '#5b4a33';
+  ctx.fillText('Arena ' + Math.round(B.aw) + '\u00d7' + Math.round(B.ah) + (B.aw < B.maxW - 2 ? ' \u25bc shrinking' : ''), R.x + R.w - 16, R.y + 16);
+  sFont(small ? 12 : 15, 900); ctx.textAlign = 'left';
+  const t0 = B.sides[0].name + ' (' + B.cnt[0] + ')', t1 = B.sides[1].name + ' (' + B.cnt[1] + ')', vs = '  vs  ';
+  const w0 = ctx.measureText(t0).width, wv = ctx.measureText(vs).width, w1 = ctx.measureText(t1).width;
+  const sx = R.x + R.w / 2 - (w0 + wv + w1) / 2;
+  outlinedText(t0, sx, R.y + 34, B.sides[0].color, 3); ctx.fillStyle = INK; ctx.fillText(vs, sx + w0, R.y + 34); outlinedText(t1, sx + w0 + wv, R.y + 34, B.sides[1].color, 3);
+  const maxT = B.kind === 'siege' ? SIM_CONFIG.siege.maxTime : SIM_CONFIG.rounds.battleMaxTime;
+  ctx.fillStyle = 'rgba(43,29,16,0.2)'; ctx.fillRect(R.x + 12, R.y + top - 9, R.w - 24, 3); ctx.fillStyle = '#9b2f22'; ctx.fillRect(R.x + 12, R.y + top - 9, (R.w - 24) * clamp(B.t / maxT, 0, 1), 3);
+  // ticker
+  parchStrip(R.x + 6, R.y + R.h - bottom + 4, R.w - 12, bottom - 8);
+  sFont(small ? 10 : 12, 800); ctx.textAlign = 'left';
+  const tk = B.ticker.slice(0, 2);
+  if (!tk.length) { ctx.fillStyle = '#5b4a33'; ctx.fillText('\u2694 Marbles bounce and spin - their weapons hit on contact...', R.x + 16, R.y + R.h - bottom / 2); }
+  tk.forEach(function (t, i) { ctx.fillStyle = i === 0 ? INK : 'rgba(43,29,16,0.6)'; ctx.fillText('\u2620 ' + t.text, R.x + 16, R.y + R.h - bottom + 15 + i * 15); });
+  if (B.overrunAt !== null && !B.over) { sFont(14, 900); ctx.textAlign = 'center'; outlinedText('OVERRUN! ' + B.sides[B.overrunSide].name + ' bounces into the enemy outpost!', R.x + R.w / 2, R.y + top + 18, '#ffb347', 4); }
+  if (B.over) {
+    ctx.fillStyle = 'rgba(30,20,8,0.5)'; ctx.fillRect(R.x, R.y + R.h / 2 - 32, R.w, 64);
+    sFont(small ? 15 : 22, 900); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    outlinedText(B.resultText, R.x + R.w / 2, R.y + R.h / 2, B.winSide != null ? B.sides[B.winSide].color : '#ffffff', 5);
+  }
+}
+
+/* ===================== SIDE PANEL: live parchment map + kingdom leaderboard ===================== */
+function drawLeaderboard(R) {
+  screenSpace();
+  parchStrip(R.x, R.y, R.w, R.h);
+  sFont(12, 900); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#9b2f22';
+  ctx.fillText('KINGDOMS', R.x + 10, R.y + 13);
+  const rows = S.factions.slice().sort(function (a, b) { return (b.alive - a.alive) || (b.base.hp - a.base.hp); });
+  const rh = clamp((R.h - 26) / rows.length, 12, 24);
+  rows.forEach(function (f, i) {
+    const y = R.y + 24 + i * rh; if (y + rh > R.y + R.h - 2) return;
+    const fr = f.alive ? f.base.hp / f.base.maxHp : 0, bx = R.x + 8, bw = R.w - 16;
+    ctx.fillStyle = 'rgba(43,29,16,0.12)'; ctx.fillRect(bx, y, bw, rh - 3);
+    ctx.fillStyle = f.alive ? f.color : '#a39a8a'; ctx.fillRect(bx, y, bw * Math.max(0.04, fr), rh - 3);
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.2; ctx.strokeRect(bx, y, bw, rh - 3);
+    let tx = bx + 5;
+    if (f.alive && f.leaderIsCmd) { ctx.save(); crownInk(bx + 11, y + (rh - 3) * 0.78, Math.min(7, rh * 0.3)); ctx.restore(); tx = bx + 22; }
+    sFont(clamp(rh * 0.52, 8, 12), 900); ctx.textAlign = 'left';
+    outlinedText(f.name + (f.royal && f.royal.tier ? '  \u265b' + f.royal.tier : ''), tx, y + (rh - 3) / 2, '#ffffff', 2.6);
+    ctx.textAlign = 'right';
+    outlinedText(f.alive ? ('\u25cf' + f.roster.length + '  ' + Math.round(fr * 100) + '%') : 'fallen', bx + bw - 5, y + (rh - 3) / 2, '#ffffff', 2.6);
+  });
+}
+function drawSidePanel(R) {
+  screenSpace();
+  ctx.fillStyle = '#3b2c1a'; ctx.fillRect(R.x, R.y, R.w, R.h);
+  const wide = R.w > R.h * 1.4; // stacked mobile layout: map + board side by side
+  let mapR, lbR;
+  if (wide) { mapR = { x: R.x + 4, y: R.y + 4, w: R.w * 0.5 - 6, h: R.h - 8 }; lbR = { x: R.x + R.w * 0.5 + 2, y: R.y + 4, w: R.w * 0.5 - 6, h: R.h - 8 }; }
+  else { const mh = Math.min(R.h * 0.5, (R.w - 8) * S.H / S.W + 12); mapR = { x: R.x + 4, y: R.y + 4, w: R.w - 8, h: mh }; lbR = { x: R.x + 4, y: R.y + mh + 8, w: R.w - 8, h: R.h - mh - 12 }; }
+  drawWorld(mapR, true);
+  drawLeaderboard(lbR);
+}
+
+/* ===================== PIN-BOARD (inked parchment) ===================== */
+const PB = { sp: 60, rowH: 56, top: 110, w: 620, h: 760 };
+function pinPos(c, u) {
+  const R = SIM_CONFIG.pinboard.rows, cx = PB.w / 2, segs = R + 1;
+  const pts = [{ x: cx, y: PB.top - 70 }];
+  for (let i = 0; i < R; i++) pts.push({ x: cx + (c.ks[i] - i / 2) * PB.sp, y: PB.top + i * PB.rowH - 13 });
+  const slotY = PB.top + R * PB.rowH + 30;
+  pts.push({ x: cx + (c.slot - R / 2) * PB.sp, y: slotY + 24 });
+  const f = clamp(u, 0, 1) * segs, i = Math.min(segs - 1, Math.floor(f)), p = f - i, a = pts[i], b = pts[i + 1];
+  const arc = i === 0 ? 0 : Math.sin(p * Math.PI) * PB.rowH * 0.5;
+  return { x: a.x + (b.x - a.x) * p, y: a.y + (b.y - a.y) * p * p - arc * (1 - p * 0.3) };
+}
+function drawPinboard(R) {
+  const P = S.pin, C = SIM_CONFIG.pinboard, rows = C.rows, cx = PB.w / 2;
+  fitRect(PB.w, PB.h, R, 8);
+  rrect(0, 0, PB.w, PB.h, 18);
+  const g = ctx.createRadialGradient(PB.w / 2, PB.h / 2, 100, PB.w / 2, PB.h / 2, PB.h * 0.75); g.addColorStop(0, '#efe2c4'); g.addColorStop(1, '#d4bd8c');
+  ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke();
+  rrect(10, 10, PB.w - 20, PB.h - 20, 12); ctx.lineWidth = 2; ctx.stroke();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '900 ' + px(22) + 'px Georgia, serif'; ctx.fillStyle = '#9b2f22'; ctx.fillText('\u2726 THE PIN-BOARD OF FORTUNE \u2726', cx, 34);
+  setFont(12, 800); ctx.fillStyle = INK; ctx.fillText('After Round ' + P.afterRound + ' \u00b7 every surviving marble drops once \u00b7 drop ' + Math.min(P.idx + 1, P.queue.length) + ' / ' + P.queue.length, cx, 58);
+  for (let i = 0; i < rows; i++) for (let j = 0; j <= i; j++) {
+    const x = cx + (j - i / 2) * PB.sp, y = PB.top + i * PB.rowH;
+    circ(x, y, 6); inkFill('#c9a227', 2); ctx.fillStyle = 'rgba(255,255,255,0.8)'; circ(x - 2, y - 2, 1.6); ctx.fill();
+  }
+  const slotY = PB.top + rows * PB.rowH + 30, sw = PB.sp - 6;
+  for (let k = 0; k <= rows; k++) {
+    const key = C.slots[k], U = SIM_CONFIG.upgrades[key], x = cx + (k - rows / 2) * PB.sp;
+    const lit = P.cur && P.cur.landed && P.cur.slot === k;
+    ctx.beginPath(); ctx.moveTo(x - sw / 2, slotY); ctx.lineTo(x + sw / 2, slotY); ctx.lineTo(x + sw / 2, slotY + 66); ctx.lineTo(x, slotY + 56); ctx.lineTo(x - sw / 2, slotY + 66); ctx.closePath();
+    inkFill(lit ? U.color : rgba(U.color, 0.55), lit ? 3.5 : 2);
+    ctx.save(); ctx.translate(x, slotY + 30); ctx.rotate(-Math.PI / 2);
+    setFont(10, 900); ctx.textAlign = 'center'; outlinedText(U.label.replace('Attack ', 'Atk ').replace('Range/Speed', 'Rng/Spd'), 0, 0, '#ffffff', px(3));
+    ctx.restore();
+  }
+  if (P.cur) {
+    const c = P.cur, dur = pinDur(P.idx), u = c.t / dur, col = colorOf(c.m);
+    ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.setLineDash([6, 5]); ctx.lineCap = 'round'; ctx.beginPath();
+    for (let s = 0; s <= 60; s++) { const q = pinPos(c, u * s / 60); if (s === 0) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y); }
+    ctx.stroke(); ctx.setLineDash([]);
+    const p = pinPos(c, u);
+    drawMarble(p.x, p.y, 15, col, c.t * 9, c.m, 0);
+    const cy = PB.h - 96;
+    rrect(26, cy, PB.w - 52, 80, 12); ctx.fillStyle = '#f8efd9'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.fillStyle = col; ctx.fillRect(30, cy + 4, 10, 72);
+    setFont(15, 900); ctx.textAlign = 'center'; ctx.fillStyle = INK;
+    ctx.fillText(displayName(c.m) + ' \u00b7 ' + facName(c.m.fid), cx, cy + 18);
+    setFont(12, 700); ctx.fillText('Lv.' + c.m.level + ' ' + classLabel(c.m) + (c.m.isCmd ? '  \u2014 the Ruler\'s upgrade is a Royal Decree for the whole army!' : ''), cx, cy + 38);
+    setFont(15, 900);
+    if (c.landed) { ctx.fillStyle = shade(SIM_CONFIG.upgrades[c.key].color, -0.35); ctx.fillText('Landed in slot ' + (c.slot + 1) + ' \u2192 ' + c.label + ' (' + c.desc + ')' + (c.m.isCmd ? ' \u2192 whole army' : ''), cx, cy + 60); }
+    else { ctx.fillStyle = '#7a6440'; ctx.fillText('dropping through the pins...', cx, cy + 60); }
+  } else if (P.idx >= P.queue.length) { setFont(18, 900); ctx.textAlign = 'center'; ctx.fillStyle = '#9b2f22'; ctx.fillText('All upgrades applied! Back to the map...', cx, PB.h - 56); }
+  if (R.w > 860 && P.recent.length) {
+    screenSpace(); const x0 = R.x + 10, y0 = R.y + 10;
+    parchStrip(x0, y0, 210, 26 + P.recent.length * 20);
+    sFont(12, 900); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#9b2f22'; ctx.fillText('Latest drops', x0 + 10, y0 + 14);
+    P.recent.forEach(function (r, i) { ctx.fillStyle = r.color; ctx.fillRect(x0 + 10, y0 + 28 + i * 20, 9, 9); ctx.fillStyle = INK; sFont(11.5, 800); ctx.fillText(r.name, x0 + 24, y0 + 33 + i * 20); ctx.textAlign = 'right'; ctx.fillText(r.label, x0 + 200, y0 + 33 + i * 20); ctx.textAlign = 'left'; });
+  }
+}
+
+/* ===================== FRAME ===================== */
+function renderFrame() {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#2a1f13'; ctx.fillRect(0, 0, cv.width, cv.height);
+  if (!S) return;
+  const full = { x: 0, y: 0, w: VW, h: VH };
+  if (S.phase === 'battle' && S.battle) {
+    if (VW >= 900) { drawBattle({ x: 0, y: 0, w: VW * 0.62, h: VH }); drawSidePanel({ x: VW * 0.62, y: 0, w: VW * 0.38, h: VH }); }
+    else { const ah = Math.round(VH * 0.68); drawBattle({ x: 0, y: 0, w: VW, h: ah }); drawSidePanel({ x: 0, y: ah, w: VW, h: VH - ah }); }
+  } else if (S.phase === 'pinboard' && S.pin) drawPinboard(full);
+  else drawWorld(full, false);
+}
+
+/* ===================== UI, SOUND, PLAYBACK LOOP ===================== */
+// Playback controls ONLY change how fast/if the simulation is shown - never what happens.
+const PLAY = { speed: 1, paused: false, started: false, sound: true, modalPause: false };
+const $ = function (id) { return document.getElementById(id); };
+
+/* ---------- sound (WebAudio, generated - no files) ---------- */
+let AC = null; const lastSfx = {};
+function ensureAudio() {
+  try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { AC = null; }
+}
+function tone(freq, dur, type, vol, slide, delay) {
+  if (!PLAY.sound || !AC || AC.state !== 'running') return;
+  const t = AC.currentTime + (delay || 0), o = AC.createOscillator(), g = AC.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq * slide), t + dur);
+  g.gain.setValueAtTime(vol || 0.06, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur + 0.03);
+}
+const SFX = {
+  hit: function () { tone(rand(320, 520), 0.06, 'triangle', 0.035, 0.6); },
+  pop: function () { tone(rand(500, 700), 0.12, 'sine', 0.05, 2.2); },
+  thud: function () { tone(110, 0.14, 'square', 0.035, 0.5); },
+  level: function () { tone(660, 0.09, 'triangle', 0.05); tone(990, 0.12, 'triangle', 0.05, 1, 0.08); },
+  battle: function () { tone(220, 0.18, 'sawtooth', 0.04); tone(330, 0.25, 'sawtooth', 0.04, 1, 0.15); },
+  roundEnd: function () { tone(523, 0.12, 'triangle', 0.05); tone(784, 0.2, 'triangle', 0.05, 1, 0.1); },
+  pin: function () { tone(rand(1000, 1500), 0.04, 'sine', 0.025); },
+  pinStart: function () { tone(784, 0.1, 'sine', 0.05); tone(1046, 0.16, 'sine', 0.05, 1, 0.1); },
+  land: function () { tone(880, 0.08, 'square', 0.035); tone(1320, 0.14, 'triangle', 0.04, 1, 0.06); },
+  camp: function () { [523, 659, 784, 1046].forEach(function (f, i) { tone(f, 0.16, 'triangle', 0.05, 1, i * 0.09); }); },
+  elim: function () { tone(160, 0.5, 'sawtooth', 0.05, 0.3); },
+  result: function () { [392, 523, 659, 784, 1046].forEach(function (f, i) { tone(f, 0.25, 'triangle', 0.06, 1, i * 0.12); }); }
+};
+Hooks.sfx = function (name) {
+  if (!PLAY.sound || !AC || !SFX[name]) return;
+  const now = performance.now(), gap = name === 'hit' || name === 'pin' ? 70 : name === 'pop' || name === 'thud' ? 90 : 0;
+  if (gap && lastSfx[name] && now - lastSfx[name] < gap) return;
+  lastSfx[name] = now; SFX[name]();
+};
+
+/* ---------- toasts ---------- */
+Hooks.toast = function (t) {
+  const box = $('toasts'); if (!box) return;
+  const d = document.createElement('div');
+  d.className = 'toast ' + (t.kind || 'info');
+  d.style.borderColor = t.color || '#ffd166';
+  const h = document.createElement('b'); h.textContent = t.title; h.style.color = t.color || '#ffd166';
+  const p = document.createElement('span'); p.textContent = t.body || '';
+  d.appendChild(h); d.appendChild(p); box.appendChild(d);
+  while (box.children.length > 3) box.removeChild(box.firstChild);
+  setTimeout(function () { d.classList.add('out'); }, t.kind === 'camp' ? 4800 : 3400);
+  setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, t.kind === 'camp' ? 5400 : 4000);
+};
+
+/* ---------- HUD ---------- */
+let uiT = 0, lastLogVer = -1;
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&', '<': '<', '>': '>', '"': '"' }[c]; }); }
+function updateHud(force) {
+  if (!S) return;
+  $('roundLbl').textContent = S.phase === 'result' ? 'Final \u00b7 ' + S.completed + ' rounds' : 'Round ' + S.round;
+  const ph = { map: 'MAP', battle: 'BATTLE', pinboard: 'PIN-BOARD', result: 'RESULT' }[S.phase] || '';
+  $('phaseLbl').textContent = (PLAY.paused ? '\u23f8 PAUSED \u00b7 ' : '') + ph;
+  $('phaseLbl').className = 'phase ' + S.phase;
+  const nb = S.factions.filter(function (f) { return f.alive; }).length;
+  $('kingdomsLbl').textContent = nb + '/' + S.n + ' kingdoms';
+  const rows = S.factions.slice().sort(function (a, b) { return (b.alive - a.alive) || (b.base.hp - a.base.hp); });
+  let html = '';
+  for (const f of rows) {
+    const pct = Math.round(100 * f.base.hp / f.base.maxHp);
+    html += '<div class="row' + (f.alive ? '' : ' dead') + '"><span class="sw" style="background:' + f.color + '"></span><div class="nm"><b style="color:' + f.color + '">' + esc(f.name) + '</b>' +
+      '<small>' + (f.alive ? (f.leaderIsCmd ? '\u265b ' : '') + esc(f.leaderName) + ' \u00b7 ' + f.roster.length + ' marbles \u00b7 ' + f.kills + ' KOs' : 'eliminated in round ' + f.elimRound) + '</small>' +
+      (f.alive && f.royal && f.royal.tier ? '<small class="royal">\u265b Royal Tier ' + f.royal.tier + ': ' + esc(royalSummary(f)) + ' (whole army)</small>' : '') + '</div>' +
+      '<div class="hpb" title="Tower HP"><i style="width:' + pct + '%"></i><em>' + (f.alive ? pct + '%' : '\u2716') + '</em></div></div>';
+  }
+  $('standings').innerHTML = html;
+  if (S.eventsVer !== lastLogVer || force) {
+    lastLogVer = S.eventsVer;
+    $('log').innerHTML = S.events.slice(0, 14).map(function (e) { return '<li style="border-left-color:' + e.color + '">' + esc(e.text) + '</li>'; }).join('');
+  }
+}
+function setSpeed(v) {
+  PLAY.speed = v;
+  document.querySelectorAll('[data-speed]').forEach(function (b) { b.classList.toggle('on', parseFloat(b.getAttribute('data-speed')) === v); });
+}
+function setPaused(p) { PLAY.paused = p; $('btnPause').textContent = p ? '\u25b6 Resume' : '\u23f8 Pause'; updateHud(); }
+function showModal(id, on) { $(id).classList.toggle('hidden', !on); }
+let pickedBases = 'random';
+function buildBasePicker() {
+  const box = $('basePick'); let h = '<button data-b="random" class="on">\ud83c\udfb2 Random</button>';
+  for (let n = SIM_CONFIG.bases.min; n <= SIM_CONFIG.bases.max; n++) h += '<button data-b="' + n + '">' + n + '</button>';
+  box.innerHTML = h;
+  box.querySelectorAll('button').forEach(function (b) {
+    b.onclick = function () { pickedBases = b.getAttribute('data-b'); box.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); };
+  });
+}
+function startSim(n) {
+  $('toasts').innerHTML = '';
+  newSimulation(n === 'random' ? 'random' : parseInt(n, 10));
+  showModal('result', false); showModal('newSim', false); showModal('tutorial', false);
+  PLAY.started = true; setPaused(false); updateHud(true);
+}
+Hooks.onResult = function (r) {
+  const w = r.winner;
+  $('resTitle').textContent = w ? w.name + ' wins the simulation!' : 'No kingdom survived!';
+  $('resTitle').style.color = w ? w.color : '#fff';
+  const st = S.stats;
+  const elim = st.elimOrder.map(function (e, i) { const f = S.factions[e.fid]; return '<li><span style="color:' + f.color + '">' + esc(f.name) + '</span> fell in round ' + e.round + '</li>'; }).join('');
+  let html = '<p>The simulation ended after <b>' + r.rounds + ' rounds</b> on a <b>' + S.n + '-base</b> map.</p>';
+  if (w) html += '<p>Final leader: <b style="color:' + w.color + '">' + (w.leaderIsCmd ? '\u265b ' : '') + esc(w.leaderName) + '</b> \u00b7 ' + w.roster.length + ' marbles left</p>';
+  if (r.top) html += '<p>Top marble: <b>' + esc(displayName(r.top)) + '</b> (Lv.' + r.top.level + ' ' + esc(classLabel(r.top)) + ') with ' + r.top.kills + ' knockouts</p>';
+  html += '<p>' + st.battles + ' battle rounds \u00b7 ' + st.campsCleared + ' bandit camps cleared \u00b7 ' + st.pinDrops + ' pin-board drops \u00b7 ' + st.kills + ' knockouts</p>';
+  html += '<ol class="elim">' + elim + '</ol>';
+  $('resBody').innerHTML = html;
+  setTimeout(function () { if (S && S.phase === 'result') showModal('result', true); }, 900);
+};
+
+/* ---------- main loop ---------- */
+let lastT = performance.now(), acc = 0;
+function frame(now) {
+  const rdt = Math.min(0.1, (now - lastT) / 1000); lastT = now; RT += rdt;
+  if (S && PLAY.started && !PLAY.paused && !PLAY.modalPause) {
+    acc += rdt * PLAY.speed; let n = 0;
+    while (acc >= STEP && n < 40) { simUpdate(STEP); acc -= STEP; n++; }
+    if (n >= 40) acc = 0;
+  }
+  renderFrame();
+  uiT += rdt; if (uiT > 0.25) { uiT = 0; updateHud(); }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- wiring ---------- */
+function initUI() {
+  buildBasePicker();
+  $('btnPause').onclick = function () { ensureAudio(); setPaused(!PLAY.paused); };
+  document.querySelectorAll('[data-speed]').forEach(function (b) { b.onclick = function () { ensureAudio(); setSpeed(parseFloat(b.getAttribute('data-speed'))); }; });
+  $('btnSound').onclick = function () { ensureAudio(); PLAY.sound = !PLAY.sound; $('btnSound').textContent = PLAY.sound ? '\ud83d\udd0a Sound' : '\ud83d\udd07 Muted'; };
+  $('btnHelp').onclick = function () { PLAY.modalPause = true; showModal('tutorial', true); };
+  $('btnNew').onclick = function () { PLAY.modalPause = true; showModal('newSim', true); };
+  $('tutStart').onclick = function () { ensureAudio(); PLAY.modalPause = false; showModal('tutorial', false); PLAY.started = true; updateHud(); };
+  $('newGo').onclick = function () { ensureAudio(); PLAY.modalPause = false; startSim(pickedBases); };
+  $('newCancel').onclick = function () { PLAY.modalPause = false; showModal('newSim', false); };
+  $('resAgain').onclick = function () { ensureAudio(); startSim(S.n); };
+  $('resNew').onclick = function () { showModal('result', false); PLAY.modalPause = true; showModal('newSim', true); };
+  window.addEventListener('keydown', function (e) {
+    if (e.target && e.target.tagName === 'INPUT') return;
+    if (e.code === 'Space') { e.preventDefault(); setPaused(!PLAY.paused); }
+    if (e.key === '1') setSpeed(0.5); if (e.key === '2') setSpeed(1); if (e.key === '3') setSpeed(2); if (e.key === '4') setSpeed(4);
+  });
+  const ro = new ResizeObserver(function () { resizeCanvas(); });
+  ro.observe($('stage'));
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+  newSimulation('random');
+  updateHud(true);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- developer test hooks (console only; not part of the viewing UI) ---------- */
+window.MR_TEST = {
+  get S() { return S; }, TEST: TEST, PLAY: PLAY, config: SIM_CONFIG,
+  newSim: function (n) { startSim(n == null ? 'random' : n); return S.n; },
+  advance: function (sec, untilFn) {
+    const steps = Math.round(sec / STEP);
+    for (let i = 0; i < steps; i++) { simUpdate(STEP); if (S.phase === 'result') return 'result'; if (untilFn && untilFn(S)) return 'until'; }
+    return 'time';
+  },
+  hold: function (on) { PLAY.paused = on; },
+  forceCamp: function (fid) {
+    const camp = maybeSpawnCamp(true); if (!camp) return false;
+    const f = S.factions[fid == null ? S.factions.findIndex(function (x) { return x.alive && x.roster.length; }) : fid];
+    if (S.phase === 'map' && f && f.roster.length) startBattle('camp', f.id, camp);
+    return true;
+  },
+  forcePinboard: function () { if (S.phase === 'map') startPinboard(); return S.phase; },
+  killCommander: function (fid) {
+    const f = S.factions[fid]; const before = f.leaderName;
+    f.roster = f.roster.filter(function (m) { return !m.isCmd; }); updateLeaders(true);
+    return { before: before, after: f.leaderName, isCmd: f.leaderIsCmd };
+  },
+  render: function () { renderFrame(); updateHud(true); },
+  clearToasts: function () { $('toasts').innerHTML = ''; }
+};
+initUI();
+
+</script>
+</body>
+</html>
