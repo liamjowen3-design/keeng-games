@@ -55,7 +55,7 @@ button.on{background:#9b2f22;color:#fff;border-color:#2b1d10}
 #basePick{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 #basePick button{min-width:44px}
 ol.elim{font-size:13px;color:#4a3a22}
-@media (max-width:760px){
+@media (max-width:900px){
   #main{flex-direction:column}
   #side{width:auto;height:34vh;border-left:none;border-top:2px solid #263547}
   .brand{font-size:16px}
@@ -92,11 +92,14 @@ ol.elim{font-size:13px;color:#4a3a22}
       <li><b>Army balls:</b> each army is a bouncing ball that rolls all over the map, bouncing off the map edge and crossing any border. The name under it is its <b>crowned Ruler</b> (King, Queen, Prince, Princess or Commander), or its strongest marble if the Ruler falls.</li>
       <li><b>Battles:</b> two army balls bumping = a field battle. A ball bumping an enemy castle = a <b>castle siege</b>: smash the gate, pour into the courtyard and hit the keep! Every marble spins with its weapon sticking out, and it attacks <b>only when its weapon or body physically touches</b> an enemy. Then it bounces away and keeps rolling.</li>
       <li><b>Royal upgrades:</b> only the Ruler upgrades the kingdom. When the Ruler levels up or wins an upgrade, it becomes a <b>Royal Decree</b> for the whole army. Castles never upgrade.</li>
+      <li><b>Castle spawns:</b> every <b>3 seconds</b> each castle makes <b>+1 marble</b> in its garrison. The number on the castle's square badge is its garrison.</li>
+      <li><b>Own-castle pickup:</b> when an army ball bounces off its <b>own</b> castle it takes <b>50%</b> of the garrison along (10&rarr;5, 3&rarr;2, 1&rarr;1). Bumping an <b>enemy</b> castle starts a siege against that castle's garrison.</li>
+      <li><b>No time limit:</b> field battles, bandit camps and sieges never time out. They go on until a whole team is defeated or a castle or camp falls.</li>
       <li><b>Shrinking arena:</b> the arena is sized to how many marbles are fighting, and the walls slide inward as marbles get knocked out, so final duels end fast.</li>
       <li><b>Growing up:</b> marbles earn XP, level up, get a random name at Lv.2 and a 50/50 gear path.</li>
       <li><b>Pin-Board:</b> after rounds 5, 10, 15 and so on, every surviving marble drops through the pins. The slot it lands in is its upgrade.</li>
       <li><b>Bandit camps:</b> the marble that wrecks a camp wins an upgrade.</li>
-      <li>When a tower falls, that kingdom is out. The last kingdom standing is the <b>Simulation Result</b>.</li>
+      <li>When a castle keep falls, that kingdom is out. The last kingdom standing is the <b>Simulation Result</b>.</li>
     </ul>
     <p class="muted">Pause, speed (0.5x / 1x / 2x / 4x) and sound only change how you watch. They never change what happens.</p>
     <div class="btns"><button id="tutStart" class="go">&#9654; Start Watching</button></div>
@@ -132,6 +135,18 @@ const SIM_CONFIG = {
   // A new simulation picks a random number of bases (kingdoms) in this range,
   // unless a count is picked in the "New Sim" window. One base = one kingdom.
   bases: { min: 2, max: 12 },
+
+  // ---------- CASTLE GARRISONS (v3) ----------
+  castleSpawnIntervalSec: 3.0,   // every living castle spawns +1 marble into its garrison this often (SIM seconds: pauses with Pause, scales with 0.5x-4x)
+  castleStartGarrison: 2,        // marbles already waiting in each castle when a simulation begins
+  castleGarrisonMax: 30,         // SAFETY CAP (keeps big games smooth): a castle stops spawning at this many marbles
+  armyMax: 40,                   // SAFETY CAP: most marbles one army ball can carry
+  ownCastlePickupFrac: 0.5,      // bouncing off your OWN castle takes Math.ceil(garrison * this) marbles
+  ownCastleBounceCooldownSec: 0.9, // one bounce takes marbles once; no draining on consecutive frames
+  // ANTI-STALL (battles/sieges have NO time limit; they end when a whole team is defeated)
+  antiStall: { afterSec: 4, everySec: 1.0, nudgeDeg: 18, nudgeMaxDeg: 60, minSpeedFrac: 0.9 },
+  // BATTLE FRENZY (this is NOT a time limit): a fight that drags on makes every hit stronger, so it always ends with a whole team defeated
+  frenzy: { startSec: 12, perSec: 0.1, max: 15 },
 
   // ---------- MAP SCALING ----------
   map: {
@@ -249,16 +264,12 @@ const SIM_CONFIG = {
   // ---------- ROUNDS & DIFFICULTY ----------
   rounds: {
     baseHp: 2200,             // tower health of every kingdom
-    battleMaxTime: 32,        // seconds before a battle round times out
     battleEndPause: 1.6,      // seconds the round result stays on screen
     overrunTime: 5,           // army battle: winners keep bouncing into the enemy gate this long
     healAfterBattle: 0.3,     // survivors heal 30% of max HP after each round
     gateDamageMult: 0.5,      // army battles: hits on the far gate damage that kingdom's tower at 50%
     baseDamagePerRound: 0.05, // tower damage grows +5% every round (round difficulty)
     suddenDeathRound: 45, suddenDeathMult: 2.5,
-    garrisonSize: 4, garrisonPerRounds: 8, // defenders when an army ball hits an enemy tower
-    garrisonClasses: ['shield', 'archer', 'swordsman', 'spearman'],
-    reinforcePerRound: 1, reinforceExtraEvery: 8, maxArmy: 9,
     unlockRound: { swordsman: 0, archer: 0, spearman: 0, shield: 2, axeman: 3, mage: 5, berserker: 6, knight: 9 },
     classWeights: { swordsman: 4, archer: 3, spearman: 3, shield: 2, axeman: 2, mage: 2, berserker: 2, knight: 1 }
   },
@@ -326,7 +337,6 @@ const SIM_CONFIG = {
     towerR: 0.06,      // watchtower radius
     keepR: 0.1,        // keep radius (half sticks out of the bottom wall)
     gateHp: 240,       // the gate must be smashed before the keep can be hit (castles never upgrade)
-    maxTime: 42
   },
 
   // ---------- BANDIT CAMPS ----------
@@ -356,7 +366,7 @@ let S = null;
 let UID = 1;
 const Hooks = { sfx: function () {}, toast: function () {}, onResult: function () {} };
 // Self-check counters (read by the automated tests)
-const TEST = { attacks: 0, contactViolations: 0, maxSlack: -1e9, chaseViolations: 0, wallBounces: 0, marbleBounces: 0, towerHits: 0, spinKicks: 0, maxSpin: 0, outsideArena: 0, arenaShrinks: 0, insideWall: 0, weaponHits: 0, bodyHits: 0 };
+const TEST = { attacks: 0, contactViolations: 0, maxSlack: -1e9, chaseViolations: 0, wallBounces: 0, marbleBounces: 0, towerHits: 0, spinKicks: 0, maxSpin: 0, outsideArena: 0, arenaShrinks: 0, insideWall: 0, weaponHits: 0, bodyHits: 0, castleSpawns: 0, pickups: 0, pickedUp: 0, nudges: 0, maxNoHit: 0 };
 
 function logEvent(text, color) {
   if (!S) return;
@@ -466,7 +476,8 @@ function applyUpgrade(m, key) {
   recalc(m, false);
   return U;
 }
-function applyRoyal(f) { for (const m of f.roster) recalc(m, false); }
+function applyRoyal(f) { for (const m of f.roster) recalc(m, false); for (const m of f.garrison) recalc(m, false); }
+function totalMarbles(f) { return f.roster.length + f.garrison.length; }
 function royalLevelUp(m) {
   const f = S.factions[m.fid]; if (!f || !f.royal) return;
   f.royal.kingLv = m.level - 1; f.royal.tier++; S.stats.royalDecrees++;
@@ -598,7 +609,7 @@ function newSimulation(baseCount) {
     t: 0, simTime: 0, sinceBattle: 0, events: [], eventsVer: 0, usedNames: new Set(), territoryDirty: true, campId: 1, layerVer: 1,
     objScale: 1 + C.map.objScalePerBase * (n - 2), baseR: 0, deco: null,
     stats: { battles: 0, sieges: 0, armyBattles: 0, campFights: 0, campsCleared: 0, campUpgrades: [], elimOrder: [], pinDrops: 0,
-      pinboards: [], branches: {}, leaderSwitches: 0, kills: 0, royalDecrees: 0, gatesBreached: 0, keepHits: 0 } };
+      pinboards: [], branches: {}, leaderSwitches: 0, kills: 0, royalDecrees: 0, gatesBreached: 0, keepHits: 0, castleSpawns: 0, pickups: 0, pickedUp: 0, nudges: 0 }, mapFx: [] };
   S.baseR = C.map.baseRadius * S.objScale;
   const pos = placeBases(n, W, H);
   const facs = shuffle(C.factions.slice()).slice(0, n);
@@ -609,10 +620,12 @@ function newSimulation(baseCount) {
       base: { x: pos[i].x, y: pos[i].y, hp: C.rounds.baseHp, maxHp: C.rounds.baseHp },
       ball: { x: 0, y: 0, vx: 0, vy: 0, r: 20, immune: 0, hop: rand(0, 6), rot: rand(0, TAU), spin: (Math.random() < 0.5 ? -1 : 1) * SIM_CONFIG.spin.mapBase, baseSpin: SIM_CONFIG.spin.mapBase },
       commanderName: pick(titles) + ' ' + cmdNames[i % cmdNames.length], commanderAlive: true, leader: null, leaderName: '', leaderIsCmd: true,
-      royal: { kingLv: 0, tier: 0, ups: { hp: 0, dmg: 0, atkspd: 0, range: 0, armor: 0 } } };
+      royal: { kingLv: 0, tier: 0, ups: { hp: 0, dmg: 0, atkspd: 0, range: 0, armor: 0 } },
+      garrison: [], spawnT: 0, pickCd: 0 };
     S.usedNames.add(cmdNames[i % cmdNames.length]); S.usedNames.add(f.commanderName);
     f.roster.push(makeMarble(i, 'commander', true, f.commanderName));
     for (const cls of C.start.squad) f.roster.push(makeMarble(i, cls));
+    for (let g = 0; g < C.castleStartGarrison; g++) f.garrison.push(makeMarble(i, pickReinforcement()));
     S.factions.push(f);
     launchBall(f, 1.5);
   }
@@ -669,9 +682,63 @@ function genMapDeco() {
   }
   return { roads: roads, forests: forests, mountains: mountains };
 }
+/* ---------- castle garrisons: +1 marble every castleSpawnIntervalSec, 50% pickup on own-castle bounce ---------- */
+function mapPop(type, x, y, color, text, life) { S.mapFx.push({ type: type, x: x, y: y, color: color, text: text || '', t: 0, life: life || 0.9 }); if (S.mapFx.length > 160) S.mapFx.shift(); }
+function spawnCastleMarble(f) {
+  const C = SIM_CONFIG;
+  if (f.garrison.length >= C.castleGarrisonMax) return null;
+  const m = makeMarble(f.id, pickReinforcement());
+  f.garrison.push(m);
+  S.stats.castleSpawns++; TEST.castleSpawns++; f.spawned = (f.spawned || 0) + 1;
+  mapPop('spawn', f.base.x, f.base.y, f.color, '+1', 0.9);
+  // (a castle under siege keeps spawning into its garrison, but the new marbles only join the NEXT fight)
+  return m;
+}
+function tickCastles(dt) {
+  const C = SIM_CONFIG;
+  for (const f of S.factions) {
+    if (!f.alive) continue;
+    f.pickCd = Math.max(0, f.pickCd - dt);
+    f.spawnT += dt;
+    while (f.spawnT >= C.castleSpawnIntervalSec) { f.spawnT -= C.castleSpawnIntervalSec; spawnCastleMarble(f); }
+  }
+  for (const p of S.mapFx) p.t += dt;
+  S.mapFx = S.mapFx.filter(function (p) { return p.t < p.life; });
+}
+// an army ball with no marbles left rolls out again with half the castle garrison
+function relaunchFromCastle(f) {
+  const take = Math.max(1, Math.ceil(f.garrison.length * SIM_CONFIG.ownCastlePickupFrac));
+  f.roster.push.apply(f.roster, f.garrison.splice(0, take));
+  launchBall(f, 1.5); updateLeaders(false);
+  logEvent('\ud83d\udee1\ufe0f ' + f.name + ' rolls a fresh army out of its castle (+' + take + ').', f.color);
+}
+function ownCastleBounce(f, dt) {
+  const b = f.ball, c = f.base, C = SIM_CONFIG, minD = b.r + S.baseR;
+  const dx = b.x - c.x, dy = b.y - c.y, d = hyp(dx, dy);
+  if (d >= minD) return;
+  const nx = d > 0.001 ? dx / d : 1, ny = d > 0.001 ? dy / d : 0;
+  b.x = c.x + nx * minD; b.y = c.y + ny * minD;
+  const dot = b.vx * nx + b.vy * ny;
+  if (dot < 0) { b.vx -= 2 * dot * nx; b.vy -= 2 * dot * ny; renorm(b, mapBallSpeed()); kickSpin(b, C.spin.mapChance, C.spin.mapMaxSpeed); }
+  if (dot < 0 && f.pickCd <= 0 && f.garrison.length > 0) {
+    const room = C.armyMax - f.roster.length;
+    const take = Math.min(room, Math.ceil(f.garrison.length * C.ownCastlePickupFrac));
+    if (take > 0) {
+      f.roster.push.apply(f.roster, f.garrison.splice(0, take));
+      f.pickCd = C.ownCastleBounceCooldownSec;
+      S.stats.pickups++; S.stats.pickedUp += take; TEST.pickups++; TEST.pickedUp += take;
+      b.r = ballRadius(f);
+      mapPop('take', b.x, b.y - b.r - 8, f.color, '+' + take, 1.1);
+      mapPop('ring', c.x, c.y, f.color, '', 0.7);
+      Hooks.sfx('chime');
+      updateLeaders(false);
+    }
+  }
+}
 function updateMap(dt) {
   const M = SIM_CONFIG.map;
   S.t += dt; S.sinceBattle += dt;
+  for (const f of S.factions) if (f.alive && f.roster.length === 0 && f.garrison.length > 0) relaunchFromCastle(f);
   const sp = mapBallSpeed() * (S.sinceBattle > M.stallBoostAfter ? M.stallBoostMult : 1);
   const balls = [];
   for (const f of S.factions) {
@@ -681,6 +748,7 @@ function updateMap(dt) {
     renorm(b, sp);
     b.x += b.vx * dt; b.y += b.vy * dt;
     if (bounceInBox(b, b.r, S.W, S.H, sp, M.wallJitterDeg, M.minAxisFrac)) kickSpin(b, SIM_CONFIG.spin.mapChance, SIM_CONFIG.spin.mapMaxSpeed);
+    ownCastleBounce(f, dt);
     updateSpin(b, dt);
     balls.push(f);
   }
@@ -766,14 +834,12 @@ function spawnSide(B, list, side) {
 function startBattle(kind, fa, other) {
   const C = SIM_CONFIG, A = C.arena, F = S.factions[fa];
   const B = { kind: kind, t: 0, ents: [], towers: [], proj: [], fx: [], over: false, endT: 0, winSide: null, reason: '', resultText: '', ticker: [],
-    overrunAt: null, overrunSide: null, sides: [{ fid: fa, name: F.name, color: F.color }], camp: null, roundNo: S.round, cnt: [0, 0],
+    overrunAt: null, overrunSide: null, noHit: 0, nudgeT: 0, sides: [{ fid: fa, name: F.name, color: F.color }], camp: null, roundNo: S.round, cnt: [0, 0],
     gate: { hp: C.siege.gateHp, maxHp: C.siege.gateHp, broken: false, flash: 0 }, obst: [], geo: null, seed: Math.floor(Math.random() * 1e9) };
   let total = F.roster.length, gar = null, bl = null;
   if (kind === 'army') total += S.factions[other].roster.length;
   else if (kind === 'siege') {
-    gar = [];
-    const cnt = C.rounds.garrisonSize + Math.floor(S.completed / C.rounds.garrisonPerRounds);
-    for (let i = 0; i < cnt; i++) { const m = makeMarble(other, C.rounds.garrisonClasses[i % C.rounds.garrisonClasses.length]); m.temp = true; gar.push(m); }
+    gar = S.factions[other].garrison.filter(function (m) { return m.hp > 0; });   // the castle's CURRENT garrison defends
     total += gar.length;
   } else { bl = []; for (let i = 0; i < other.count; i++) bl.push(makeMarble('B', 'bandit')); total += bl.length; }
   const sz = arenaTarget(total, kind);
@@ -789,7 +855,7 @@ function startBattle(kind, fa, other) {
     logEvent('\u2694\ufe0f Round ' + S.round + ': ' + F.name + ' collides with ' + G.name + ' in the open field!', F.color);
   } else if (kind === 'siege') {
     const G = S.factions[other];
-    B.sides[1] = { fid: other, name: G.name + ' (castle guard)', color: G.color };
+    B.sides[1] = { fid: other, name: G.name + ' (garrison)', color: G.color };
     B.towers.push({ side: 1, fid: other, x: 0, y: 0, r: 50, baseR: 50, ref: G.base, mult: 1, label: G.name + ' Keep', isKeep: true, flash: 0 });
     placeTowers(B); spawnSide(B, F.roster, 0); spawnSide(B, gar, 1);
     B.title = F.name + ' besieges ' + G.name + ' Castle';
@@ -811,9 +877,10 @@ function roundMult() {
   const R = SIM_CONFIG.rounds;
   return (1 + R.baseDamagePerRound * S.completed) * (S.completed >= R.suddenDeathRound ? R.suddenDeathMult : 1);
 }
+function frenzyMult(B) { const F = SIM_CONFIG.frenzy; return clamp(1 + F.perSec * Math.max(0, B.t - F.startSec), 1, F.max); }
 function calcDmg(B, a) {
   const A = SIM_CONFIG.arena, m = a.m;
-  let d = m.s.dmg * A.damageScale * rand(0.9, 1.1);
+  let d = m.s.dmg * A.damageScale * rand(0.9, 1.1) * frenzyMult(B);
   if (m.cls === 'berserker') d *= 1 + A.berserkRage * (1 - m.hp / m.s.maxHp);
   if (m.cls === 'knight' && !a.charged) { d *= A.knightChargeMult; a.charged = true; }
   if (!m.isCmd && m.fid !== 'B' && B.ents.some(function (o) { return o.alive && o.side === a.side && o.m.isCmd; })) d *= A.rallyMult;
@@ -821,6 +888,7 @@ function calcDmg(B, a) {
 }
 function dealDamage(B, a, t, amt) {
   if (!t.alive) return;
+  B.noHit = 0;
   const L = SIM_CONFIG.leveling;
   const eff = Math.max(1, amt * (1 - t.m.s.armor));
   t.m.hp -= eff; t.flash = 0.12;
@@ -841,7 +909,7 @@ function dealDamage(B, a, t, amt) {
   gainXp(a.m, eff * L.xpPerDamage);
 }
 function noteContact(slack) {
-  TEST.attacks++;
+  TEST.attacks++; if (S.battle) S.battle.noHit = 0;
   if (slack > TEST.maxSlack) TEST.maxSlack = slack;
   if (slack > 0.01) TEST.contactViolations++;
 }
@@ -880,6 +948,7 @@ function tryAttack(B, a, b, d, slack, body) {
 }
 function damageTower(B, owner, T, amt) {
   if (T.ref.hp <= 0) return;
+  B.noHit = 0;
   T.ref.hp = Math.max(0, T.ref.hp - amt); T.flash = 0.15;
   TEST.towerHits++; if (T.isKeep) S.stats.keepHits++;
   gainXp(owner.m, amt * SIM_CONFIG.leveling.xpPerBaseDamage);
@@ -897,6 +966,7 @@ function tryAttackTower(B, e, T, slack) {
 }
 function damageGate(B, owner, amt) {
   const G = B.gate; if (G.broken) return;
+  B.noHit = 0;
   G.hp = Math.max(0, G.hp - amt); G.flash = 0.15;
   gainXp(owner.m, amt * SIM_CONFIG.leveling.xpPerBaseDamage);
   addFx(B, { type: 'num', x: B.geo.cx + rand(-25, 25), y: B.geo.wy, v: Math.round(amt), life: 0.8, tower: true });
@@ -905,7 +975,7 @@ function damageGate(B, owner, amt) {
     G.broken = true; S.stats.gatesBreached++;
     addFx(B, { type: 'breach', x: B.geo.cx, y: B.geo.wy, life: 1.2 });
     B.ticker.unshift({ text: 'The gate is smashed open by ' + displayName(owner.m) + '!', color: colorOf(owner.m), victim: '#8b4513' });
-    logEvent('\ud83d\udca5 ' + displayName(owner.m) + ' smashed the ' + B.sides[1].name.replace(' (castle guard)', '') + ' gate - attackers pour into the courtyard!', colorOf(owner.m));
+    logEvent('\ud83d\udca5 ' + displayName(owner.m) + ' smashed the ' + B.sides[1].name.replace(' (garrison)', '') + ' gate - attackers pour into the courtyard!', colorOf(owner.m));
     siegeGeom(B);
   }
 }
@@ -951,11 +1021,32 @@ function updateBattle(dt) {
     placeTowers(B);
   }
   const AW = B.aw, AH = B.ah;
+  // ANTI-STALL: nobody has been hit for a while? every marble gets a gentle random angle nudge (growing the longer it lasts)
+  B.noHit += dt;
+  { const AS = SIM_CONFIG.antiStall; if (B.noHit > TEST.maxNoHit) TEST.maxNoHit = B.noHit;
+    if (B.noHit > AS.afterSec) {
+      B.nudgeT -= dt;
+      if (B.nudgeT <= 0) {
+        B.nudgeT = AS.everySec;
+        const deg = Math.min(AS.nudgeMaxDeg, AS.nudgeDeg * (1 + (B.noHit - AS.afterSec) / 8));
+        // siege attackers get their nudge leaning toward the gate (or the keep once the gate is open); everyone else gets a random nudge
+        let tx = null, ty = null;
+        if (B.kind === 'siege') { if (!B.gate.broken) { tx = B.geo.cx; ty = B.geo.top; } else { tx = B.towers[0].x; ty = B.towers[0].y; } }
+        for (const e of ents) if (e.alive) {
+          let a = Math.atan2(e.vy, e.vx); const rad = deg * Math.PI / 180;
+          if (tx !== null && e.side === 0) { let d = Math.atan2(ty - e.y, tx - e.x) - a; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; a += clamp(d, -rad, rad); }
+          else a += (Math.random() < 0.5 ? -1 : 1) * rand(0.5, 1) * rad;
+          setDir(e, a, entSpeed(e)); e.nudged = true;
+        }
+        S.stats.nudges++; TEST.nudges++;
+      }
+    } }
   // 1) move + bounce off outer walls, castle walls/towers/gate, outposts/keep
   for (const e of ents) {
     if (!e.alive) continue;
-    e.cd -= dt; e.flash = Math.max(0, e.flash - dt); e.col = false; e.pvx = e.vx; e.pvy = e.vy; e.px = e.x; e.py = e.y;
+    e.cd -= dt; e.flash = Math.max(0, e.flash - dt); e.col = !!e.nudged; e.nudged = false; e.pvx = e.vx; e.pvy = e.vy; e.px = e.x; e.py = e.y;
     const sp = entSpeed(e), r = e.m.s.radius;
+    { const v = hyp(e.vx, e.vy); if (v < sp * SIM_CONFIG.antiStall.minSpeedFrac) { if (v < 0.001) setDir(e, rand(0, TAU), sp); else renorm(e, sp); } }   // minimum speed floor
     e.x += e.vx * dt; e.y += e.vy * dt;
     const wn = bounceInBox(e, r, AW, AH, sp, A.wallJitterDeg, A.minAxisFrac);
     if (wn) { e.col = true; TEST.wallBounces++; spinImpulse(e, wn.nx, wn.ny, e.pvx, e.pvy, r); }
@@ -1058,15 +1149,13 @@ function updateBattle(dt) {
       else if (B.t - B.overrunAt >= R.overrunTime) { endBattle(B, B.overrunSide, 'wipe'); return; }
     }
   } else if (cnt[0] === 0) { endBattle(B, 1, 'wipe'); return; }
-  const maxT = B.kind === 'siege' ? SIM_CONFIG.siege.maxTime : R.battleMaxTime;
-  if (B.t >= maxT) endBattle(B, B.kind === 'army' ? null : 1, 'time');
+  // NO TIME LIMIT: a round only ends when a whole team is defeated (or a castle/camp falls)
 }
 function endBattle(B, w, reason, T) {
   if (B.minW < B.maxW - 1) TEST.arenaShrinks++;
   B.over = true; B.winSide = w; B.reason = reason;
   if (reason === 'tower') B.resultText = T.isCamp ? (displayName(T.destroyedBy.m) + ' destroyed the Bandit Camp!') : (B.sides[w].name + ' destroyed the ' + T.label + '!');
   else if (reason === 'mutual') B.resultText = 'Both armies were knocked out!';
-  else if (reason === 'time') B.resultText = B.kind === 'army' ? 'Time! The armies bounce apart.' : (B.sides[1].name + ' held out!');
   else B.resultText = B.sides[w].name + ' wins the round!';
   Hooks.sfx('roundEnd');
 }
@@ -1084,7 +1173,7 @@ function eliminateFaction(fid, byFid) {
   const f = S.factions[fid]; if (!f.alive) return;
   f.alive = false; f.base.hp = 0; f.elimRound = S.round;
   for (const m of f.roster) m.hp = 0;
-  f.roster = [];
+  f.roster = []; f.garrison = [];
   S.stats.elimOrder.push({ fid: fid, round: S.round, by: byFid });
   S.territoryDirty = true;
   const by = (typeof byFid === 'number') ? ' by ' + S.factions[byFid].name : '';
@@ -1099,6 +1188,8 @@ function finishBattle() {
     const f = S.factions[fid];
     f.roster = f.roster.filter(function (m) { return m.hp > 0; });
     for (const m of f.roster) m.hp = Math.min(m.s.maxHp, m.hp + m.s.maxHp * C.rounds.healAfterBattle);
+    f.garrison = f.garrison.filter(function (m) { return m.hp > 0; });
+    for (const m of f.garrison) m.hp = m.s.maxHp;   // castle infirmary: the garrison is back to full health
   }
   if (B.winSide != null && B.sides[B.winSide].fid !== 'B') S.factions[B.sides[B.winSide].fid].wins++;
   for (const T of B.towers) {
@@ -1142,13 +1233,9 @@ function maybeSpawnCamp(force) {
   return null;
 }
 function afterRoundUpkeep() {
-  const R = SIM_CONFIG.rounds;
   for (const f of S.factions) {
     if (!f.alive) continue;
-    const wasEmpty = f.roster.length === 0;
-    let add = R.reinforcePerRound + Math.floor(S.completed / R.reinforceExtraEvery);
-    while (add-- > 0 && f.roster.length < R.maxArmy) f.roster.push(makeMarble(f.id, pickReinforcement()));
-    if (wasEmpty && f.roster.length) { launchBall(f, 1.5); logEvent('\ud83d\udee1\ufe0f ' + f.name + ' rolls a fresh army out of its tower.', f.color); }
+    if (f.roster.length === 0 && f.garrison.length) relaunchFromCastle(f);
   }
   maybeSpawnCamp(false);
   updateLeaders(false);
@@ -1236,6 +1323,7 @@ function updatePinboard(dt) {
 function simUpdate(dt) {
   if (!S) return;
   S.simTime += dt;
+  if (S.phase === 'map' || S.phase === 'battle') tickCastles(dt);
   if (S.phase === 'map') updateMap(dt);
   else if (S.phase === 'battle') updateBattle(dt);
   else if (S.phase === 'pinboard') updatePinboard(dt);
@@ -1593,12 +1681,14 @@ function drawWorld(R, mini) {
     const b = f.base, R0 = S.baseR;
     castleInk(b.x, b.y, R0, f.color, f.alive, b.hp / b.maxHp);
     if (B && B.kind === 'siege' && involved[1] === f.id) { ctx.strokeStyle = 'rgba(255,40,40,' + (0.5 + 0.5 * Math.sin(RT * 8)) + ')'; ctx.lineWidth = px(3); circ(b.x, b.y, R0 * 1.4); ctx.stroke(); }
-    // colored square badge: marbles in the army + castle HP
-    const bs = px(mini ? 15 : 24), bx = b.x - R0 * 1.15 - bs / 2, by = b.y - R0 * 0.95 - bs / 2;
+    // colored square badge: marbles stationed in the castle (garrison)
+    const bs = px(mini ? 15 : 27), bx = b.x - R0 * 1.15 - bs / 2, by = b.y - R0 * 0.95 - bs / 2;
     if (f.alive) {
       ctx.beginPath(); ctx.rect(bx, by, bs, bs); inkFill(f.color, px(2));
-      setFont(mini ? 9 : 13, 900); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      outlinedText(String(f.roster.length), bx + bs / 2, by + bs / 2 + px(0.5), '#ffffff', px(3));
+      setFont(mini ? 9 : 15, 900); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const gc = f.garrison.length, pulse = f.spawnT < 0.35 ? 1 + (0.35 - f.spawnT) * 0.9 : 1;
+      outlinedText(String(gc), bx + bs / 2, by + bs / 2 + px(0.5), '#ffffff', px(3));
+      if (pulse > 1) { ctx.strokeStyle = '#fff6c9'; ctx.lineWidth = px(2); ctx.strokeRect(bx - (pulse - 1) * bs, by - (pulse - 1) * bs, bs * (1 + 2 * (pulse - 1)), bs * (1 + 2 * (pulse - 1))); }
     }
     if (!mini) {
       labelPlate(f.name, b.x, b.y + R0 * 0.85 + px(14), f.alive ? f.color : '#8a8070', 12, false);
@@ -1610,6 +1700,18 @@ function drawWorld(R, mini) {
     }
   }
   for (const f of S.factions) if (f.alive && f.roster.length) drawArmyBall(f, mini, B && involved.indexOf(f.id) >= 0 && B.kind !== 'siege' ? true : (B && B.kind === 'siege' && involved[0] === f.id));
+  // castle fx: subtle +1 spawn ring, bold +N reinforcement pop when an army ball takes half its garrison
+  for (const p of S.mapFx) {
+    const k = p.t / p.life, a = 1 - k;
+    if (p.type === 'spawn' || p.type === 'ring') {
+      ctx.globalAlpha = a * (p.type === 'ring' ? 0.9 : 0.7); ctx.strokeStyle = p.color; ctx.lineWidth = px(p.type === 'ring' ? 4 : 2.5);
+      circ(p.x, p.y, S.baseR * (0.9 + k * 0.7)); ctx.stroke(); ctx.globalAlpha = 1;
+      if (p.type === 'spawn' && !mini) { setFont(13, 900); ctx.textAlign = 'center'; ctx.globalAlpha = a; outlinedText('+1', p.x, p.y - S.baseR * (0.2 + k * 0.9), '#ffffff', px(3)); ctx.globalAlpha = 1; }
+    } else if (p.type === 'take') {
+      setFont(mini ? 14 : 20, 900); ctx.textAlign = 'center'; ctx.globalAlpha = Math.min(1, a * 2);
+      outlinedText(p.text, p.x, p.y - k * px(40) * S.objScale, '#ffe066', px(4)); ctx.globalAlpha = 1;
+    }
+  }
 }
 
 /* ===================== BATTLE ARENAS ===================== */
@@ -1816,14 +1918,12 @@ function drawBattle(R) {
   const kindTxt = B.kind === 'army' ? 'FIELD BATTLE' : B.kind === 'siege' ? 'CASTLE SIEGE' : 'BANDIT CAMP';
   ctx.fillText('ROUND ' + B.roundNo + ' \u00b7 ' + kindTxt, R.x + 16, R.y + 16);
   ctx.textAlign = 'right'; ctx.fillStyle = '#5b4a33';
-  ctx.fillText('Arena ' + Math.round(B.aw) + '\u00d7' + Math.round(B.ah) + (B.aw < B.maxW - 2 ? ' \u25bc shrinking' : ''), R.x + R.w - 16, R.y + 16);
+  ctx.fillText('Arena ' + Math.round(B.aw) + '\u00d7' + Math.round(B.ah) + (B.aw < B.maxW - 2 ? ' \u25bc shrinking' : '') + (frenzyMult(B) > 1.05 ? '  \u00b7  \ud83d\udd25 Frenzy x' + frenzyMult(B).toFixed(1) : ''), R.x + R.w - 16, R.y + 16);
   sFont(small ? 12 : 15, 900); ctx.textAlign = 'left';
   const t0 = B.sides[0].name + ' (' + B.cnt[0] + ')', t1 = B.sides[1].name + ' (' + B.cnt[1] + ')', vs = '  vs  ';
   const w0 = ctx.measureText(t0).width, wv = ctx.measureText(vs).width, w1 = ctx.measureText(t1).width;
   const sx = R.x + R.w / 2 - (w0 + wv + w1) / 2;
   outlinedText(t0, sx, R.y + 34, B.sides[0].color, 3); ctx.fillStyle = INK; ctx.fillText(vs, sx + w0, R.y + 34); outlinedText(t1, sx + w0 + wv, R.y + 34, B.sides[1].color, 3);
-  const maxT = B.kind === 'siege' ? SIM_CONFIG.siege.maxTime : SIM_CONFIG.rounds.battleMaxTime;
-  ctx.fillStyle = 'rgba(43,29,16,0.2)'; ctx.fillRect(R.x + 12, R.y + top - 9, R.w - 24, 3); ctx.fillStyle = '#9b2f22'; ctx.fillRect(R.x + 12, R.y + top - 9, (R.w - 24) * clamp(B.t / maxT, 0, 1), 3);
   // ticker
   parchStrip(R.x + 6, R.y + R.h - bottom + 4, R.w - 12, bottom - 8);
   sFont(small ? 10 : 12, 800); ctx.textAlign = 'left';
@@ -1857,7 +1957,7 @@ function drawLeaderboard(R) {
     sFont(clamp(rh * 0.52, 8, 12), 900); ctx.textAlign = 'left';
     outlinedText(f.name + (f.royal && f.royal.tier ? '  \u265b' + f.royal.tier : ''), tx, y + (rh - 3) / 2, '#ffffff', 2.6);
     ctx.textAlign = 'right';
-    outlinedText(f.alive ? ('\u25cf' + f.roster.length + '  ' + Math.round(fr * 100) + '%') : 'fallen', bx + bw - 5, y + (rh - 3) / 2, '#ffffff', 2.6);
+    outlinedText(f.alive ? ('\u25cf' + totalMarbles(f) + '  ' + Math.round(fr * 100) + '%') : 'fallen', bx + bw - 5, y + (rh - 3) / 2, '#ffffff', 2.6);
   });
 }
 function drawSidePanel(R) {
@@ -1975,6 +2075,7 @@ const SFX = {
   land: function () { tone(880, 0.08, 'square', 0.035); tone(1320, 0.14, 'triangle', 0.04, 1, 0.06); },
   camp: function () { [523, 659, 784, 1046].forEach(function (f, i) { tone(f, 0.16, 'triangle', 0.05, 1, i * 0.09); }); },
   elim: function () { tone(160, 0.5, 'sawtooth', 0.05, 0.3); },
+  chime: function () { tone(784, 0.12, 'triangle', 0.045); tone(1175, 0.2, 'sine', 0.04, 1, 0.07); },
   result: function () { [392, 523, 659, 784, 1046].forEach(function (f, i) { tone(f, 0.25, 'triangle', 0.06, 1, i * 0.12); }); }
 };
 Hooks.sfx = function (name) {
@@ -2014,7 +2115,7 @@ function updateHud(force) {
   for (const f of rows) {
     const pct = Math.round(100 * f.base.hp / f.base.maxHp);
     html += '<div class="row' + (f.alive ? '' : ' dead') + '"><span class="sw" style="background:' + f.color + '"></span><div class="nm"><b style="color:' + f.color + '">' + esc(f.name) + '</b>' +
-      '<small>' + (f.alive ? (f.leaderIsCmd ? '\u265b ' : '') + esc(f.leaderName) + ' \u00b7 ' + f.roster.length + ' marbles \u00b7 ' + f.kills + ' KOs' : 'eliminated in round ' + f.elimRound) + '</small>' +
+      '<small>' + (f.alive ? (f.leaderIsCmd ? '\u265b ' : '') + esc(f.leaderName) + ' \u00b7 ' + f.roster.length + ' in army + ' + f.garrison.length + ' in castle \u00b7 ' + f.kills + ' KOs' : 'eliminated in round ' + f.elimRound) + '</small>' +
       (f.alive && f.royal && f.royal.tier ? '<small class="royal">\u265b Royal Tier ' + f.royal.tier + ': ' + esc(royalSummary(f)) + ' (whole army)</small>' : '') + '</div>' +
       '<div class="hpb" title="Tower HP"><i style="width:' + pct + '%"></i><em>' + (f.alive ? pct + '%' : '\u2716') + '</em></div></div>';
   }
@@ -2052,7 +2153,7 @@ Hooks.onResult = function (r) {
   const st = S.stats;
   const elim = st.elimOrder.map(function (e, i) { const f = S.factions[e.fid]; return '<li><span style="color:' + f.color + '">' + esc(f.name) + '</span> fell in round ' + e.round + '</li>'; }).join('');
   let html = '<p>The simulation ended after <b>' + r.rounds + ' rounds</b> on a <b>' + S.n + '-base</b> map.</p>';
-  if (w) html += '<p>Final leader: <b style="color:' + w.color + '">' + (w.leaderIsCmd ? '\u265b ' : '') + esc(w.leaderName) + '</b> \u00b7 ' + w.roster.length + ' marbles left</p>';
+  if (w) html += '<p>Final leader: <b style="color:' + w.color + '">' + (w.leaderIsCmd ? '\u265b ' : '') + esc(w.leaderName) + '</b> \u00b7 ' + totalMarbles(w) + ' marbles left</p>';
   if (r.top) html += '<p>Top marble: <b>' + esc(displayName(r.top)) + '</b> (Lv.' + r.top.level + ' ' + esc(classLabel(r.top)) + ') with ' + r.top.kills + ' knockouts</p>';
   html += '<p>' + st.battles + ' battle rounds \u00b7 ' + st.campsCleared + ' bandit camps cleared \u00b7 ' + st.pinDrops + ' pin-board drops \u00b7 ' + st.kills + ' knockouts</p>';
   html += '<ol class="elim">' + elim + '</ol>';
