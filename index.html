@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1b1530">
+<title>Keeng Studios Arcade</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f6f1ff;
+  background:radial-gradient(ellipse at top,#3a2a6b 0%,#1b1530 55%,#0d0a1c 100%);
+  padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+header{text-align:center;margin:10px auto 22px;max-width:900px}
+h1{margin:0;font-size:clamp(30px,6vw,54px);font-weight:900;letter-spacing:1px;
+  background:linear-gradient(90deg,#ffd166,#ff8fab,#7bdff2);-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{margin:8px 0 0;color:#c9bdf0;font-size:clamp(15px,2.4vw,19px)}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;max-width:1000px;margin:0 auto}
+a.card{display:flex;flex-direction:column;justify-content:flex-end;min-height:190px;padding:20px;border-radius:22px;
+  text-decoration:none;color:#fff;border:3px solid rgba(255,255,255,.18);box-shadow:0 10px 30px rgba(0,0,0,.45);
+  transition:transform .12s ease,box-shadow .12s ease;touch-action:manipulation;position:relative;overflow:hidden}
+a.card:active{transform:scale(.97)}
+a.card:hover{transform:translateY(-3px);box-shadow:0 14px 36px rgba(0,0,0,.55)}
+.emoji{font-size:52px;line-height:1;margin-bottom:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.card h2{margin:12px 0 4px;font-size:24px;font-weight:900}
+.card .tag{font-size:14px;font-weight:700;opacity:.9}
+.card .play{align-self:flex-start;margin-top:14px;background:rgba(255,255,255,.92);color:#1b1530;font-weight:900;
+  padding:9px 18px;border-radius:999px;font-size:16px}
+.c1{background:linear-gradient(145deg,#2f6fd6,#183a7a)}
+.c2{background:linear-gradient(145deg,#9b2f22,#4d130c)}
+.c3{background:linear-gradient(145deg,#3f7d3a,#1d3d1b)}
+.c4{background:linear-gradient(145deg,#7b3fd1,#3a1a6b)}
+footer{text-align:center;color:#9c8fd0;margin-top:28px;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1>&#127918; Keeng Studios Arcade</h1>
+  <p>Tap a game to play!</p>
+</header>
+<main>
+  <a class="card c1" href="./marble-realms/">
+    <span class="emoji">&#128309;&#127984;</span>
+    <h2>Marble Realms</h2>
+    <span class="tag">Spectator Kingdom Sim</span>
+    <span class="play">&#9654; Play</span>
+  </a>
+  <a class="card c2" href="./marble-conquerors/">
+    <span class="emoji">&#128308;&#9876;&#65039;</span>
+    <h2>Marble Conquerors</h2>
+    <span class="tag">Marble Strategy Roguelike</span>
+    <span class="play">&#9654; Play</span>
+  </a>
+  <a class="card c3" href="./last-war-3/">
+    <span class="emoji">&#128130;&#128165;</span>
+    <h2>Last War 3: Shooter War</h2>
+    <span class="tag">Multi-Era War Game</span>
+    <span class="play">&#9654; Play</span>
+  </a>
+  <a class="card c4" href="./zorp-squad/">
+    <span class="emoji">&#128125;&#128302;</span>
+    <h2>Zorp Squad: Gloop Defense</h2>
+    <span class="tag">Alien Tower Defense</span>
+    <span class="play">&#9654; Play</span>
+  </a>
+</main>
+<footer>Made by Keeng Studios</footer>
+</body>
+</html>
