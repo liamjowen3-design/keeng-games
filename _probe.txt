@@ -1,9 +1,5 @@
-A " B
-C " D
-E &#34; F
-G &#x22; H
-I &QUOT; J
-K &#34; L
-M &amp; N
-O ' P
-Q &copy; R
+A &#38;quot; B
+C &QUOT; D
+E \" H
+F ' J
+G &nbsp; K
