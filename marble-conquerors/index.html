@@ -1,0 +1,2281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0f1530">
+<title>Marble Conquerors</title>
+<style>
+:root{--bg:#0f1530;--panel:#1b2348;--panel2:#2a3570;--line:#3d4a8f;--txt:#f4f6ff;--muted:#b4bde3;--p:#2f8cff;--e:#ff4d5a;--gold:#ffc83d;--ok:#3ddc84}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#app{position:fixed;inset:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hidden{display:none!important}
+button{font-family:inherit;cursor:pointer;border:none;border-radius:14px;font-weight:700;color:#fff;background:var(--panel2);padding:12px 18px;font-size:17px;min-height:46px;box-shadow:0 4px 0 rgba(0,0,0,.4);transition:transform .08s,filter .1s;touch-action:manipulation}
+button:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.4)}
+button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.7)}
+button.small{padding:6px 12px;min-height:40px;font-size:15px;border-radius:12px}
+.btn-main{background:linear-gradient(#45a8ff,#1f6fe0)}
+.btn-gold{background:linear-gradient(#ffd75e,#e39a12);color:#3a2500}
+.btn-red{background:linear-gradient(#ff6b77,#d22f3d)}
+.btn-green{background:linear-gradient(#4be38f,#1fa45a)}
+.btn-purple{background:linear-gradient(#b67cff,#7b3fe0)}
+.screen{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:14px;z-index:20;overflow:auto}
+.screen.dim{background:rgba(6,10,28,.74)}
+.screen.top{z-index:30}
+.panel{background:var(--panel);border:3px solid var(--line);border-radius:22px;padding:18px;max-width:560px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.55);max-height:100%;overflow:auto;margin:auto}
+.panel.wide{max-width:900px}
+h1,h2,h3{margin:.2em 0 .4em}
+h1.title{font-size:clamp(34px,8vw,64px);text-align:center;line-height:1;letter-spacing:1px;background:linear-gradient(#fff4b8,#ffc83d 55%,#e38b12);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #6a3b00)}
+.sub{text-align:center;color:var(--muted);margin-bottom:14px}
+.col{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row.center{justify-content:center}
+.muted{color:var(--muted)}
+.big{font-size:20px}
+#hud{position:absolute;left:0;right:0;top:0;z-index:10;display:flex;gap:6px;align-items:center;padding:6px 8px;padding-top:max(6px,env(safe-area-inset-top));flex-wrap:wrap;background:linear-gradient(rgba(10,14,36,.9),rgba(10,14,36,.75));border-bottom:2px solid var(--line)}
+.chip{background:rgba(20,28,64,.95);border:2px solid var(--line);border-radius:12px;padding:4px 8px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:5px;min-height:34px}
+.bar{height:11px;border-radius:6px;background:#070b20;overflow:hidden;width:80px;border:1px solid #000}
+.bar.wide{width:110px}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#55e0ff,#2f8cff)}
+.bar>i.xp{background:linear-gradient(90deg,#ffe27a,#ffb300)}
+.spacer{flex:1}
+#tray{position:absolute;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(8,1fr);gap:6px;padding:6px;padding-bottom:max(6px,env(safe-area-inset-bottom));background:rgba(10,14,36,.9);border-top:2px solid var(--line)}
+@media (max-width:700px){#tray{grid-template-columns:repeat(4,1fr)}}
+.card{position:relative;background:linear-gradient(#33407e,#1d2552);border:2px solid #5263b8;border-radius:12px;padding:3px 2px 4px;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;line-height:1.1;box-shadow:0 3px 0 rgba(0,0,0,.4)}
+.card canvas{width:40px;height:40px;pointer-events:none}
+.card .cost{position:absolute;top:2px;left:3px;background:#1aa3ff;border-radius:8px;padding:1px 5px;font-size:12px;color:#fff;border:1px solid #bfe6ff}
+.card .key{position:absolute;top:2px;right:4px;font-size:10px;color:#9aa6da}
+.card.off{filter:grayscale(1) brightness(.55)}
+.card.off .cost{background:#555}
+#mapCtl{position:absolute;right:8px;z-index:11;display:flex;flex-direction:column;gap:6px}
+#mapCtl button{width:46px;height:46px;padding:0;font-size:22px;border-radius:50%}
+#hint{position:absolute;left:50%;transform:translateX(-50%);z-index:12;background:rgba(255,200,61,.96);color:#2b1a00;font-weight:700;padding:8px 12px;border-radius:14px;max-width:min(92vw,620px);font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.4);display:flex;gap:10px;align-items:center}
+#hint button{background:#2b1a00;min-height:32px;padding:4px 10px;font-size:14px}
+#toasts{position:absolute;left:50%;transform:translateX(-50%);z-index:15;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:min(94vw,560px)}
+.toast{background:rgba(20,28,64,.96);border:2px solid var(--gold);color:#fff;font-weight:700;padding:7px 12px;border-radius:12px;font-size:14px;text-align:center;animation:tin .25s ease-out;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.toast.bad{border-color:var(--e)} .toast.good{border-color:var(--ok)} .toast.lvl{border-color:#b388ff;background:rgba(48,20,90,.96)}
+@keyframes tin{from{transform:translateY(-10px);opacity:0}to{transform:none;opacity:1}}
+.menu-btns{display:flex;flex-direction:column;gap:10px;max-width:320px;margin:0 auto}
+.menu-btns button{font-size:20px;min-height:56px}
+.stepper{display:flex;align-items:center;justify-content:center;gap:12px}
+.stepper button{width:56px;height:56px;font-size:30px;padding:0;border-radius:50%}
+.stepper .val{font-size:44px;font-weight:800;min-width:70px;text-align:center;color:var(--gold)}
+input[type=range]{width:100%;height:34px;accent-color:#ffc83d}
+#prevCv{width:100%;height:180px;border-radius:14px;background:#2f5d3a;border:2px solid var(--line);display:block}
+.legend{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font-weight:700;font-size:14px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.upcards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+@media (max-width:640px){.upcards{grid-template-columns:1fr}}
+.upcard{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:12px 8px;border-radius:16px;border:3px solid #888;background:linear-gradient(#2d3872,#1b2250);min-height:150px;font-size:15px;font-weight:600;color:#fff}
+.upcard .ic{font-size:34px;line-height:1}
+.upcard .rar{font-size:12px;font-weight:800;padding:2px 8px;border-radius:8px;color:#111;text-transform:uppercase;letter-spacing:1px}
+.upcard .nm{font-size:18px;font-weight:800}
+.upcard .eff{color:#e6ffe9;font-size:15px}
+.upcard .stars{color:var(--gold);letter-spacing:2px}
+@media (max-width:640px){.upcard{min-height:0;flex-direction:row;flex-wrap:wrap;justify-content:center;padding:8px}.upcard .eff{width:100%}}
+.rates{font-size:13px;color:var(--muted);text-align:center;margin:6px 0}
+.slide{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+#tutCv{width:100%;max-width:440px;height:190px;border-radius:14px;background:#24305f;border:2px solid var(--line)}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots i{width:10px;height:10px;border-radius:50%;background:#46528f}
+.dots i.on{background:var(--gold)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.stat{background:#141b40;border:2px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.stat b{display:block;font-size:22px;color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
+.chips span{background:#2a3570;border-radius:10px;padding:3px 8px;font-size:13px}
+.prog-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin-top:10px}
+.prog{display:flex;gap:8px;align-items:center;background:#141b40;border:2px solid var(--line);border-radius:14px;padding:8px}
+.prog .ic{font-size:28px;width:36px;text-align:center}
+.prog .info{flex:1;font-size:13px}
+.prog .info b{font-size:15px}
+.prog .stars{color:var(--gold)}
+.prog button{min-height:44px;padding:6px 10px;font-size:14px}
+.setrow{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#141b40;border-radius:14px;padding:10px 12px;border:2px solid var(--line)}
+.shards{font-weight:800;color:#8ff3ff}
+.result-title{font-size:38px;text-align:center;margin:0}
+.win{color:var(--ok)} .lose{color:var(--e)}
+@media (max-width:560px){
+#hud{gap:4px;padding:4px 6px}
+.chip{font-size:12px;padding:2px 6px;min-height:30px;gap:3px;border-width:1px}
+.bar{width:46px;height:9px}.bar.wide{width:64px}
+button.small{padding:4px 9px;min-height:34px;font-size:13px}
+.hide-sm{display:none}
+.card{min-height:56px}.card canvas{width:34px;height:34px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="cv"></canvas>
+
+<div id="hud" class="hidden">
+  <div class="chip" title="Energy"><span>⚡</span><div class="bar wide"><i id="enFill"></i></div><b id="enTxt">0/0</b></div>
+  <div class="chip" title="Rolls"><span>🎲</span><b id="rollTxt">0</b></div>
+  <div class="chip" title="Run level"><span>⭐</span><b id="lvTxt">Lv 1</b><div class="bar"><i id="xpFill" class="xp"></i></div></div>
+  <div class="chip" title="Bases: yours vs enemy"><span>🏰</span><b id="baseTxt"></b></div>
+  <div class="chip" title="Army size"><span>🪖</span><b id="armyTxt"></b></div>
+  <div class="spacer hide-sm"></div>
+  <button id="btnRetreat" class="small btn-red hidden">🏳<span class="hide-sm"> Retreat</span></button>
+  <button id="btnSpeed" class="small">⏩ 1x</button>
+  <button id="btnPause" class="small" aria-label="Pause">⏸<span class="hide-sm"> Pause</span></button>
+</div>
+<div id="hint" class="hidden"><span id="hintTxt"></span><button id="hintX">Got it</button></div>
+<div id="toasts"></div>
+<div id="mapCtl" class="hidden">
+  <button id="zIn" aria-label="Zoom in">＋</button>
+  <button id="zOut" aria-label="Zoom out">－</button>
+  <button id="zFit" aria-label="Fit map">⤢</button>
+  <button id="zHome" aria-label="Center on army">🎯</button>
+</div>
+<div id="tray" class="hidden"></div>
+
+<!-- MAIN MENU -->
+<div id="scr-menu" class="screen">
+  <div class="panel">
+    <h1 class="title">Marble<br>Conquerors</h1>
+    <div class="sub">Roll out, rank up, conquer every base!</div>
+    <div class="menu-btns">
+      <button id="mPlay" class="btn-main">▶ Play</button>
+      <button id="mTut" class="btn-green">📖 How to Play</button>
+      <button id="mProg" class="btn-purple">⭐ Star Upgrades</button>
+      <button id="mSet">⚙ Settings</button>
+    </div>
+    <p class="sub" id="menuStats" style="margin-top:14px"></p>
+  </div>
+</div>
+
+<!-- SETUP -->
+<div id="scr-setup" class="screen hidden">
+  <div class="panel col">
+    <h2 style="text-align:center">🗺 New Run</h2>
+    <div class="muted" style="text-align:center">How many bases on the map? More bases = bigger map!</div>
+    <div class="stepper"><button id="bMinus">−</button><div class="val" id="bVal">4</div><button id="bPlus">＋</button></div>
+    <input type="range" id="bRange" min="2" max="12" step="1" value="4">
+    <div id="bDesc" style="text-align:center;font-weight:700"></div>
+    <canvas id="prevCv"></canvas>
+    <div class="legend"><span><i class="dot" style="background:#2f8cff"></i>You <b id="lgP"></b></span><span><i class="dot" style="background:#ff4d5a"></i>Enemy <b id="lgE"></b></span><span><i class="dot" style="background:#8f9bb3"></i>Neutral <b id="lgN"></b></span></div>
+    <div class="setrow"><div>👑 Your Commander:<br><b id="cmdName" style="color:var(--gold);font-size:18px"></b></div><button id="cmdRoll" class="small btn-gold">🎲 New name</button></div>
+    <div class="row center"><button id="sBack">◀ Back</button><button id="sNewMap" class="small">🔀 New layout</button><button id="sStart" class="btn-main">⚔ Start Run</button></div>
+  </div>
+</div>
+
+<!-- TUTORIAL -->
+<div id="scr-tut" class="screen top dim hidden">
+  <div class="panel slide">
+    <h2 id="tutTitle"></h2>
+    <canvas id="tutCv"></canvas>
+    <p id="tutText" class="big" style="margin:4px 0"></p>
+    <div class="dots" id="tutDots"></div>
+    <div class="row center"><button id="tPrev">◀ Back</button><button id="tNext" class="btn-main">Next ▶</button></div>
+    <button id="tSkip" class="small">Skip tutorial</button>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div id="scr-set" class="screen top dim hidden">
+  <div class="panel col">
+    <h2>⚙ Settings</h2>
+    <div class="setrow"><span>🔊 Sound effects</span><button id="setSound" class="small"></button></div>
+    <div class="setrow"><span>✨ Animations</span><button id="setAnim" class="small"></button></div>
+    <div class="setrow"><span>🗑 Reset all saved progress</span><button id="setReset" class="small btn-red">Reset Save</button></div>
+    <button id="setBack" class="btn-main">◀ Back</button>
+  </div>
+</div>
+
+<!-- PROGRESSION -->
+<div id="scr-prog" class="screen top dim hidden">
+  <div class="panel wide">
+    <div class="row" style="justify-content:space-between"><h2>⭐ Star Upgrades</h2><div class="chip">💎 <span class="shards" id="progShards"></span> Star Shards</div></div>
+    <div class="muted">Every star makes that card a little stronger in ALL future runs (+<span id="progPct"></span>% effect per star). Earn Star Shards by playing runs.</div>
+    <div class="prog-list" id="progList"></div>
+    <div class="row center" style="margin-top:12px"><button id="progBack" class="btn-main">◀ Back</button></div>
+  </div>
+</div>
+
+<!-- PAUSE -->
+<div id="scr-pause" class="screen dim hidden">
+  <div class="panel col" style="max-width:380px">
+    <h2 style="text-align:center">⏸ Paused</h2>
+    <button id="pResume" class="btn-main">▶ Resume</button>
+    <button id="pSet">⚙ Settings</button>
+    <button id="pTut" class="btn-green">📖 How to Play</button>
+    <button id="pQuit" class="btn-red">🏳 Abandon Run</button>
+  </div>
+</div>
+
+<!-- RUN LEVEL UP -->
+<div id="scr-level" class="screen dim hidden">
+  <div class="panel wide">
+    <h2 style="text-align:center">⭐ Run Level Up! <span id="lvNum" style="color:var(--gold)"></span></h2>
+    <div class="muted" style="text-align:center">Pick ONE upgrade. The other two disappear.</div>
+    <div class="upcards" id="upCards"></div>
+    <div class="rates" id="upRates"></div>
+    <div class="row center"><button id="btnReroll" class="btn-gold">🎲 Reroll</button></div>
+  </div>
+</div>
+
+<!-- BATTLE RESULT -->
+<div id="scr-result" class="screen dim hidden">
+  <div class="panel col" style="max-width:440px;text-align:center">
+    <h2 id="resTitle" class="result-title"></h2>
+    <div id="resBody" class="col"></div>
+    <button id="resOk" class="btn-main">Continue ▶</button>
+  </div>
+</div>
+
+<!-- RUN SUMMARY -->
+<div id="scr-sum" class="screen dim hidden">
+  <div class="panel" style="text-align:center">
+    <h1 id="sumTitle" class="result-title"></h1>
+    <div id="sumSub" class="muted"></div>
+    <div class="stats" id="sumStats"></div>
+    <div><b>Upgrades chosen</b></div>
+    <div class="chips" id="sumUps"></div>
+    <div class="big" style="margin:8px 0">💎 +<b id="sumShards" class="shards"></b> Star Shards</div>
+    <div class="row center"><button id="sumProg" class="btn-purple">⭐ Star Upgrades</button><button id="sumAgain" class="btn-main">🔁 Play Again</button><button id="sumMenu">🏠 Menu</button></div>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div id="scr-confirm" class="screen top dim hidden" style="z-index:40">
+  <div class="panel col" style="max-width:380px;text-align:center">
+    <h3 id="cfText"></h3>
+    <div class="row center"><button id="cfNo">Cancel</button><button id="cfYes" class="btn-red">Yes</button></div>
+  </div>
+</div>
+</div>
+<script>
+'use strict';
+/* =====================================================================
+   MARBLE CONQUERORS - an original marble strategy roguelike
+   Made by Keeng Studios.  One file, no downloads needed.
+   ===================================================================== */
+
+/* =========================== CONFIG ==================================
+   EVERY number that controls the game lives in this one object.
+   Change a value, save the file, refresh the page - done!
+   ===================================================================== */
+const CONFIG = {
+  /* ---------- MAP & BASES ---------- */
+  map: {
+    minBases: 2,              // smallest map
+    maxBases: 12,             // biggest map
+    defaultBases: 4,
+    worldWidthBase: 900,      // world width = worldWidthBase + worldWidthPerBase * bases
+    worldWidthPerBase: 170,
+    worldHeightBase: 620,     // world height = worldHeightBase + worldHeightPerBase * bases
+    worldHeightPerBase: 90,
+    edgePadding: 110,         // keep bases this far from the map edge
+    minBaseSpacing: 240,      // bases never get closer than this
+    playerBaseShare: 0.17,    // share of bases you start with (always at least 1)
+    enemyBaseShare: 0.34,     // share of bases the enemy starts with (always at least 1)
+                              // every other base starts NEUTRAL (grey)
+    baseMaxHp: 600,           // HP of player / enemy bases
+    neutralBaseHp: 350,       // HP of neutral bases
+    capturedBaseHpPct: 0.6,   // a freshly captured base starts with this much HP
+    baseRegenPerSec: 2,       // bases slowly repair on the map
+    baseRadius: 34,
+    armySpeed: 78,            // your army ball speed on the map
+    enemyArmySpeed: 46,       // enemy army ball speed on the map
+    meetRadius: 46,           // army balls closer than this start a battle
+    arriveRadius: 30,
+    defendRadius: 125          // your army counts as "at a base" within this distance
+  },
+
+  /* ---------- ENERGY (used to summon units) ---------- */
+  energy: {
+    start: 10,
+    max: 20,
+    regenPerSec: 0.9,
+    regenPerExtraBase: 0.06   // +6% regen for every base you own beyond the first
+  },
+
+  /* ---------- YOUR ARMY ---------- */
+  army: {
+    maxSize: 20,                                   // max units in your army
+    startUnits: ['swordsman', 'swordsman', 'archer'] // free units next to the Commander
+  },
+
+  /* ---------- THE COMMANDER (golden helmet!) ---------- */
+  commander: {
+    name: 'Commander', hp: 300, dmg: 20, cd: 0.85, speed: 46, range: 32, armor: 3,
+    belt: '#ffd54f',
+    names: ['Sir Glimmerbolt', 'Captain Rollo', 'Marshal Pebblestorm', 'General Zara Goldshine',
+            'Lord Bouncewell', 'Chief Kip Ironroll', 'Duchess Orla Starbead', 'Warden Tumble',
+            'Admiral Fizzcrown', 'Queen Nova Gleam', 'Baron Clink', 'Major Marbello']
+  },
+
+  /* ---------- UNIT ROSTER ----------
+     cost = energy, hp, dmg = damage per hit, cd = seconds between attacks,
+     speed = lane speed, range = attack reach, armor = flat damage blocked per hit.
+     branches = the two 50/50 weapon styles rolled at Level 2.
+     mods are applied once per "tier" (Lv2, Lv4 and Lv6 each add a tier).          */
+  units: {
+    swordsman: { name: 'Swordsman', role: 'Cheap, fast melee', cost: 2, hp: 90, dmg: 12, cd: 0.8, speed: 56, range: 24, armor: 0, belt: '#ffd166', weight: 5,
+      branches: [ { id: 'dual', name: 'Dual Swords', desc: 'attacks 20% faster per tier', mods: { cd: 0.8 } },
+                  { id: 'long', name: 'Longsword', desc: '+25% damage & +8 reach per tier', mods: { dmg: 1.25, range: 8 } } ] },
+    archer: { name: 'Archer', role: 'Ranged bow', cost: 3, hp: 60, dmg: 10, cd: 1.1, speed: 46, range: 170, armor: 0, projectile: 'arrow', belt: '#7bd389', weight: 4,
+      branches: [ { id: 'longbow', name: 'Longbow', desc: '+40 range & +10% damage per tier', mods: { range: 40, dmg: 1.1 } },
+                  { id: 'shortbow', name: 'Shortbow', desc: 'shoots 25% faster per tier', mods: { cd: 0.75 } } ] },
+    spearman: { name: 'Spearman', role: 'Medium spear, long reach', cost: 3, hp: 105, dmg: 13, cd: 1.0, speed: 48, range: 46, armor: 1, belt: '#d7a86e', weight: 4,
+      branches: [ { id: 'pike', name: 'Pike', desc: '+18 reach & +15% damage per tier', mods: { range: 18, dmg: 1.15 } },
+                  { id: 'spearshield', name: 'Spear + Shield', desc: '+3 armor & +10% HP per tier', mods: { armor: 3, hp: 1.1 } } ] },
+    axeman: { name: 'Axeman', role: 'Axe/Hammer bruiser: big HP & hits', cost: 6, hp: 220, dmg: 30, cd: 1.4, speed: 38, range: 28, armor: 2, belt: '#ff8c42', weight: 2,
+      branches: [ { id: 'warhammer', name: 'Giant Warhammer', desc: '+40% damage per tier (two-handed)', mods: { dmg: 1.4 } },
+                  { id: 'twinhammers', name: 'Twin Hammers', desc: 'attacks 30% faster per tier', mods: { cd: 0.7 } } ] },
+    shield: { name: 'Shield Footman', role: 'Armored tank', cost: 4, hp: 230, dmg: 8, cd: 1.1, speed: 36, range: 24, armor: 5, armorPerLevel: 0.5, belt: '#b0bec5', weight: 3,
+      branches: [ { id: 'tower', name: 'Tower Shield', desc: '+4 armor & +15% HP per tier', mods: { armor: 4, hp: 1.15 } },
+                  { id: 'broadsword', name: 'Broadsword', desc: '+60% damage per tier', mods: { dmg: 1.6 } } ] },
+    mage: { name: 'Mage', role: 'Ranged magic with splash', cost: 7, hp: 70, dmg: 24, cd: 1.6, speed: 40, range: 190, armor: 0, projectile: 'bolt', splash: 45, belt: '#b388ff', weight: 2,
+      branches: [ { id: 'longstaff', name: 'Long Staff', desc: '+45 range & +10 splash per tier', mods: { range: 45, splash: 10 } },
+                  { id: 'dualorbs', name: 'Dual Orbs', desc: 'casts 30% faster per tier', mods: { cd: 0.7 } } ] },
+    knight: { name: 'Knight', role: 'Expensive elite', cost: 8, hp: 320, dmg: 26, cd: 1.0, speed: 52, range: 30, armor: 4, armorPerLevel: 0.5, belt: '#4dd0e1', weight: 1,
+      branches: [ { id: 'heavyplate', name: 'Heavy Plate', desc: '+4 armor & +20% HP per tier', mods: { armor: 4, hp: 1.2 } },
+                  { id: 'lance', name: 'Lance', desc: '+20 reach & +25% damage per tier', mods: { range: 20, dmg: 1.25 } } ] },
+    berserker: { name: 'Berserker', role: 'Huge damage, no armor, rages', cost: 5, hp: 130, dmg: 21, cd: 0.75, speed: 60, range: 24, armor: 0, rage: { belowHpPct: 0.5, cdMult: 0.7 }, belt: '#ff5d8f', weight: 3,
+      branches: [ { id: 'dualaxes', name: 'Dual Axes', desc: 'attacks 25% faster per tier', mods: { cd: 0.75 } },
+                  { id: 'greataxe', name: 'Great Axe', desc: '+45% damage per tier', mods: { dmg: 1.45 } } ] }
+  },
+
+  /* ---------- INDIVIDUAL UNIT LEVELING ---------- */
+  leveling: {
+    maxLevel: 6,
+    xpForLevel2: 45,          // XP to go from Lv1 to Lv2
+    xpGrowth: 1.7,            // each next level needs this much more XP
+    hpPerLevel: 0.12,         // +12% HP per level
+    dmgPerLevel: 0.10,        // +10% damage per level
+    branchLevel: 2,           // level where the 50/50 weapon style is rolled
+    branchChance: 0.5,        // chance of getting the FIRST style (0.5 = 50/50)
+    evolveLevels: [4, 6],     // even levels that upgrade the chosen style again
+    nameAtLevel: 2,           // units get a unique name at this level
+    xpPerDamage: 1,           // XP per point of damage dealt
+    xpPerKill: 20,            // bonus XP for defeating an enemy
+    xpPerBaseDamage: 0.3,     // XP per point of damage dealt to a base/camp
+    healOnLevelPct: 0.25      // heal this much of max HP on level up
+  },
+
+  /* ---------- LANE BATTLES ---------- */
+  battle: {
+    laneLength: 1000,
+    laneHalfHeight: 62,
+    structureX: 50,           // where the bases/camps sit at each end
+    campHp: 450,              // HP of an army camp (field battles / your camp when attacking)
+    deployInterval: 0.45,     // seconds between units entering the lane
+    maxUnitsPerSide: 40,
+    armorMinDamagePct: 0.25,  // armor can never block more than 75% of a hit
+    critMultiplier: 2,
+    playerWipeGraceSec: 6,    // seconds to summon new units after your whole lane is wiped
+    enemyThinkSec: 1.2        // how often defenders call reinforcements
+  },
+
+  /* ---------- BASE DEFENDERS ---------- */
+  garrison: {
+    neutral: { startBudget: 13, reinforceBudget: 8, maxLevel: 2 },
+    enemy: { startBudget: 26, reinforceBudget: 20, maxLevel: 2 },
+    budgetGrowthPerMinute: 2.0,      // enemy bases get stronger over time
+    budgetPerBaseYouOwn: 4,          // ...and each extra base you own makes them rally harder
+    reinforceEnergyPerSec: 1.0,
+    playerMilitia: ['swordsman', 'spearman', 'archer'], // free defenders at your bases
+    enemyStatGrowthPerMinute: 0.05   // enemy units +5% HP/damage each minute
+  },
+
+  /* ---------- ENEMY WAVES ON THE MAP ---------- */
+  waves: {
+    firstWaveDelay: 35,       // seconds before the first enemy army
+    interval: 45,             // seconds between enemy armies
+    minInterval: 22,
+    intervalShrinkPerMinute: 2,
+    startBudget: 13,          // energy the enemy spends on an army
+    budgetPerMinute: 3.5,
+    budgetPerEnemyBase: 1.5,
+    baseThreats: 1,           // enemy armies allowed on the map at once...
+    extraThreatEveryBases: 4, // ...plus one more for every 4 bases on the map
+    maxLevelBase: 1,
+    levelEveryMinutes: 3,     // enemy veterans get higher levels over time
+    maxEnemyLevel: 5,
+    neutralTargetChance: 0.25 // chance an enemy army grabs a neutral base instead
+  },
+
+  /* ---------- RUN XP (roguelike level ups) ---------- */
+  runXp: {
+    perKill: 3, captureEnemyBase: 45, captureNeutralBase: 30, defendBase: 30, fieldWin: 25,
+    firstLevelXp: 50,         // XP for run level 2
+    growth: 1.3               // each run level needs 30% more
+  },
+
+  /* ---------- UPGRADE CARD RARITY ---------- */
+  rarities: [
+    { id: 'common',    name: 'Common',    weight: 60, mult: 1.0, color: '#cfd8dc' },
+    { id: 'rare',      name: 'Rare',      weight: 27, mult: 1.6, color: '#42a5f5' },
+    { id: 'epic',      name: 'Epic',      weight: 10, mult: 2.5, color: '#c77dff' },
+    { id: 'legendary', name: 'Legendary', weight: 3,  mult: 4.0, color: '#ffb300' }
+  ],
+  rerollWeights: { common: 45, rare: 33, epic: 16, legendary: 6 }, // rerolled cards are luckier!
+
+  /* ---------- UPGRADE CARDS ----------
+     base = effect at Common rarity and 1 star. {v} is replaced with the real number. */
+  upgrades: [
+    { id: 'hp',     icon: '❤️', name: 'Tough Shells',     stat: 'hpPct',        base: 6,  text: '+{v}% max HP for all your units' },
+    { id: 'dmg',    icon: '⚔️', name: 'Sharp Edges',      stat: 'dmgPct',       base: 6,  text: '+{v}% damage for all your units' },
+    { id: 'atkspd', icon: '⚡', name: 'Quick Hands',      stat: 'atkSpdPct',    base: 6,  text: '+{v}% attack speed for all your units' },
+    { id: 'regen',  icon: '🔋', name: 'Energy Spring',    stat: 'regenPct',     base: 8,  text: '+{v}% energy regeneration' },
+    { id: 'maxen',  icon: '🔷', name: 'Bigger Battery',   stat: 'maxEnergy',    base: 2,  flat: true, whole: true, text: '+{v} max energy' },
+    { id: 'cost',   icon: '💰', name: 'Bargain Summons',  stat: 'costPct',      base: 4,  text: '-{v}% energy cost for every unit (max 50%)' },
+    { id: 'armor',  icon: '🛡️', name: 'Iron Coating',     stat: 'armor',        base: 1,  flat: true, text: '+{v} armor for all your units' },
+    { id: 'crit',   icon: '🎯', name: 'Lucky Strikes',    stat: 'crit',         base: 4,  text: '+{v}% chance to land a 2x critical hit' },
+    { id: 'life',   icon: '💞', name: 'Life Shine',       stat: 'lifesteal',    base: 3,  text: 'Units heal {v}% of the damage they deal' },
+    { id: 'move',   icon: '👟', name: 'Rolling Boots',    stat: 'movePct',      base: 7,  text: '+{v}% move speed (lane and map)' },
+    { id: 'xp',     icon: '📘', name: 'Fast Learners',    stat: 'xpPct',        base: 12, text: '+{v}% XP for every unit (level up faster)' },
+    { id: 'walls',  icon: '🏰', name: 'Stone Walls',      stat: 'baseHpPct',    base: 10, text: '+{v}% base max HP and repair all your bases' },
+    { id: 'leader', icon: '👑', name: 'Golden Leader',    stat: 'commanderPct', base: 15, text: '+{v}% HP & damage for your Commander' },
+    { id: 't_swordsman', icon: '🗡️', name: 'Swordsman Drills',   stat: 'type', unit: 'swordsman', base: 12, text: '+{v}% HP & damage for Swordsmen' },
+    { id: 't_archer',    icon: '🏹', name: 'Archery Practice',   stat: 'type', unit: 'archer',    base: 12, text: '+{v}% HP & damage for Archers' },
+    { id: 't_spearman',  icon: '🔱', name: 'Spear Formation',    stat: 'type', unit: 'spearman',  base: 12, text: '+{v}% HP & damage for Spearmen' },
+    { id: 't_axeman',    icon: '🪓', name: 'Heavy Lifting',      stat: 'type', unit: 'axeman',    base: 12, text: '+{v}% HP & damage for Axemen' },
+    { id: 't_shield',    icon: '🧱', name: 'Shield Wall',        stat: 'type', unit: 'shield',    base: 12, text: '+{v}% HP & damage for Shield Footmen' },
+    { id: 't_mage',      icon: '🔮', name: 'Arcane Study',       stat: 'type', unit: 'mage',      base: 12, text: '+{v}% HP & damage for Mages' },
+    { id: 't_knight',    icon: '🐴', name: 'Royal Training',     stat: 'type', unit: 'knight',    base: 12, text: '+{v}% HP & damage for Knights' },
+    { id: 't_berserker', icon: '🔥', name: 'Battle Fury',        stat: 'type', unit: 'berserker', base: 12, text: '+{v}% HP & damage for Berserkers' }
+  ],
+
+  /* ---------- ROLLS (rerolls for upgrade cards) ---------- */
+  rolls: { start: 2, perEnemyBaseCaptured: 1, perNeutralBaseCaptured: 0, rerollCost: 1 },
+
+  /* ---------- PERMANENT STAR PROGRESSION ---------- */
+  progression: {
+    maxStars: 5,
+    starBonusPerStar: 0.08,            // each extra star = +8% of the card's effect
+    starCosts: [0, 15, 35, 70, 120],   // shards to go from N stars to N+1 (index = current stars)
+    shards: { perKill: 0.25, perBaseCaptured: 6, perBaseDefended: 3, perRunLevel: 2,
+              victoryBonus: 40, victoryBonusPerBase: 3, minimum: 5 }
+  },
+
+  /* ---------- VETERAN NAMES ---------- */
+  names: {
+    first: ['Bix', 'Pip', 'Tumble', 'Rollo', 'Zara', 'Kip', 'Mags', 'Dot', 'Bonk', 'Glim', 'Tova', 'Fizz', 'Nim', 'Orla', 'Quill', 'Rex',
+            'Suki', 'Taz', 'Uma', 'Vex', 'Wren', 'Yuki', 'Zed', 'Jojo', 'Brin', 'Cobble', 'Dax', 'Ember', 'Fern', 'Gus', 'Hux', 'Ivy',
+            'Juno', 'Kai', 'Lumi', 'Milo', 'Nova', 'Ozzy', 'Pebble', 'Rune', 'Sprocket', 'Tiko', 'Bean', 'Coco', 'Dizzy', 'Echo'],
+    last: ['Swiftroll', 'Glassheart', 'Bouncewell', 'Shinestone', 'Rollsworth', 'Clatter', 'Spinwhirl', 'Pebblefoot', 'Brightshell',
+           'Quickspin', 'Ironbead', 'Duskglaze', 'Sparkle', 'Tumbleton', 'Cloudswirl', 'Mossrock', 'Starcrack', 'Ringbolt',
+           'Thunderroll', 'Glimmer', 'Boulderby', 'Frostglaze', 'Sunspot', 'Pondskip', 'Rattleby', 'Gemsworth', 'Crackle',
+           'Swirltop', 'Plink', 'Zoomer', 'Copperdot', 'Stormglass', 'Chipper', 'Ripple', 'Flintspark', 'Moonbead', 'Wobblewick']
+  },
+  baseNames: ['Pebble Peak', 'Glassy Hollow', 'Marble Keep', 'Swirl Fort', 'Shiny Ridge', 'Clink Castle', 'Roll Rock', 'Gleam Gate',
+              'Bounce Bay', 'Crystal Camp', 'Tumble Tower', 'Agate Hold', 'Opal Outpost', 'Quartz Point'],
+
+  saveKey: 'marbleConquerors.save.v1'
+};
+
+/* ============================ UTILITIES ============================ */
+const $ = function (id) { return document.getElementById(id); };
+const rand = function (a, b) { return a + Math.random() * (b - a); };
+const pick = function (arr) { return arr[Math.floor(Math.random() * arr.length)]; };
+const clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
+const lerp = function (a, b, t) { return a + (b - a) * t; };
+const dist = function (ax, ay, bx, by) { return Math.hypot(ax - bx, ay - by); };
+const UNIT_KEYS = Object.keys(CONFIG.units);
+function weightedPick(items, wf) {
+  let t = 0; for (const it of items) t += wf(it);
+  let r = Math.random() * t;
+  for (const it of items) { r -= wf(it); if (r <= 0) return it; }
+  return items[items.length - 1];
+}
+function fmt1(v) { return String(Math.round(v * 10) / 10); }
+function rr(c, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+function pill(c, text, x, y, size, fg, bg, border) {
+  c.font = 'bold ' + size + 'px Trebuchet MS, Segoe UI, sans-serif';
+  const w = c.measureText(text).width + size * 0.9, h = size * 1.45;
+  rr(c, x - w / 2, y - h / 2, w, h, h / 2); c.fillStyle = bg; c.fill();
+  if (border) { c.lineWidth = Math.max(1, size * 0.12); c.strokeStyle = border; c.stroke(); }
+  c.fillStyle = fg; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, x, y + size * 0.06);
+}
+function roman(n) { return ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][n] || String(n); }
+
+/* ============================ SAVE DATA ============================ */
+function defaultSave() {
+  return { v: 1, shards: 0, stars: {}, settings: { sound: true, anim: 'full' },
+           stats: { runs: 0, wins: 0, bestRunLevel: 0, totalKills: 0 }, seenTutorial: false, seenHints: false };
+}
+let SAVE = defaultSave();
+let saveWasReset = false;
+function sanitizeSave(o) {
+  const d = defaultSave();
+  if (!o || typeof o !== 'object' || Array.isArray(o)) { saveWasReset = true; return d; }
+  if (o.v !== 1) saveWasReset = true;
+  const num = function (v) { return typeof v === 'number' && isFinite(v) && v >= 0; };
+  if (num(o.shards)) d.shards = Math.floor(o.shards); else if (o.shards !== undefined) saveWasReset = true;
+  if (o.stars && typeof o.stars === 'object' && !Array.isArray(o.stars)) {
+    for (const up of CONFIG.upgrades) {
+      const s = o.stars[up.id];
+      if (Number.isInteger(s) && s >= 1 && s <= CONFIG.progression.maxStars) d.stars[up.id] = s;
+      else if (s !== undefined) saveWasReset = true;
+    }
+  }
+  if (o.settings && typeof o.settings === 'object') {
+    if (typeof o.settings.sound === 'boolean') d.settings.sound = o.settings.sound;
+    if (o.settings.anim === 'full' || o.settings.anim === 'reduced') d.settings.anim = o.settings.anim;
+  }
+  if (o.stats && typeof o.stats === 'object') {
+    for (const k of Object.keys(d.stats)) if (num(o.stats[k])) d.stats[k] = Math.floor(o.stats[k]);
+  }
+  d.seenTutorial = o.seenTutorial === true;
+  d.seenHints = o.seenHints === true;
+  return d;
+}
+function loadSave() {
+  let raw = null;
+  try { raw = localStorage.getItem(CONFIG.saveKey); } catch (e) { raw = null; }
+  if (raw === null || raw === undefined) { SAVE = defaultSave(); return; }
+  try { SAVE = sanitizeSave(JSON.parse(raw)); }
+  catch (e) { SAVE = defaultSave(); saveWasReset = true; }
+  if (saveWasReset) persist();
+}
+function persist() {
+  try { localStorage.setItem(CONFIG.saveKey, JSON.stringify(SAVE)); } catch (e) { /* storage blocked: keep playing */ }
+}
+function starsOf(id) { return SAVE.stars[id] || 1; }
+function animFull() { return SAVE.settings.anim === 'full'; }
+
+/* ============================== SOUND ============================== */
+let AC = null; const sfxLast = {};
+function initAudio() {
+  try {
+    if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (C) AC = new C(); }
+    if (AC && AC.state === 'suspended') AC.resume();
+  } catch (e) { AC = null; }
+}
+function tone(freq, dur, type, vol, slide, delay) {
+  if (!AC) return;
+  const t0 = AC.currentTime + (delay || 0);
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t0);
+  if (slide) o.frequency.linearRampToValueAtTime(Math.max(40, freq + slide), t0 + dur);
+  g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+}
+function sfx(name) {
+  if (!SAVE.settings.sound || !AC) return;
+  const now = performance.now(); if (sfxLast[name] && now - sfxLast[name] < 60) return; sfxLast[name] = now;
+  try {
+    switch (name) {
+      case 'hit': tone(180, 0.06, 'square', 0.035, -60); break;
+      case 'shoot': tone(720, 0.07, 'triangle', 0.03, 260); break;
+      case 'magic': tone(500, 0.2, 'sine', 0.05, 500); break;
+      case 'summon': tone(420, 0.1, 'triangle', 0.06, 300); tone(640, 0.1, 'triangle', 0.05, 200, 0.07); break;
+      case 'click': tone(800, 0.04, 'square', 0.025, 0); break;
+      case 'pop': tone(320, 0.09, 'sine', 0.06, -220); break;
+      case 'level': [523, 659, 784, 1046].forEach(function (f, i) { tone(f, 0.12, 'triangle', 0.05, 0, i * 0.07); }); break;
+      case 'unitlvl': tone(660, 0.08, 'triangle', 0.05, 0); tone(990, 0.12, 'triangle', 0.05, 0, 0.07); break;
+      case 'capture': [392, 523, 659, 784].forEach(function (f, i) { tone(f, 0.16, 'square', 0.035, 0, i * 0.09); }); break;
+      case 'lose': [440, 370, 311, 247].forEach(function (f, i) { tone(f, 0.2, 'sawtooth', 0.03, 0, i * 0.12); }); break;
+      case 'warn': tone(300, 0.15, 'square', 0.035, 0); tone(300, 0.15, 'square', 0.035, 0, 0.22); break;
+      case 'base': tone(110, 0.12, 'sawtooth', 0.04, -30); break;
+    }
+  } catch (e) { /* ignore */ }
+}
+
+/* ============================ UNIT MODEL ============================ */
+let RUN = null, BATTLE = null;
+let nextUid = 1; let usedNames = new Set();
+function defOf(type) { return type === 'commander' ? CONFIG.commander : CONFIG.units[type]; }
+function branchTier(lvl) {
+  const L = CONFIG.leveling; let t = 0;
+  if (lvl >= L.branchLevel) t = 1;
+  for (const lv of L.evolveLevels) if (lvl >= lv) t++;
+  return t;
+}
+function xpNeeded(lvl) { return Math.round(CONFIG.leveling.xpForLevel2 * Math.pow(CONFIG.leveling.xpGrowth, lvl - 1)); }
+function uniqueName() {
+  const N = CONFIG.names;
+  for (let i = 0; i < 80; i++) { const n = pick(N.first) + ' ' + pick(N.last); if (!usedNames.has(n)) { usedNames.add(n); return n; } }
+  const base = pick(N.first) + ' ' + pick(N.last); let k = 2;
+  while (usedNames.has(base + ' ' + roman(k))) k++;
+  usedNames.add(base + ' ' + roman(k)); return base + ' ' + roman(k);
+}
+function makeRec(type, lvl, side) {
+  const r = { id: nextUid++, type: type, lvl: 1, xp: 0, branch: -1, name: null, cmd: type === 'commander', side: side, militia: false };
+  for (let i = 1; i < (lvl || 1); i++) levelUpRec(r);
+  return r;
+}
+function levelUpRec(rec) {
+  const L = CONFIG.leveling; if (rec.lvl >= L.maxLevel) return null;
+  rec.lvl++; let ev = 'level';
+  const d = defOf(rec.type);
+  if (rec.lvl === L.branchLevel && rec.branch < 0 && d.branches) { rec.branch = Math.random() < L.branchChance ? 0 : 1; ev = 'branch'; }
+  else if (L.evolveLevels.indexOf(rec.lvl) >= 0 && rec.branch >= 0) ev = 'evolve';
+  if (rec.lvl >= L.nameAtLevel && !rec.name) rec.name = uniqueName();
+  return ev;
+}
+function branchName(rec) { const d = defOf(rec.type); return (rec.branch >= 0 && d.branches) ? d.branches[rec.branch].name : null; }
+function computeStats(rec) {
+  const d = defOf(rec.type), L = CONFIG.leveling;
+  let hp = d.hp * (1 + L.hpPerLevel * (rec.lvl - 1)), dmg = d.dmg * (1 + L.dmgPerLevel * (rec.lvl - 1));
+  let cd = d.cd, range = d.range, armor = d.armor, speed = d.speed, splash = d.splash || 0;
+  if (d.armorPerLevel) armor += d.armorPerLevel * (rec.lvl - 1);
+  const tier = branchTier(rec.lvl);
+  if (rec.branch >= 0 && d.branches) {
+    const m = d.branches[rec.branch].mods;
+    for (let i = 0; i < tier; i++) {
+      if (m.hp) hp *= m.hp; if (m.dmg) dmg *= m.dmg; if (m.cd) cd *= m.cd; if (m.range) range += m.range;
+      if (m.armor) armor += m.armor; if (m.speed) speed *= m.speed; if (m.splash) splash += m.splash;
+    }
+  }
+  let crit = 0, ls = 0, xpMul = 1;
+  if (rec.side === 'player' && RUN) {
+    const M = RUN.mods;
+    hp *= 1 + M.hpPct / 100; dmg *= 1 + M.dmgPct / 100; cd /= 1 + M.atkSpdPct / 100; armor += M.armor;
+    speed *= 1 + M.movePct / 100; crit = Math.min(0.75, M.crit / 100); ls = M.lifesteal / 100; xpMul = 1 + M.xpPct / 100;
+    const tb = M.type[rec.type] || 0; hp *= 1 + tb / 100; dmg *= 1 + tb / 100;
+    if (rec.cmd) { hp *= 1 + M.commanderPct / 100; dmg *= 1 + M.commanderPct / 100; }
+  } else if (rec.side === 'enemy' && RUN) {
+    const g = 1 + CONFIG.garrison.enemyStatGrowthPerMinute * RUN.minutes; hp *= g; dmg *= g;
+  }
+  return { hp: hp, dmg: dmg, cd: cd, range: range, armor: armor, speed: speed, splash: splash, crit: crit, ls: ls, xpMul: xpMul,
+           projectile: d.projectile || null, rage: d.rage || null };
+}
+function unitCost(type) {
+  const c = CONFIG.units[type].cost; const pct = RUN ? Math.min(50, RUN.mods.costPct) : 0;
+  return Math.max(1, Math.round(c * (1 - pct / 100)));
+}
+function power(rec) { const s = computeStats(rec); return s.hp * s.dmg / s.cd; }
+function armyLeader(units) {
+  if (!units || !units.length) return null;
+  for (const u of units) if (u.cmd) return u;
+  let best = null, bp = -1;
+  for (const u of units) { const p = u.lvl * 1e7 + power(u); if (p > bp) { bp = p; best = u; } }
+  return best;
+}
+function leaderLabel(rec) { return rec ? (rec.name || ('Lv.' + rec.lvl + ' ' + defOf(rec.type).name)) : ''; }
+
+/* ======================== MARBLE ARTWORK ========================
+   All characters are drawn with code. Design size: radius 16, facing right. */
+const SIDE_COL = {
+  player:  { base: '#2f8cff', light: '#b5e0ff', dark: '#0a3a8c' },
+  enemy:   { base: '#ff4d5a', light: '#ffc6cb', dark: '#8a0f1c' },
+  neutral: { base: '#8f9bb3', light: '#e6ebf5', dark: '#465066' }
+};
+const ENEMY_SHADES = [
+  { base: '#ff4d5a', light: '#ffc6cb', dark: '#8a0f1c' }, { base: '#ff8a2b', light: '#ffd6ad', dark: '#8f3a00' },
+  { base: '#e0409a', light: '#ffbade', dark: '#7a0d4a' }, { base: '#c43030', light: '#ffa3a3', dark: '#5e0b0b' }
+];
+function metalCol(tier) { return ['#cfd8dc', '#eef3f6', '#ffd54f', '#7ff6ff'][tier] || '#cfd8dc'; }
+
+function pathSword(c, len, w, metal) {
+  c.fillStyle = '#6d4c41'; c.fillRect(-1.3, 0, 2.6, 6);
+  c.fillStyle = '#ffca28'; c.fillRect(-4.5, -1.6, 9, 2.6);
+  c.fillStyle = metal; c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 0.9;
+  c.beginPath(); c.moveTo(-w / 2, -1.5); c.lineTo(-w / 2, -len + w); c.lineTo(0, -len); c.lineTo(w / 2, -len + w); c.lineTo(w / 2, -1.5); c.closePath(); c.fill(); c.stroke();
+  c.strokeStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.moveTo(-w / 5, -3); c.lineTo(-w / 5, -len + w + 1); c.stroke();
+}
+function pathAxe(c, len, bs, metal, dbl) {
+  c.fillStyle = '#7b5137'; c.fillRect(-1.4, -len, 2.8, len + 6);
+  const blade = function () {
+    c.fillStyle = metal; c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 0.9;
+    c.beginPath(); c.moveTo(1, -len + 0.5); c.quadraticCurveTo(1 + bs * 1.5, -len - bs * 0.5, 1 + bs * 1.15, -len + bs * 1.1);
+    c.quadraticCurveTo(1 + bs * 0.6, -len + bs * 0.7, 1, -len + bs * 0.75); c.closePath(); c.fill(); c.stroke();
+  };
+  blade(); if (dbl) { c.save(); c.scale(-1, 1); blade(); c.restore(); }
+}
+function pathHammer(c, len, hw, hh, metal) {
+  c.fillStyle = '#7b5137'; c.fillRect(-1.4, -len, 2.8, len + 6);
+  c.fillStyle = metal; c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 1;
+  rr(c, -hw / 2, -len - hh / 2, hw, hh, 2); c.fill(); c.stroke();
+  c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(-hw / 2, -len - 1, hw, 2);
+}
+function pathSpear(c, len, metal) {
+  c.fillStyle = '#8d6e63'; c.fillRect(-1.1, -len + 6, 2.2, len + 2);
+  c.fillStyle = metal; c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 0.9;
+  c.beginPath(); c.moveTo(-3.2, -len + 7); c.lineTo(0, -len - 3); c.lineTo(3.2, -len + 7); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = '#e53935'; c.fillRect(-2, -len + 8, 4, 2);
+}
+function pathShieldRound(c, x, y, r, col, metal) {
+  c.fillStyle = col; c.strokeStyle = metal; c.lineWidth = 2;
+  c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); c.stroke();
+  c.fillStyle = metal; c.beginPath(); c.arc(x, y, r * 0.3, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = 'rgba(0,0,0,.5)'; c.lineWidth = 0.8; c.beginPath(); c.arc(x, y, r + 1, 0, Math.PI * 2); c.stroke();
+}
+function pathOrb(c, x, y, r, col, glow) {
+  if (glow > 0) { c.globalAlpha = 0.35 * glow; c.fillStyle = col; c.beginPath(); c.arc(x, y, r * 2.1, 0, Math.PI * 2); c.fill(); c.globalAlpha = 1; }
+  const g = c.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
+  g.addColorStop(0, '#ffffff'); g.addColorStop(0.4, col); g.addColorStop(1, '#2a0a55');
+  c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+}
+
+function drawGear(c, o, back) {
+  const type = o.type, d = defOf(type), tier = branchTier(o.lvl || 1);
+  const bid = (o.branch >= 0 && d.branches) ? d.branches[o.branch].id : null;
+  const metal = metalCol(tier), atk = o.atk || 0, t = o.t || 0;
+  const sw = atk > 0 ? (-1.0 + (1 - atk) * 2.9) : 0.35;
+  const swB = atk > 0 ? (-0.6 + (1 - atk) * 2.4) : -0.3;
+  c.save();
+  if (o.cmd) {
+    if (!back) { c.translate(13, 5); c.rotate(sw); pathSword(c, 23, 4.2, '#ffd54f'); }
+    c.restore(); return;
+  }
+  switch (type) {
+    case 'swordsman':
+      if (back) { if (bid === 'dual') { c.translate(-12, 5); c.rotate(swB); pathSword(c, 16 + tier, 3.2, metal); } }
+      else { c.translate(13, 5); c.rotate(sw); if (bid === 'long') pathSword(c, 24 + tier * 3, 4.8, metal); else pathSword(c, 17, 3.4, metal); }
+      break;
+    case 'archer':
+      if (!back) {
+        const R = bid === 'longbow' ? 17 + tier * 1.5 : bid === 'shortbow' ? 10 : 13;
+        const pull = (1 - atk) * 5;
+        c.translate(12, 1);
+        c.strokeStyle = bid === 'shortbow' ? '#8d2c1e' : '#8a5a33'; c.lineWidth = bid === 'longbow' ? 3 : 2.6; c.lineCap = 'round';
+        c.beginPath(); c.arc(-R * 0.35, 0, R, -1.1, 1.1); c.stroke();
+        const ex = -R * 0.35 + R * Math.cos(1.1), ey = R * Math.sin(1.1);
+        if (bid === 'shortbow') { c.beginPath(); c.moveTo(ex, -ey); c.lineTo(ex + 3, -ey - 2); c.moveTo(ex, ey); c.lineTo(ex + 3, ey + 2); c.stroke(); }
+        if (tier >= 2) { c.fillStyle = metal; c.beginPath(); c.arc(ex, -ey, 1.8, 0, 7); c.arc(ex, ey, 1.8, 0, 7); c.fill(); }
+        c.strokeStyle = '#f5f5f5'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(ex, -ey); c.lineTo(ex - pull, 0); c.lineTo(ex, ey); c.stroke();
+        if (atk < 0.5) { c.strokeStyle = '#6d4c41'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(ex - pull, 0); c.lineTo(R * 0.75, 0); c.stroke();
+          c.fillStyle = metal; c.beginPath(); c.moveTo(R * 0.75 + 4, 0); c.lineTo(R * 0.75, -2); c.lineTo(R * 0.75, 2); c.fill(); }
+      }
+      break;
+    case 'spearman':
+      if (!back) {
+        const th = atk > 0 ? Math.sin(atk * Math.PI) * 7 : 0;
+        c.save(); c.translate(4 + th, 7); c.rotate(1.3); pathSpear(c, bid === 'pike' ? 36 + tier * 3 : 28, metal); c.restore();
+        if (bid === 'spearshield') pathShieldRound(c, 12, 8, 6.5 + tier, '#a1663a', metal);
+      }
+      break;
+    case 'axeman':
+      if (bid === 'twinhammers') {
+        if (back) { c.translate(-12, 5); c.rotate(swB); pathHammer(c, 15 + tier, 8 + tier, 6 + tier * 0.5, metal); }
+        else { c.translate(13, 5); c.rotate(sw); pathHammer(c, 16 + tier, 8 + tier, 6 + tier * 0.5, metal); }
+      } else if (!back) {
+        c.translate(13, 6); c.rotate(sw);
+        if (bid === 'warhammer') pathHammer(c, 25 + tier * 2, 13 + tier * 2, 9 + tier, metal);
+        else pathAxe(c, 21, 8, metal, false);
+      }
+      break;
+    case 'shield':
+      if (bid === 'broadsword') {
+        if (back) pathShieldRound(c, -12, 6, 6, '#607d8b', '#cfd8dc');
+        else { c.translate(13, 5); c.rotate(sw); pathSword(c, 22 + tier * 2, 7, metal); }
+      } else {
+        if (back) { c.translate(-12, 2); c.rotate(swB); pathSword(c, 16, 3.4, '#cfd8dc'); }
+        else if (bid === 'tower') {
+          const w = 12 + tier, h = 24 + tier * 2;
+          c.fillStyle = '#546e7a'; c.strokeStyle = metal; c.lineWidth = 2.2; rr(c, 9, -h / 2 + 2, w, h, 3); c.fill(); c.stroke();
+          c.fillStyle = metal; c.fillRect(9 + w / 2 - 1.2, -h / 2 + 4, 2.4, h - 4); c.fillRect(10, 1, w - 2, 2.4);
+        } else pathShieldRound(c, 13, 5, 8, '#546e7a', '#cfd8dc');
+      }
+      break;
+    case 'mage': {
+      const orbCol = tier >= 2 ? '#7ff6ff' : '#c08bff';
+      if (bid === 'dualorbs') {
+        const a = t * 3; const glow = atk > 0 ? 1 : 0.4;
+        if (back) pathOrb(c, -15 + Math.cos(a) * 2, -2 + Math.sin(a) * 3, 4.5 + tier * 0.6, orbCol, glow);
+        else pathOrb(c, 17 + Math.cos(a + 3) * 2, -1 + Math.sin(a + 3) * 3, 4.5 + tier * 0.6, orbCol, glow);
+      } else if (!back) {
+        const len = bid === 'longstaff' ? 32 + tier * 3 : 25;
+        c.fillStyle = '#6d4c41'; c.fillRect(12, 10 - len, 2.6, len);
+        if (bid === 'longstaff') { c.fillStyle = orbCol; c.strokeStyle = '#2a0a55'; c.lineWidth = 0.8;
+          c.beginPath(); c.moveTo(13.3, 10 - len - 9); c.lineTo(17, 10 - len - 3); c.lineTo(13.3, 10 - len + 2); c.lineTo(9.6, 10 - len - 3); c.closePath(); c.fill(); c.stroke();
+          if (atk > 0) { c.globalAlpha = 0.4; c.beginPath(); c.arc(13.3, 10 - len - 3, 9, 0, 7); c.fill(); c.globalAlpha = 1; } }
+        else pathOrb(c, 13.3, 10 - len - 2, 4.2, orbCol, atk > 0 ? 1 : 0.3);
+      }
+      break; }
+    case 'knight':
+      if (!back) {
+        if (bid === 'lance') {
+          const th = atk > 0 ? Math.sin(atk * Math.PI) * 8 : 0;
+          c.translate(6 + th, 7);
+          const len = 40 + tier * 4;
+          c.fillStyle = metal; c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 0.9;
+          c.beginPath(); c.moveTo(0, -3.2); c.lineTo(len, 0); c.lineTo(0, 3.2); c.closePath(); c.fill(); c.stroke();
+          c.fillStyle = '#1565c0'; c.beginPath(); c.ellipse(1, 0, 2.2, 5.5, 0, 0, 7); c.fill();
+        } else { c.translate(13, 5); c.rotate(sw); pathSword(c, 21 + tier * 2, 4.2, metal); }
+      }
+      break;
+    case 'berserker':
+      if (bid === 'dualaxes') {
+        if (back) { c.translate(-12, 5); c.rotate(swB); pathAxe(c, 15 + tier, 6 + tier, metal, false); }
+        else { c.translate(13, 5); c.rotate(sw); pathAxe(c, 16 + tier, 6.5 + tier, metal, false); }
+      } else if (!back) {
+        c.translate(13, 6); c.rotate(sw);
+        if (bid === 'greataxe') pathAxe(c, 25 + tier * 2, 10 + tier * 1.5, metal, true); else pathAxe(c, 16, 7, metal, false);
+      }
+      break;
+  }
+  c.restore();
+}
+
+function drawHat(c, o) {
+  const type = o.type, d = defOf(type), tier = branchTier(o.lvl || 1);
+  const bid = (o.branch >= 0 && d.branches) ? d.branches[o.branch].id : null;
+  c.lineCap = 'round';
+  if (o.cmd) {   // GOLDEN HELMET
+    const g = c.createLinearGradient(0, -24, 0, -6); g.addColorStop(0, '#fff3b0'); g.addColorStop(0.5, '#ffcf3f'); g.addColorStop(1, '#b8860b');
+    c.fillStyle = '#e53935'; c.beginPath(); c.moveTo(-10, -18); c.quadraticCurveTo(-4, -32, 8, -27); c.quadraticCurveTo(0, -24, -2, -19); c.closePath(); c.fill();
+    c.fillStyle = g; c.strokeStyle = '#7a5600'; c.lineWidth = 1.2;
+    c.beginPath(); c.arc(0, -7, 16.5, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#ffdf6b'; rr(c, -17.5, -9.5, 35, 4, 2); c.fill(); c.stroke();
+    c.fillStyle = '#ff1744'; c.beginPath(); c.arc(9, -14, 2.4, 0, 7); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.ellipse(-6, -17, 4, 2, -0.5, 0, 7); c.fill();
+    return;
+  }
+  switch (type) {
+    case 'swordsman':
+      c.strokeStyle = '#e53935'; c.lineWidth = 4; c.beginPath(); c.arc(0, 0, 15, -2.75, -0.45); c.stroke();
+      c.lineWidth = 2.5; c.beginPath(); c.moveTo(-13, -8); c.quadraticCurveTo(-19, -10, -22, -5); c.moveTo(-13, -7); c.quadraticCurveTo(-18, -4, -21, 0); c.stroke();
+      break;
+    case 'archer':
+      c.strokeStyle = '#2e7d32'; c.lineWidth = 6; c.beginPath(); c.arc(0, 0, 14, Math.PI * 0.62, Math.PI * 1.68); c.stroke();
+      c.fillStyle = '#c62828'; c.beginPath(); c.ellipse(-6, -17, 2.2, 7, -0.6, 0, 7); c.fill();
+      break;
+    case 'spearman':
+      c.fillStyle = '#8d6e63'; c.strokeStyle = '#4e342e'; c.lineWidth = 1;
+      c.beginPath(); c.ellipse(0, -12, 13, 6, 0, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
+      c.fillRect(-15, -13, 30, 2.5); c.fillStyle = '#ffca28'; c.beginPath(); c.arc(0, -18, 2, 0, 7); c.fill();
+      break;
+    case 'axeman':
+      c.fillStyle = '#fafafa'; c.strokeStyle = '#555'; c.lineWidth = 0.8;
+      c.beginPath(); c.moveTo(-10, -12); c.quadraticCurveTo(-20, -16, -18, -26); c.quadraticCurveTo(-15, -18, -6, -16); c.closePath(); c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(10, -12); c.quadraticCurveTo(20, -16, 18, -26); c.quadraticCurveTo(15, -18, 6, -16); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#90a4ae'; c.strokeStyle = '#37474f'; c.lineWidth = 1;
+      c.beginPath(); c.arc(0, -8, 13, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#ffb300'; c.fillRect(-13, -10, 26, 2.5);
+      break;
+    case 'shield':
+      c.fillStyle = '#90a4ae'; c.strokeStyle = '#37474f'; c.lineWidth = 1;
+      c.beginPath(); c.arc(0, -9, 11.5, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
+      c.beginPath(); c.ellipse(0, -9, 18, 3.5, 0, 0, 7); c.fill(); c.stroke();
+      break;
+    case 'mage':
+      c.fillStyle = '#5e35b1'; c.strokeStyle = '#2a0a55'; c.lineWidth = 1;
+      c.beginPath(); c.moveTo(-13, -9); c.quadraticCurveTo(-8, -18, -12, -27); c.quadraticCurveTo(0, -20, 11, -9); c.closePath(); c.fill(); c.stroke();
+      c.beginPath(); c.ellipse(-1, -9, 16, 3.5, 0, 0, 7); c.fill(); c.stroke();
+      c.fillStyle = '#ffd54f'; c.beginPath(); c.arc(-4, -15, 1.8, 0, 7); c.fill(); c.beginPath(); c.arc(-12, -27, 1.6, 0, 7); c.fill();
+      break;
+    case 'knight': {
+      const heavy = bid === 'heavyplate';
+      c.fillStyle = '#e53935'; c.beginPath(); c.moveTo(-6, -21); c.quadraticCurveTo(-14, -30, -22, -24); c.quadraticCurveTo(-12, -26, -8, -18); c.closePath(); c.fill();
+      c.fillStyle = heavy ? '#78909c' : '#b0bec5'; c.strokeStyle = '#37474f'; c.lineWidth = 1.2;
+      c.beginPath(); c.arc(0, -6, 16.5, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = heavy ? '#546e7a' : '#90a4ae'; rr(c, -16, -10, 32, 4, 2); c.fill(); c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.ellipse(-6, -16, 4, 2, -0.5, 0, 7); c.fill();
+      break; }
+    case 'berserker':
+      c.fillStyle = '#ff7043'; c.strokeStyle = '#bf360c'; c.lineWidth = 1;
+      c.beginPath(); c.moveTo(-15, -6); c.lineTo(-17, -16); c.lineTo(-10, -12); c.lineTo(-9, -22); c.lineTo(-3, -14); c.lineTo(1, -24); c.lineTo(4, -14); c.lineTo(10, -21); c.lineTo(10, -12); c.lineTo(16, -15); c.lineTo(14, -6);
+      c.quadraticCurveTo(0, -12, -15, -6); c.closePath(); c.fill(); c.stroke();
+      break;
+  }
+}
+
+function drawFace(c, o) {
+  const angry = o.side !== 'player' || (o.atk || 0) > 0.3;
+  c.fillStyle = '#fff';
+  c.beginPath(); c.ellipse(3, -2, 3.7, 4.3, 0, 0, 7); c.fill();
+  c.beginPath(); c.ellipse(10.5, -2, 3, 3.9, 0, 0, 7); c.fill();
+  c.fillStyle = '#141414';
+  c.beginPath(); c.arc(4.5, -1.4, 1.9, 0, 7); c.fill(); c.beginPath(); c.arc(11.4, -1.4, 1.6, 0, 7); c.fill();
+  c.fillStyle = '#fff'; c.beginPath(); c.arc(5.1, -2.2, 0.6, 0, 7); c.fill();
+  c.strokeStyle = '#141414'; c.lineWidth = 1.8; c.lineCap = 'round'; c.beginPath();
+  if (angry) { c.moveTo(-0.5, -8.6); c.lineTo(6, -6.4); c.moveTo(8.5, -6.8); c.lineTo(13.5, -8.8); }
+  else { c.moveTo(0, -7.6); c.quadraticCurveTo(3, -9.2, 6, -7.8); c.moveTo(8.5, -7.8); c.quadraticCurveTo(11, -9, 13.5, -7.6); }
+  c.stroke();
+  c.lineWidth = 1.5; c.beginPath();
+  if ((o.atk || 0) > 0.3) { c.fillStyle = '#5a0d12'; c.ellipse(8, 6.5, 2.8, 2.1, 0, 0, 7); c.fill(); }
+  else if (o.side !== 'player') { c.arc(8, 9, 3.2, -2.6, -0.5); c.stroke(); }
+  else { c.arc(8, 4.5, 3.4, 0.4, 2.6); c.stroke(); }
+  if (o.type === 'berserker') { c.strokeStyle = '#ffeb3b'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(1, 2); c.lineTo(5, 3); c.moveTo(11, 2); c.lineTo(14, 3); c.stroke(); }
+}
+
+/* o = { type, side, colors, lvl, branch, cmd, facing, atk, flash, t } */
+function drawMarble(c, x, y, r, o) {
+  const s = r / 16, col = o.colors || SIDE_COL[o.side] || SIDE_COL.player, d = defOf(o.type);
+  const lvl = o.lvl || 1;
+  const bid = (o.branch >= 0 && d.branches) ? d.branches[o.branch].id : null;
+  c.save(); c.translate(x, y); c.scale(s * (o.facing || 1), s);
+  if (lvl >= 5) {
+    c.globalAlpha = 0.3 + 0.15 * Math.sin((o.t || 0) * 4); c.fillStyle = o.side === 'player' ? '#7ff6ff' : '#ffb347';
+    c.beginPath(); c.arc(0, 0, 22, 0, Math.PI * 2); c.fill(); c.globalAlpha = 1;
+  }
+  if (o.cmd) { c.fillStyle = '#c62828'; c.beginPath(); c.moveTo(-6, -10); c.quadraticCurveTo(-24, 0, -20, 18); c.lineTo(-4, 12); c.closePath(); c.fill(); }
+  drawGear(c, o, true);
+  const g = c.createRadialGradient(-5, -6, 2, 0, 0, 17);
+  g.addColorStop(0, col.light); g.addColorStop(0.45, col.base); g.addColorStop(1, col.dark);
+  c.fillStyle = g; c.beginPath(); c.arc(0, 0, 16, 0, Math.PI * 2); c.fill();
+  c.lineWidth = 1.4; c.strokeStyle = 'rgba(0,0,0,.5)'; c.stroke();
+  c.save(); c.beginPath(); c.arc(0, 0, 16, 0, Math.PI * 2); c.clip();
+  if (o.type === 'knight' || o.cmd) {
+    c.fillStyle = o.cmd ? '#ffcf3f' : (bid === 'heavyplate' ? '#78909c' : '#b0bec5');
+    c.beginPath(); c.ellipse(0, 14, 16, 9, 0, 0, Math.PI * 2); c.fill();
+  }
+  c.fillStyle = d.belt || '#ffc83d'; c.fillRect(-17, 7, 34, 4.5);
+  c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(-17, 11, 34, 1);
+  c.restore();
+  c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(-6.5, -8, 4.5, 2.6, -0.6, 0, Math.PI * 2); c.fill();
+  drawFace(c, o);
+  drawHat(c, o);
+  drawGear(c, o, false);
+  if (o.type === 'knight' && bid === 'heavyplate') {
+    c.fillStyle = '#90a4ae'; c.strokeStyle = '#37474f'; c.lineWidth = 1;
+    c.beginPath(); c.arc(8, 6, 6, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.fillStyle = '#37474f'; c.beginPath(); c.arc(8, 6, 1.2, 0, 7); c.fill();
+  }
+  if (o.flash > 0) { c.globalAlpha = Math.min(1, o.flash * 6) * 0.75; c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 0, 16.5, 0, Math.PI * 2); c.fill(); c.globalAlpha = 1; }
+  c.restore();
+}
+function drawMarbleIcon(canvas, type, side, lvl, branch) {
+  const c = canvas.getContext('2d'); const w = canvas.width, h = canvas.height;
+  c.clearRect(0, 0, w, h);
+  drawMarble(c, w * 0.46, h * 0.56, w * 0.27, { type: type, side: side, lvl: lvl || 1, branch: branch == null ? -1 : branch, cmd: type === 'commander', facing: 1, t: 0 });
+}
+
+/* ============================ GAME STATE ============================ */
+let STATE = 'menu';   // menu | setup | map | battle | summary
+let MODAL = null;     // null | pause | levelup | result | confirm
+let speedMult = 1, debugScale = 1;
+let PREVIEW = null;   // map layout shown on the setup screen
+let setupBases = CONFIG.map.defaultBases, setupCmdName = pick(CONFIG.commander.names);
+const cv = $('cv'), ctx = cv.getContext('2d');
+let DPR = 1, CW = 0, CH = 0;
+const CAM = { x: 0, y: 0, z: 1 };
+let fade = 0; let globalT = 0;
+
+/* ============================ MAP MAKING ============================ */
+function worldSize(n) {
+  const M = CONFIG.map;
+  return { W: M.worldWidthBase + M.worldWidthPerBase * n, H: M.worldHeightBase + M.worldHeightPerBase * n };
+}
+function baseShares(n) {
+  const M = CONFIG.map;
+  let nP = Math.max(1, Math.round(n * M.playerBaseShare)), nE = Math.max(1, Math.round(n * M.enemyBaseShare));
+  while (nP + nE > n) { if (nE > 1) nE--; else nP--; }
+  return { nP: nP, nE: nE, nN: n - nP - nE };
+}
+function genMap(n) {
+  const M = CONFIG.map; const ws = worldSize(n); const W = ws.W, H = ws.H;
+  let spacing = M.minBaseSpacing, pts = null;
+  for (let attempt = 0; attempt < 80 && !pts; attempt++) {
+    const p = []; let ok = true;
+    for (let i = 0; i < n; i++) {
+      let placed = false;
+      for (let k = 0; k < 500; k++) {
+        let x = rand(M.edgePadding, W - M.edgePadding), y = rand(M.edgePadding, H - M.edgePadding);
+        if (n === 2) { x = i === 0 ? rand(M.edgePadding, W * 0.28) : rand(W * 0.72, W - M.edgePadding); }
+        if (p.every(function (q) { return dist(q.x, q.y, x, y) >= spacing; })) { p.push({ x: x, y: y }); placed = true; break; }
+      }
+      if (!placed) { ok = false; break; }
+    }
+    if (ok) pts = p; else spacing *= 0.94;
+  }
+  pts.sort(function (a, b) { return a.x - b.x; });
+  const sh = baseShares(n);
+  const names = CONFIG.baseNames.slice().sort(function () { return Math.random() - 0.5; });
+  const bases = pts.map(function (p, i) {
+    const owner = i < sh.nP ? 'player' : (i >= n - sh.nE ? 'enemy' : 'neutral');
+    const maxHp = owner === 'neutral' ? M.neutralBaseHp : M.baseMaxHp;
+    return { id: i, name: names[i % names.length], x: p.x, y: p.y, owner: owner, hp: maxHp, maxHp: maxHp, flash: 0, wobble: 0 };
+  });
+  const links = [];
+  for (const b of bases) {
+    const near = bases.filter(function (o) { return o !== b; }).sort(function (a, c) { return dist(a.x, a.y, b.x, b.y) - dist(c.x, c.y, b.x, b.y); }).slice(0, 2);
+    for (const o of near) if (!links.some(function (l) { return (l[0] === b.id && l[1] === o.id) || (l[0] === o.id && l[1] === b.id); })) links.push([b.id, o.id]);
+  }
+  const decor = [];
+  const count = 30 + n * 12;
+  for (let i = 0; i < count * 3 && decor.length < count; i++) {
+    const x = rand(20, W - 20), y = rand(20, H - 20);
+    if (bases.some(function (b) { return dist(b.x, b.y, x, y) < 80; })) continue;
+    decor.push({ x: x, y: y, k: pick(['tree', 'tree', 'tree', 'rock', 'flower', 'bush']), s: rand(0.7, 1.3) });
+  }
+  const ponds = [];
+  for (let i = 0; i < Math.floor(n / 3) + 1; i++) {
+    const x = rand(80, W - 80), y = rand(80, H - 80);
+    if (bases.some(function (b) { return dist(b.x, b.y, x, y) < 140; })) continue;
+    ponds.push({ x: x, y: y, rx: rand(40, 80), ry: rand(25, 45) });
+  }
+  return { n: n, W: W, H: H, bases: bases, links: links, decor: decor, ponds: ponds };
+}
+
+/* ============================ RUN LIFECYCLE ============================ */
+function newMods() {
+  return { hpPct: 0, dmgPct: 0, atkSpdPct: 0, regenPct: 0, maxEnergy: 0, costPct: 0, armor: 0, crit: 0, lifesteal: 0, movePct: 0, xpPct: 0, baseHpPct: 0, commanderPct: 0, type: {} };
+}
+function startRun(map, cmdName) {
+  usedNames = new Set([cmdName]);
+  const m = map || genMap(setupBases);
+  RUN = { n: m.n, W: m.W, H: m.H, bases: m.bases, links: m.links, decor: m.decor, ponds: m.ponds,
+    army: { x: 0, y: 0, units: [], target: null, immune: 0, t: 0, face: 1 },
+    enemies: [], energy: CONFIG.energy.start, rolls: CONFIG.rolls.start, runLvl: 1, runXp: 0, pending: 0,
+    mods: newMods(), minutes: 0, time: 0, waveT: CONFIG.waves.firstWaveDelay, enemyId: 1,
+    commanderName: cmdName, fx: [], over: false,
+    stats: { captured: 0, capturedEnemy: 0, defended: 0, kills: 0, upgrades: [], battlesWon: 0, battlesLost: 0, lostUnits: 0, bestUnit: null } };
+  for (const b of RUN.bases) { b.hp = b.maxHp; }
+  const home = RUN.bases.find(function (b) { return b.owner === 'player'; });
+  RUN.army.x = home.x + 92; RUN.army.y = home.y + 8;
+  const cmd = makeRec('commander', 1, 'player'); cmd.name = cmdName;
+  RUN.army.units.push(cmd);
+  for (const t of CONFIG.army.startUnits) RUN.army.units.push(makeRec(t, 1, 'player'));
+  STATE = 'map'; MODAL = null; BATTLE = null;
+  fitCamera(true);
+  showOnly(null); buildTray(); setGameUI(true);
+  fade = 1;
+  if (!SAVE.seenHints) setHint('👆 Tap a red (enemy) or grey (neutral) base to send your army. Tap unit cards below to summon more marbles into your army!');
+  toast('👑 ' + cmdName + ' leads your army. Conquer every red base!', 'good');
+  sfx('summon');
+}
+function playerBases() { return RUN.bases.filter(function (b) { return b.owner === 'player'; }); }
+function enemyBases() { return RUN.bases.filter(function (b) { return b.owner === 'enemy'; }); }
+function maxEnergy() { return CONFIG.energy.max + RUN.mods.maxEnergy; }
+function energyRegen() {
+  const extra = Math.max(0, playerBases().length - 1);
+  return CONFIG.energy.regenPerSec * (1 + RUN.mods.regenPct / 100) * (1 + CONFIG.energy.regenPerExtraBase * extra);
+}
+function armyCountForCap() {
+  if (STATE === 'battle' && BATTLE) {
+    let n = 0;
+    for (const e of BATTLE.ents) if (e.side === 'P' && !e.rec.militia && e.hp > 0) n++;
+    for (const r of BATTLE.queueP) if (!r.militia) n++;
+    if (!BATTLE.armyIn) n += RUN.army.units.length;
+    return n;
+  }
+  return RUN.army.units.length;
+}
+function addRunXp(v) {
+  if (!RUN || RUN.over) return;
+  RUN.runXp += v;
+  let need = runXpNeed(RUN.runLvl);
+  while (RUN.runXp >= need) { RUN.runXp -= need; RUN.runLvl++; RUN.pending++; need = runXpNeed(RUN.runLvl); }
+  maybeOpenLevelUp();
+}
+function runXpNeed(lvl) { return Math.round(CONFIG.runXp.firstLevelXp * Math.pow(CONFIG.runXp.growth, lvl - 1)); }
+function trackBest(rec) {
+  if (!RUN || rec.side !== 'player' || rec.militia) return;
+  const b = RUN.stats.bestUnit;
+  if (!b || rec.lvl > b.lvl) RUN.stats.bestUnit = { name: leaderLabel(rec), lvl: rec.lvl, type: defOf(rec.type).name, branch: branchName(rec) };
+}
+
+/* ============================ ENEMY ARMIES ============================ */
+function composeArmy(budget, maxLvl, side) {
+  const recs = []; let left = budget;
+  while (recs.length < 22) {
+    const opts = UNIT_KEYS.filter(function (k) { return CONFIG.units[k].cost <= left; });
+    if (!opts.length) break;
+    const t = weightedPick(opts, function (k) { return CONFIG.units[k].weight; });
+    left -= CONFIG.units[t].cost;
+    let lvl = 1; while (lvl < maxLvl && Math.random() < 0.45) lvl++;
+    recs.push(makeRec(t, lvl, side));
+  }
+  if (!recs.length) recs.push(makeRec('swordsman', 1, side));
+  return recs;
+}
+function enemyMaxLevel() { const W = CONFIG.waves; return Math.min(W.maxEnemyLevel, W.maxLevelBase + Math.floor(RUN.minutes / W.levelEveryMinutes)); }
+function maxThreats() { return CONFIG.waves.baseThreats + Math.floor(RUN.n / CONFIG.waves.extraThreatEveryBases); }
+function spawnWave() {
+  const W = CONFIG.waves; const eb = enemyBases(); if (!eb.length) return;
+  if (RUN.enemies.length >= maxThreats()) return;
+  const src = pick(eb);
+  const target = chooseEnemyTarget(src); if (!target) return;
+  const budget = W.startBudget + W.budgetPerMinute * RUN.minutes + W.budgetPerEnemyBase * (eb.length - 1) + Math.max(0, playerBases().length - 1) * CONFIG.garrison.budgetPerBaseYouOwn * 0.5;
+  const id = RUN.enemyId++;
+  RUN.enemies.push({ id: id, x: src.x, y: src.y + 20, units: composeArmy(budget, enemyMaxLevel(), 'enemy'), targetId: target.id,
+    colors: ENEMY_SHADES[(id - 1) % ENEMY_SHADES.length], t: rand(0, 6), immune: 1.5, face: -1 });
+  if (target.owner === 'player') { toast('⚠️ Enemy army marching on ' + target.name + '!', 'bad'); sfx('warn'); }
+}
+function chooseEnemyTarget(src) {
+  const pb = playerBases(), nb = RUN.bases.filter(function (b) { return b.owner === 'neutral'; });
+  if (nb.length && Math.random() < CONFIG.waves.neutralTargetChance) return nb.sort(function (a, b) { return dist(a.x, a.y, src.x, src.y) - dist(b.x, b.y, src.x, src.y); })[0];
+  if (!pb.length) return null;
+  const sorted = pb.slice().sort(function (a, b) { return dist(a.x, a.y, src.x, src.y) - dist(b.x, b.y, src.x, src.y); });
+  return sorted.length > 1 && Math.random() < 0.3 ? sorted[1] : sorted[0];
+}
+
+/* ============================ MAP UPDATE ============================ */
+function mapUpdate(dt) {
+  const M = CONFIG.map;
+  RUN.time += dt; RUN.minutes = RUN.time / 60;
+  RUN.energy = Math.min(maxEnergy(), RUN.energy + energyRegen() * dt);
+  for (const b of RUN.bases) { if (b.hp < b.maxHp) b.hp = Math.min(b.maxHp, b.hp + M.baseRegenPerSec * dt); b.flash = Math.max(0, b.flash - dt); }
+  const A = RUN.army; A.immune = Math.max(0, A.immune - dt); A.t += dt;
+  if (A.target) {
+    let tx = A.target.x, ty = A.target.y;
+    if (A.target.follow) {
+      const en = RUN.enemies.find(function (e) { return e.id === A.target.follow; });
+      if (!en) { A.target = null; } else { tx = en.x; ty = en.y; A.target.x = tx; A.target.y = ty; }
+    }
+    if (A.target) {
+      const dx = tx - A.x, dy = ty - A.y, d = Math.hypot(dx, dy);
+      const sp = M.armySpeed * (1 + RUN.mods.movePct / 100);
+      if (Math.abs(dx) > 1) A.face = dx > 0 ? 1 : -1;
+      if (d <= M.arriveRadius || d <= sp * dt) {
+        const bid = A.target.baseId; A.target = null;
+        if (bid != null) {
+          const b = RUN.bases[bid];
+          A.x = b.x + 92; A.y = b.y + 8;
+          if (b.owner !== 'player') {
+            if (A.units.length) { startBattle('attack', { base: b }); return; }
+            toast('Your army is empty - summon units first!', 'bad');
+          }
+        } else if (!A.target) { A.x = tx; A.y = ty; }
+      } else { A.x += dx / d * sp * dt; A.y += dy / d * sp * dt; }
+    }
+  }
+  RUN.waveT -= dt;
+  if (RUN.waveT <= 0) {
+    spawnWave();
+    const W = CONFIG.waves;
+    RUN.waveT = Math.max(W.minInterval, (W.interval - W.intervalShrinkPerMinute * RUN.minutes) * (1 - 0.025 * (RUN.n - 2)));
+  }
+  for (let i = RUN.enemies.length - 1; i >= 0; i--) {
+    const en = RUN.enemies[i]; en.t += dt; en.immune = Math.max(0, en.immune - dt);
+    let tb = RUN.bases[en.targetId];
+    if (!tb || tb.owner === 'enemy') { const nt = chooseEnemyTarget(en); if (!nt) { RUN.enemies.splice(i, 1); continue; } en.targetId = nt.id; tb = nt; }
+    const dx = tb.x - en.x, dy = tb.y - en.y, d = Math.hypot(dx, dy);
+    if (Math.abs(dx) > 1) en.face = dx > 0 ? 1 : -1;
+    const sp = M.enemyArmySpeed * (1 + 0.004 * RUN.minutes * 10);
+    if (A.units.length && A.immune <= 0 && en.immune <= 0 && dist(A.x, A.y, en.x, en.y) < M.meetRadius) {
+      const near = playerBases().find(function (b) { return dist(b.x, b.y, A.x, A.y) < M.defendRadius; });
+      if (near) startBattle('defend', { base: near, enemy: en, withArmy: true }); else startBattle('field', { enemy: en });
+      return;
+    }
+    if (d <= M.arriveRadius + 4) {
+      if (tb.owner === 'player') {
+        const withArmy = A.units.length > 0 && dist(A.x, A.y, tb.x, tb.y) < M.defendRadius;
+        startBattle('defend', { base: tb, enemy: en, withArmy: withArmy }); return;
+      } else if (tb.owner === 'neutral') {
+        tb.owner = 'enemy'; tb.maxHp = M.baseMaxHp; tb.hp = M.baseMaxHp * 0.5; tb.flash = 1;
+        RUN.enemies.splice(i, 1); toast('🚩 The enemy grabbed neutral ' + tb.name + '!', 'bad'); continue;
+      }
+    } else { en.x += dx / d * sp * dt; en.y += dy / d * sp * dt; }
+  }
+  updateFx(RUN.fx, dt);
+  checkRunEnd();
+}
+function checkRunEnd() {
+  if (!RUN || RUN.over) return;
+  if (!enemyBases().length) endRun(true);
+  else if (!playerBases().length) endRun(false);
+}
+function sendArmyTo(b) {
+  const A = RUN.army;
+  if (b.owner === 'player' && dist(A.x, A.y, b.x, b.y) < CONFIG.map.defendRadius) { toast('🛡 Your army is guarding ' + b.name + '.'); return; }
+  A.target = { x: b.x, y: b.y, baseId: b.id };
+  if (!A.units.length) toast('Your army is empty - summon units first!', 'bad');
+  else toast(b.owner === 'player' ? '🛡 Moving to defend ' + b.name : '⚔️ Marching on ' + b.name + '!');
+  RUN.fx.push({ k: 'ring', x: b.x, y: b.y, life: 0.6, max: 0.6, color: b.owner === 'player' ? '#9fd0ff' : '#ffd166', r: 40 });
+  sfx('click');
+}
+
+/* ============================ SUMMONING ============================ */
+function trySummon(type) {
+  if (!RUN || RUN.over || MODAL) return false;
+  if (STATE !== 'map' && STATE !== 'battle') return false;
+  if (STATE === 'battle' && (!BATTLE || BATTLE.ended)) return false;
+  const cost = unitCost(type);
+  if (RUN.energy < cost) { sfx('click'); return false; }
+  if (armyCountForCap() >= CONFIG.army.maxSize) { toast('Army is full (' + CONFIG.army.maxSize + ' units)!', 'bad'); return false; }
+  RUN.energy -= cost;
+  const rec = makeRec(type, 1, 'player');
+  if (STATE === 'battle') {
+    if (countSide('P') < CONFIG.battle.maxUnitsPerSide) spawnEnt(rec, 'P'); else BATTLE.queueP.push(rec);
+  } else {
+    RUN.army.units.push(rec);
+    RUN.fx.push({ k: 'ring', x: RUN.army.x, y: RUN.army.y, life: 0.5, max: 0.5, color: '#7ff6ff', r: 34 });
+  }
+  sfx('summon');
+  return true;
+}
+
+/* ============================ LANE BATTLE ============================ */
+const DEPLOY_ORDER = { shield: 0, knight: 1, axeman: 2, spearman: 3, swordsman: 3, berserker: 3, commander: 4, archer: 5, mage: 6 };
+function sortForDeploy(recs) { return recs.slice().sort(function (a, b) { return DEPLOY_ORDER[a.type] - DEPLOY_ORDER[b.type]; }); }
+function countSide(side) { let n = 0; for (const e of BATTLE.ents) if (e.side === side && e.hp > 0) n++; return n; }
+function startBattle(kind, opt) {
+  const BC = CONFIG.battle, G = CONFIG.garrison, A = RUN.army;
+  const B = { kind: kind, t: 0, ents: [], proj: [], fx: [], nums: [], queueP: [], queueE: [], deployT: 0, reinforce: 0, enemyEnergy: 0,
+    thinkT: 1, grace: 0, ended: false, endT: 0, camX: 0, sc: 1, manualT: 0, shake: 0, base: opt.base || null, enemy: opt.enemy || null,
+    kills: 0, lost: 0, armyIn: false, enemySide: 'enemy', enemyMaxLvl: 1, title: '', result: null, unitLevels: [] };
+  const campHp = BC.campHp;
+  if (kind === 'attack') {
+    const b = opt.base, gg = b.owner === 'neutral' ? G.neutral : G.enemy;
+    const extraBases = Math.max(0, playerBases().length - 1);
+    const grow = b.owner === 'neutral' ? extraBases * G.budgetPerBaseYouOwn * 0.4 : G.budgetGrowthPerMinute * RUN.minutes + extraBases * G.budgetPerBaseYouOwn;
+    B.enemySide = b.owner; B.enemyMaxLvl = gg.maxLevel + (b.owner === 'enemy' ? Math.floor(RUN.minutes / 4) : 0);
+    B.queueE = composeArmy(gg.startBudget + grow, Math.min(5, B.enemyMaxLvl), b.owner);
+    B.reinforce = gg.reinforceBudget + grow * 0.5;
+    B.left = { hp: campHp, max: campHp, label: 'Your Camp', kind: 'camp', side: 'player' };
+    B.right = { hp: b.hp, max: b.maxHp, label: b.name, kind: 'base', side: b.owner };
+    B.title = '⚔️ Attack on ' + b.name; B.armyIn = true;
+  } else if (kind === 'defend') {
+    const b = opt.base;
+    B.left = { hp: b.hp, max: b.maxHp, label: b.name, kind: 'base', side: 'player' };
+    B.right = { hp: campHp, max: campHp, label: 'Enemy Camp', kind: 'camp', side: 'enemy' };
+    B.queueE = opt.enemy.units.slice(); B.armyIn = !!opt.withArmy;
+    for (const t of G.playerMilitia) { const r = makeRec(t, 1, 'player'); r.militia = true; B.queueP.push(r); }
+    B.title = '🛡 Defend ' + b.name;
+  } else {
+    B.left = { hp: campHp, max: campHp, label: 'Your Camp', kind: 'camp', side: 'player' };
+    B.right = { hp: campHp, max: campHp, label: 'Enemy Camp', kind: 'camp', side: 'enemy' };
+    B.queueE = opt.enemy.units.slice(); B.armyIn = true; B.title = '💥 Field Battle!';
+  }
+  if (B.armyIn) B.queueP = sortForDeploy(A.units.slice().concat(B.queueP));
+  B.queueE = sortForDeploy(B.queueE);
+  BATTLE = B; STATE = 'battle'; fade = 1;
+  setGameUI(true); setHint(null);
+  if (!SAVE.seenHints) setHint('⚔️ Units march and fight on their own. Tap cards to summon reinforcements! Wipe out the enemy or smash their side to win.');
+  sfx('warn');
+}
+function spawnEnt(rec, side) {
+  const L = CONFIG.battle.laneLength, lh = CONFIG.battle.laneHalfHeight;
+  const st = computeStats(rec);
+  const e = { rec: rec, side: side, x: side === 'P' ? 95 : L - 95, y: rand(-lh * 0.85, lh * 0.85), hp: st.hp, maxHp: st.hp, st: st,
+    cdT: rand(0.1, 0.5), atk: 0, flash: 0, walk: rand(0, 6), dead: false, r: rec.cmd ? 17 : 15, lvlFx: 0 };
+  BATTLE.ents.push(e);
+  addFx({ k: 'ring', x: e.x, y: e.y, life: 0.35, max: 0.35, color: side === 'P' ? '#7ff6ff' : '#ffb3b3', r: 22 });
+  return e;
+}
+function refreshEntStats(e) { const frac = e.hp / e.maxHp; e.st = computeStats(e.rec); e.maxHp = e.st.hp; e.hp = Math.max(1, e.maxHp * frac); }
+function addFx(f) {
+  if (!BATTLE) return;
+  if (!animFull() && (f.k === 'spark' || f.k === 'shard') && Math.random() < 0.6) return;
+  BATTLE.fx.push(f);
+}
+function battleUpdate(dt) {
+  const B = BATTLE, BC = CONFIG.battle, L = BC.laneLength;
+  B.t += dt; if (!B.ended) { RUN.time += dt; RUN.minutes = RUN.time / 60; } B.manualT = Math.max(0, B.manualT - dt); B.shake = Math.max(0, B.shake - dt);
+  RUN.energy = Math.min(maxEnergy(), RUN.energy + energyRegen() * dt);
+  updateFx(B.fx, dt);
+  if (B.ended) {
+    B.endT += dt;
+    for (const e of B.ents) { e.atk = Math.max(0, e.atk - dt * 4); e.flash = Math.max(0, e.flash - dt); }
+    if (B.endT > 1.4 && !MODAL) showBattleResult();
+    return;
+  }
+  B.deployT -= dt;
+  if (B.deployT <= 0) {
+    B.deployT = (B.queueP.length > 8 || B.queueE.length > 8) ? BC.deployInterval * 0.55 : BC.deployInterval;
+    if (B.queueP.length && countSide('P') < BC.maxUnitsPerSide) spawnEnt(B.queueP.shift(), 'P');
+    if (B.queueE.length && countSide('E') < BC.maxUnitsPerSide) spawnEnt(B.queueE.shift(), 'E');
+  }
+  if (B.reinforce > 0) {
+    B.enemyEnergy += CONFIG.garrison.reinforceEnergyPerSec * dt; B.thinkT -= dt;
+    if (B.thinkT <= 0) {
+      B.thinkT = BC.enemyThinkSec;
+      const cap = Math.min(B.enemyEnergy, B.reinforce);
+      const opts = UNIT_KEYS.filter(function (k) { return CONFIG.units[k].cost <= cap; });
+      if (opts.length) {
+        const t = weightedPick(opts, function (k) { return CONFIG.units[k].weight; });
+        const c = CONFIG.units[t].cost; B.enemyEnergy -= c; B.reinforce -= c;
+        let lvl = 1; while (lvl < Math.min(5, B.enemyMaxLvl) && Math.random() < 0.4) lvl++;
+        B.queueE.push(makeRec(t, lvl, B.enemySide));
+      }
+      if (B.reinforce < 2) B.reinforce = 0;
+    }
+  }
+  for (const e of B.ents) if (e.hp > 0) entUpdate(e, dt);
+  for (let i = B.proj.length - 1; i >= 0; i--) {
+    const p = B.proj[i];
+    if (p.tgt && p.tgt.hp > 0) { p.tx = p.tgt.x; p.ty = p.tgt.y - 4; }
+    const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy), step = p.speed * dt;
+    p.ang = Math.atan2(dy, dx);
+    if (d <= step + 4) {
+      if (p.struct) hitStructure(p.src, p.struct, p.dmg);
+      else if (p.tgt && p.tgt.hp > 0) applyHit(p.src, p.tgt, p.dmg, p.crit);
+      if (p.splash > 0) {
+        for (const o of B.ents) if (o.side !== p.side && o.hp > 0 && o !== p.tgt && dist(o.x, o.y, p.tx, p.ty) < p.splash) applyHit(p.src, o, p.dmg * 0.6, false);
+        addFx({ k: 'ring', x: p.tx, y: p.ty, life: 0.35, max: 0.35, color: '#d6a8ff', r: p.splash });
+      }
+      B.proj.splice(i, 1);
+    } else { p.x += dx / d * step; p.y += dy / d * step; }
+  }
+  for (let i = B.ents.length - 1; i >= 0; i--) {
+    const e = B.ents[i];
+    if (e.hp <= 0) {
+      const col = e.side === 'P' ? SIDE_COL.player.base : (e.rec.side === 'neutral' ? SIDE_COL.neutral.base : SIDE_COL.enemy.base);
+      for (let k = 0; k < 10; k++) addFx({ k: 'shard', x: e.x, y: e.y, vx: rand(-90, 90), vy: rand(-140, 20), life: 0.7, max: 0.7, color: col, r: rand(2, 4.5) });
+      addFx({ k: 'pop', x: e.x, y: e.y, life: 0.3, max: 0.3, r: e.r });
+      sfx('pop');
+      if (e.side === 'E') { B.kills++; RUN.stats.kills++; addRunXp(CONFIG.runXp.perKill); }
+      else if (!e.rec.militia) {
+        B.lost++; RUN.stats.lostUnits++;
+        if (e.rec.cmd) {
+          const remaining = B.ents.filter(function (o) { return o.side === 'P' && o.hp > 0 && !o.rec.militia; }).map(function (o) { return o.rec; }).concat(B.queueP.filter(function (r) { return !r.militia; }));
+          const nl = armyLeader(remaining);
+          toast('💔 Commander ' + e.rec.name + ' has fallen!' + (nl ? ' ' + leaderLabel(nl) + ' now leads the army.' : ''), 'bad');
+        }
+      }
+      B.ents.splice(i, 1);
+    }
+  }
+  if (B.right.hp <= 0) return endBattle(true, 'destroyed');
+  if (B.left.hp <= 0) return endBattle(false, 'destroyed');
+  const eLeft = countSide('E') + B.queueE.length;
+  if (eLeft === 0 && B.reinforce <= 0 && B.t > 1) return endBattle(true, 'wiped');
+  const pLeft = countSide('P') + B.queueP.length;
+  if (pLeft === 0) { B.grace += dt; if (B.grace >= BC.playerWipeGraceSec) return endBattle(false, 'wiped'); } else B.grace = 0;
+}
+function entUpdate(e, dt) {
+  const B = BATTLE, BC = CONFIG.battle, L = BC.laneLength, lh = BC.laneHalfHeight;
+  e.cdT -= dt; e.atk = Math.max(0, e.atk - dt * 4); e.flash = Math.max(0, e.flash - dt); e.lvlFx = Math.max(0, e.lvlFx - dt);
+  const dir = e.side === 'P' ? 1 : -1;
+  let cd = e.st.cd; if (e.st.rage && e.hp < e.maxHp * e.st.rage.belowHpPct) cd *= e.st.rage.cdMult;
+  let best = null, bd = 1e9;
+  for (const f of B.ents) {
+    if (f.side === e.side || f.hp <= 0) continue;
+    const dx = (f.x - e.x) * dir; if (dx < -16) continue;
+    const dd = Math.abs(f.x - e.x) + Math.abs(f.y - e.y) * 0.3;
+    if (dd < bd) { bd = dd; best = f; }
+  }
+  const reach = e.st.range + e.r + 12;
+  if (best && Math.abs(best.x - e.x) <= reach) {
+    if (e.cdT <= 0) { attack(e, best); e.cdT = cd; }
+    e.y += clamp(best.y - e.y, -1, 1) * dt * 14;
+  } else {
+    const sx = dir > 0 ? L - BC.structureX : BC.structureX;
+    if ((sx - e.x) * dir <= e.st.range + 34) {
+      if (e.cdT <= 0) { attackStructure(e, dir > 0 ? 'R' : 'L', sx); e.cdT = cd; }
+    } else { e.x += dir * e.st.speed * dt; e.walk += dt * e.st.speed * 0.15; }
+  }
+  for (const a of B.ents) {
+    if (a === e || a.side !== e.side || a.hp <= 0) continue;
+    if (Math.abs(a.x - e.x) < 20 && Math.abs(a.y - e.y) < 18) { const push = (e.y >= a.y ? 1 : -1) * 22 * dt; e.y += push; }
+  }
+  e.y = clamp(e.y, -lh, lh);
+}
+function rollDamage(e) {
+  let dmg = e.st.dmg * rand(0.9, 1.1), crit = false;
+  if (e.st.crit > 0 && Math.random() < e.st.crit) { dmg *= CONFIG.battle.critMultiplier; crit = true; }
+  return { dmg: dmg, crit: crit };
+}
+function attack(e, f) {
+  e.atk = 1; const r = rollDamage(e);
+  if (e.st.projectile) {
+    BATTLE.proj.push({ x: e.x + (e.side === 'P' ? 14 : -14), y: e.y - 4, tx: f.x, ty: f.y, tgt: f, src: e, dmg: r.dmg, crit: r.crit, kind: e.st.projectile,
+      speed: e.st.projectile === 'arrow' ? 480 : 330, splash: e.st.splash || 0, side: e.side, struct: null, ang: 0 });
+    sfx(e.st.projectile === 'arrow' ? 'shoot' : 'magic');
+  } else {
+    applyHit(e, f, r.dmg, r.crit);
+    addFx({ k: 'slash', x: f.x, y: f.y, life: 0.2, max: 0.2, dir: e.side === 'P' ? 1 : -1, color: r.crit ? '#ffe066' : '#ffffff' });
+    sfx('hit');
+  }
+}
+function attackStructure(e, which, sx) {
+  e.atk = 1; const r = rollDamage(e);
+  if (e.st.projectile) {
+    BATTLE.proj.push({ x: e.x, y: e.y - 4, tx: sx, ty: rand(-30, 10), tgt: null, src: e, dmg: r.dmg, crit: r.crit, kind: e.st.projectile,
+      speed: e.st.projectile === 'arrow' ? 480 : 330, splash: 0, side: e.side, struct: which, ang: 0 });
+  } else {
+    hitStructure(e, which, r.dmg);
+    addFx({ k: 'slash', x: sx + (which === 'R' ? -20 : 20), y: e.y, life: 0.2, max: 0.2, dir: which === 'R' ? 1 : -1, color: '#ffd166' });
+  }
+}
+function hitStructure(src, which, dmg) {
+  const B = BATTLE; const s = which === 'R' ? B.right : B.left;
+  s.hp = Math.max(0, s.hp - dmg); s.flash = 0.15;
+  if (animFull()) B.shake = Math.max(B.shake, 0.12);
+  const sx = which === 'R' ? CONFIG.battle.laneLength - CONFIG.battle.structureX : CONFIG.battle.structureX;
+  B.nums.push({ x: sx + rand(-10, 10), y: -50, text: String(Math.round(dmg)), life: 0.8, max: 0.8, color: '#ffd166', big: false });
+  if (src && src.hp > 0) gainXp(src, dmg * CONFIG.leveling.xpPerBaseDamage);
+  sfx('base');
+}
+function applyHit(src, tgt, dmg, crit) {
+  const BC = CONFIG.battle;
+  const final = Math.max(dmg * BC.armorMinDamagePct, dmg - tgt.st.armor);
+  tgt.hp -= final; tgt.flash = 0.12;
+  BATTLE.nums.push({ x: tgt.x + rand(-6, 6), y: tgt.y - 22, text: (crit ? 'CRIT ' : '') + Math.round(final), life: 0.75, max: 0.75, color: crit ? '#ffe066' : (tgt.side === 'P' ? '#ff9aa2' : '#ffffff'), big: crit });
+  for (let k = 0; k < 4; k++) addFx({ k: 'spark', x: tgt.x, y: tgt.y, vx: rand(-80, 80), vy: rand(-90, 30), life: 0.35, max: 0.35, color: tgt.side === 'P' ? '#9fd0ff' : '#ffb3b3', r: 2.2 });
+  if (src && src.hp > 0) {
+    if (src.st.ls > 0) src.hp = Math.min(src.maxHp, src.hp + final * src.st.ls);
+    gainXp(src, final * CONFIG.leveling.xpPerDamage);
+    if (tgt.hp <= 0) gainXp(src, CONFIG.leveling.xpPerKill);
+  }
+}
+function gainXp(e, amt) {
+  const rec = e.rec; rec.xp += amt * (e.st.xpMul || 1);
+  let need = xpNeeded(rec.lvl);
+  while (rec.lvl < CONFIG.leveling.maxLevel && rec.xp >= need) {
+    rec.xp -= need;
+    const ev = levelUpRec(rec);
+    refreshEntStats(e); e.hp = Math.min(e.maxHp, e.hp + e.maxHp * CONFIG.leveling.healOnLevelPct);
+    e.lvlFx = 1.6;
+    for (let k = 0; k < 12; k++) addFx({ k: 'star', x: e.x, y: e.y, vx: rand(-70, 70), vy: rand(-120, -30), life: 0.9, max: 0.9, color: '#ffe066', r: rand(2, 3.5) });
+    addFx({ k: 'ring', x: e.x, y: e.y, life: 0.5, max: 0.5, color: '#ffe066', r: 30 });
+    if (e.side === 'P' && !rec.militia) {
+      trackBest(rec);
+      let msg = '⭐ ' + leaderLabel(rec) + ' reached Lv.' + rec.lvl;
+      const bn = branchName(rec);
+      if (ev === 'branch') msg = '🎲 ' + rec.name + ' (' + defOf(rec.type).name + ') hit Lv.2 and rolled ' + bn.toUpperCase() + '!';
+      else if (ev === 'evolve') msg = '✨ ' + rec.name + ' upgraded their ' + bn + ' (Lv.' + rec.lvl + ')!';
+      toast(msg, 'lvl'); sfx('unitlvl');
+      BATTLE.unitLevels.push(msg);
+      e.badge = ev === 'branch' ? bn : ('Lv.' + rec.lvl);
+    }
+    need = xpNeeded(rec.lvl);
+  }
+  if (rec.lvl >= CONFIG.leveling.maxLevel) rec.xp = 0;
+}
+function endBattle(win, how) {
+  const B = BATTLE; if (B.ended) return;
+  B.ended = true; B.endT = 0;
+  const A = RUN.army, M = CONFIG.map;
+  const survivors = B.ents.filter(function (e) { return e.side === 'P' && e.hp > 0 && !e.rec.militia; }).map(function (e) { return e.rec; })
+    .concat(B.queueP.filter(function (r) { return !r.militia; }));
+  const eSurv = B.ents.filter(function (e) { return e.side === 'E' && e.hp > 0; }).map(function (e) { return e.rec; }).concat(B.queueE);
+  for (const r of survivors) trackBest(r);
+  const lines = [];
+  let outcome = '';
+  if (B.armyIn) A.units = sortForDeploy(survivors);
+  else A.units = A.units.concat(survivors);
+  if (B.kind === 'attack') {
+    const b = B.base;
+    if (win) {
+      const wasEnemy = b.owner === 'enemy';
+      b.owner = 'player'; b.maxHp = M.baseMaxHp * (1 + RUN.mods.baseHpPct / 100); b.hp = b.maxHp * M.capturedBaseHpPct; b.flash = 1.5;
+      RUN.stats.captured++; if (wasEnemy) RUN.stats.capturedEnemy++;
+      const rolls = wasEnemy ? CONFIG.rolls.perEnemyBaseCaptured : CONFIG.rolls.perNeutralBaseCaptured;
+      RUN.rolls += rolls;
+      outcome = '🚩 You captured ' + b.name + '!' + (rolls ? ' +' + rolls + ' 🎲 Roll' : '');
+      addRunXp(wasEnemy ? CONFIG.runXp.captureEnemyBase : CONFIG.runXp.captureNeutralBase);
+      A.x = b.x + 92; A.y = b.y + 8; sfx('capture');
+    } else {
+      b.hp = Math.max(1, B.right.hp);
+      outcome = how === 'retreat' ? '🏳 You retreated from ' + b.name + '.' : '❌ The attack on ' + b.name + ' failed.';
+      if (b.hp < b.maxHp) lines.push(b.name + ' was left with ' + Math.round(b.hp) + ' / ' + Math.round(b.maxHp) + ' HP.');
+      pushAway(A, b.x, b.y, 120); A.immune = 2; sfx('lose');
+    }
+  } else if (B.kind === 'defend') {
+    const b = B.base; b.hp = Math.max(1, B.left.hp);
+    removeEnemy(B.enemy);
+    if (win) { RUN.stats.defended++; outcome = '🛡 ' + b.name + ' held strong!'; addRunXp(CONFIG.runXp.defendBase); sfx('capture'); }
+    else {
+      b.owner = 'enemy'; b.maxHp = M.baseMaxHp; b.hp = M.baseMaxHp * 0.5; b.flash = 1.5;
+      outcome = '💥 ' + b.name + ' was captured by the enemy!'; sfx('lose');
+      if (A.units.length && dist(A.x, A.y, b.x, b.y) < M.defendRadius * 1.5) { const home = nearestPlayerBase(b.x, b.y); if (home) { A.x = home.x + 92; A.y = home.y + 8; } A.target = null; }
+    }
+  } else {
+    if (win) { removeEnemy(B.enemy); outcome = '💥 Enemy army destroyed!'; addRunXp(CONFIG.runXp.fieldWin); sfx('capture'); }
+    else {
+      B.enemy.units = eSurv; B.enemy.immune = 3; if (!eSurv.length) removeEnemy(B.enemy);
+      outcome = how === 'retreat' ? '🏳 Your army retreated.' : '❌ Your army was beaten.'; pushAway(A, B.enemy.x, B.enemy.y, 110); A.immune = 3; sfx('lose');
+    }
+  }
+  if (win) RUN.stats.battlesWon++; else RUN.stats.battlesLost++;
+  if (!A.units.length) {
+    const home = nearestPlayerBase(A.x, A.y);
+    if (home) { A.x = home.x + 92; A.y = home.y + 8; }
+    A.target = null;
+    lines.push('Your army is empty. Summon new units with the cards - they join your army at once.');
+  }
+  lines.unshift('Enemies defeated: ' + B.kills + '   •   Units lost: ' + B.lost);
+  const L = armyLeader(A.units);
+  if (L) lines.push('Army leader: ' + (L.cmd ? '👑 ' : '') + leaderLabel(L) + '  (' + A.units.length + ' units)');
+  for (const m of B.unitLevels.slice(-3)) lines.push(m);
+  B.result = { win: win, outcome: outcome, lines: lines };
+  setHint(null);
+  if (!SAVE.seenHints) { SAVE.seenHints = true; persist(); }
+}
+function removeEnemy(en) { if (!en) return; const i = RUN.enemies.indexOf(en); if (i >= 0) RUN.enemies.splice(i, 1); }
+function nearestPlayerBase(x, y) {
+  let best = null, bd = 1e9; for (const b of playerBases()) { const d = dist(b.x, b.y, x, y); if (d < bd) { bd = d; best = b; } } return best;
+}
+function pushAway(A, fx, fy, amt) {
+  let dx = A.x - fx, dy = A.y - fy, d = Math.hypot(dx, dy); if (d < 1) { dx = -1; dy = 0; d = 1; }
+  A.x = clamp(fx + dx / d * amt, 20, RUN.W - 20); A.y = clamp(fy + dy / d * amt, 20, RUN.H - 20); A.target = null;
+}
+function retreat() {
+  if (STATE !== 'battle' || !BATTLE || BATTLE.ended || MODAL) return;
+  confirmBox(BATTLE.kind === 'defend' ? 'Retreat? You will LOSE this base!' : 'Retreat from this battle? Surviving units come back.', function () { endBattle(false, 'retreat'); });
+}
+function updateFx(list, dt) {
+  for (let i = list.length - 1; i >= 0; i--) {
+    const f = list[i]; f.life -= dt;
+    if (f.vx !== undefined) { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 260 * dt; }
+    if (f.life <= 0) list.splice(i, 1);
+  }
+  if (BATTLE && list === BATTLE.fx) {
+    const n = BATTLE.nums; for (let i = n.length - 1; i >= 0; i--) { n[i].life -= dt; n[i].y -= 30 * dt; if (n[i].life <= 0) n.splice(i, 1); }
+    if (BATTLE.left.flash) BATTLE.left.flash = Math.max(0, BATTLE.left.flash - dt);
+    if (BATTLE.right.flash) BATTLE.right.flash = Math.max(0, BATTLE.right.flash - dt);
+  }
+}
+
+/* ============================ CAMERA ============================ */
+function viewRect() {
+  let top = 0, bottom = CH;
+  const hud = $('hud'), tray = $('tray');
+  if (!hud.classList.contains('hidden')) top = hud.getBoundingClientRect().bottom;
+  if (!tray.classList.contains('hidden')) bottom = tray.getBoundingClientRect().top;
+  return { x: 0, y: top, w: CW, h: Math.max(120, bottom - top) };
+}
+function fitZoom() { const v = viewRect(); return Math.min(v.w / (RUN.W + 40), v.h / (RUN.H + 40)); }
+function fitCamera(start) {
+  const fz = fitZoom();
+  if (start && fz < 0.42) { CAM.z = 0.5; CAM.x = RUN.army.x; CAM.y = RUN.army.y; }
+  else { CAM.z = fz; CAM.x = RUN.W / 2; CAM.y = RUN.H / 2; }
+  clampCam();
+}
+function clampCam() {
+  if (!RUN) return;
+  CAM.z = clamp(CAM.z, Math.min(0.2, fitZoom() * 0.9), 2.2);
+  CAM.x = clamp(CAM.x, 0, RUN.W); CAM.y = clamp(CAM.y, 0, RUN.H);
+}
+function worldToScreen(x, y) { const v = viewRect(); return { x: v.x + v.w / 2 + (x - CAM.x) * CAM.z, y: v.y + v.h / 2 + (y - CAM.y) * CAM.z }; }
+function screenToWorld(sx, sy) { const v = viewRect(); return { x: CAM.x + (sx - v.x - v.w / 2) / CAM.z, y: CAM.y + (sy - v.y - v.h / 2) / CAM.z }; }
+function zoomAt(f, sx, sy) {
+  const before = screenToWorld(sx, sy); CAM.z *= f; clampCam();
+  const after = screenToWorld(sx, sy); CAM.x += before.x - after.x; CAM.y += before.y - after.y; clampCam();
+}
+
+/* ============================ MAP DRAWING ============================ */
+function drawBase(c, b, z, t) {
+  const R = Math.max(CONFIG.map.baseRadius, 16 / z);
+  const col = SIDE_COL[b.owner];
+  const threatened = b.owner === 'player' && RUN.enemies.some(function (e) { return e.targetId === b.id; });
+  c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(b.x, b.y + R * 0.75, R * 1.15, R * 0.42, 0, 0, 7); c.fill();
+  if (threatened) {
+    c.strokeStyle = 'rgba(255,60,60,' + (0.5 + 0.4 * Math.sin(t * 6)) + ')'; c.lineWidth = 4 / z * 1.2;
+    c.beginPath(); c.arc(b.x, b.y, R * 1.45 + Math.sin(t * 6) * 3, 0, 7); c.stroke();
+  }
+  if (RUN.army.target && RUN.army.target.baseId === b.id) {
+    c.setLineDash([8 / z, 6 / z]); c.strokeStyle = '#ffd166'; c.lineWidth = 3 / z;
+    c.beginPath(); c.arc(b.x, b.y, R * 1.3, t * 0.8, t * 0.8 + Math.PI * 2); c.stroke(); c.setLineDash([]);
+  }
+  const g = c.createRadialGradient(b.x - R * 0.3, b.y - R * 0.3, R * 0.2, b.x, b.y, R);
+  g.addColorStop(0, col.light); g.addColorStop(0.5, col.base); g.addColorStop(1, col.dark);
+  c.fillStyle = g; c.beginPath(); c.arc(b.x, b.y, R, 0, 7); c.fill();
+  c.lineWidth = Math.max(2, 2.5 / z); c.strokeStyle = 'rgba(0,0,0,.45)'; c.stroke();
+  // tower
+  const tw = R * 0.9, th = R * 0.95, tx = b.x - tw / 2, ty = b.y - th * 0.75;
+  c.fillStyle = '#d7ccc8'; c.strokeStyle = '#4e342e'; c.lineWidth = Math.max(1.2, 1.5 / z);
+  c.fillRect(tx, ty, tw, th); c.strokeRect(tx, ty, tw, th);
+  for (let i = 0; i < 3; i++) { c.fillRect(tx + i * tw * 0.4 - 1, ty - R * 0.18, tw * 0.22, R * 0.2); c.strokeRect(tx + i * tw * 0.4 - 1, ty - R * 0.18, tw * 0.22, R * 0.2); }
+  c.fillStyle = '#4e342e'; rr(c, b.x - tw * 0.16, ty + th * 0.5, tw * 0.32, th * 0.5, tw * 0.15); c.fill();
+  // flag
+  const fx = b.x + tw * 0.15, fy = ty - R * 0.2;
+  c.strokeStyle = '#3e2723'; c.lineWidth = Math.max(1.5, 2 / z); c.beginPath(); c.moveTo(fx, fy); c.lineTo(fx, fy - R * 0.9); c.stroke();
+  const wave = Math.sin(t * 5 + b.id) * R * 0.06;
+  c.fillStyle = col.base; c.strokeStyle = col.dark; c.lineWidth = Math.max(1, 1.2 / z);
+  c.beginPath(); c.moveTo(fx, fy - R * 0.9); c.quadraticCurveTo(fx + R * 0.35, fy - R * 0.9 + wave, fx + R * 0.7, fy - R * 0.75); c.lineTo(fx, fy - R * 0.55); c.closePath(); c.fill(); c.stroke();
+  if (b.flash > 0) { c.globalAlpha = Math.min(1, b.flash); c.strokeStyle = '#fff'; c.lineWidth = 6 / z; c.beginPath(); c.arc(b.x, b.y, R * (1.2 + (1.5 - b.flash)), 0, 7); c.stroke(); c.globalAlpha = 1; }
+  // hp bar
+  const bw = R * 2, bh = Math.max(6, 7 / z), by = b.y - R * 1.75;
+  c.fillStyle = 'rgba(0,0,0,.6)'; rr(c, b.x - bw / 2 - 1, by - 1, bw + 2, bh + 2, bh / 2); c.fill();
+  c.fillStyle = b.owner === 'player' ? '#3ddc84' : b.owner === 'enemy' ? '#ff5d6c' : '#cfd8dc';
+  rr(c, b.x - bw / 2, by, Math.max(bh, bw * (b.hp / b.maxHp)), bh, bh / 2); c.fill();
+  const fs = Math.max(11, 13 / z);
+  const tag = b.owner === 'player' ? 'YOURS' : b.owner === 'enemy' ? 'ENEMY' : 'NEUTRAL';
+  const armyNear = dist(RUN.army.x, RUN.army.y, b.x, b.y) < 140;
+  const ly = armyNear ? by - fs * 2.4 : b.y + R * 1.25;
+  pill(c, (threatened ? '⚠ ' : '') + b.name, b.x, ly, fs, '#fff', b.owner === 'player' ? 'rgba(10,58,140,.9)' : b.owner === 'enemy' ? 'rgba(138,15,28,.9)' : 'rgba(60,68,90,.9)');
+  pill(c, tag, b.x, armyNear ? ly - fs * 1.4 : ly + fs * 1.5, fs * 0.75, '#fff', 'rgba(0,0,0,.45)');
+}
+function drawArmyBall(c, ab, isPlayer, z, t) {
+  const R = Math.max(22, 13 / z);
+  const units = ab.units; const lead = armyLeader(units);
+  const full = animFull();
+  const ph = Math.abs(Math.sin(t * 4.2)); const h = ph * R * (full ? 0.9 : 0.25);
+  const squash = full && ph < 0.15 ? 1 + (0.15 - ph) * 1.4 : 1;
+  c.fillStyle = 'rgba(0,0,0,' + (0.38 - 0.18 * ph) + ')';
+  c.beginPath(); c.ellipse(ab.x, ab.y + R * 0.95, R * (1 - 0.3 * ph), R * 0.32 * (1 - 0.3 * ph), 0, 0, 7); c.fill();
+  if (!lead) {
+    if (isPlayer) { c.globalAlpha = 0.45; c.fillStyle = '#9fd0ff'; c.beginPath(); c.arc(ab.x, ab.y, R * 0.8, 0, 7); c.fill(); c.globalAlpha = 1;
+      pill(c, 'Empty army - summon units!', ab.x, ab.y + R * 1.6, Math.max(11, 12 / z), '#fff', 'rgba(15,40,100,.85)'); }
+    return;
+  }
+  c.save(); c.translate(ab.x, ab.y - h + R * (1 - 1 / squash)); c.scale(squash, 1 / squash);
+  drawMarble(c, 0, 0, R, { type: lead.type, side: isPlayer ? 'player' : 'enemy', colors: isPlayer ? null : ab.colors, lvl: lead.lvl, branch: lead.branch, cmd: lead.cmd, facing: ab.face || 1, t: t });
+  c.restore();
+  const fs = Math.max(11, 12 / z);
+  pill(c, '×' + units.length, ab.x + R * 1.0, ab.y - h - R * 0.95, fs * 0.95, '#fff', isPlayer ? '#1565c0' : '#b71c1c', '#fff');
+  if (isPlayer) pill(c, (lead.cmd ? '👑 ' : '⭐ ') + leaderLabel(lead), ab.x, ab.y + R * 1.6, Math.max(12, 13 / z), '#fff', 'rgba(13,60,160,.95)', '#9fd0ff');
+  else pill(c, 'Enemy Army', ab.x, ab.y + R * 1.6, fs * 0.9, '#fff', 'rgba(140,16,30,.9)');
+}
+function renderMap() {
+  const v = viewRect(); const z = CAM.z, t = globalT;
+  ctx.fillStyle = '#16304a'; ctx.fillRect(0, 0, CW, CH);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(v.x, v.y, v.w, v.h); ctx.clip();
+  ctx.translate(v.x + v.w / 2, v.y + v.h / 2); ctx.scale(z, z); ctx.translate(-CAM.x, -CAM.y);
+  const g = ctx.createLinearGradient(0, 0, RUN.W, RUN.H); g.addColorStop(0, '#5fae5a'); g.addColorStop(1, '#3f8f4a');
+  ctx.fillStyle = g; rr(ctx, 0, 0, RUN.W, RUN.H, 40); ctx.fill();
+  ctx.lineWidth = 8; ctx.strokeStyle = '#2d6b3a'; ctx.stroke();
+  for (const p of RUN.ponds) { ctx.fillStyle = '#3d8fd1'; ctx.beginPath(); ctx.ellipse(p.x, p.y, p.rx, p.ry, 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.beginPath(); ctx.ellipse(p.x - p.rx * 0.3, p.y - p.ry * 0.3, p.rx * 0.4, p.ry * 0.2, 0, 0, 7); ctx.fill(); }
+  ctx.setLineDash([14, 10]); ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(240,220,170,.55)';
+  for (const l of RUN.links) { const a = RUN.bases[l[0]], b = RUN.bases[l[1]]; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+  ctx.setLineDash([]);
+  for (const d of RUN.decor) drawDecor(ctx, d);
+  const A = RUN.army;
+  if (A.target) { ctx.setLineDash([10 / z, 8 / z]); ctx.lineDashOffset = -t * 30; ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 3 / z; ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(A.target.x, A.target.y); ctx.stroke(); ctx.setLineDash([]); }
+  for (const en of RUN.enemies) { const tb = RUN.bases[en.targetId]; if (!tb) continue; ctx.setLineDash([6 / z, 8 / z]); ctx.strokeStyle = 'rgba(255,80,90,.6)'; ctx.lineWidth = 2.5 / z; ctx.beginPath(); ctx.moveTo(en.x, en.y); ctx.lineTo(tb.x, tb.y); ctx.stroke(); ctx.setLineDash([]); }
+  for (const b of RUN.bases) drawBase(ctx, b, z, t);
+  for (const f of RUN.fx) {
+    if (f.k === 'ring') { ctx.globalAlpha = f.life / f.max; ctx.strokeStyle = f.color; ctx.lineWidth = 4 / z; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (1.6 - f.life / f.max), 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
+  }
+  const balls = RUN.enemies.map(function (e) { return { ab: e, p: false }; }).concat([{ ab: A, p: true }]).sort(function (a, b) { return a.ab.y - b.ab.y; });
+  for (const o of balls) drawArmyBall(ctx, o.ab, o.p, z, o.p ? A.t : o.ab.t);
+  ctx.restore();
+  const nextWave = Math.ceil(RUN.waveT);
+  if (enemyBases().length && RUN.enemies.length < maxThreats()) pill(ctx, '⏳ Next enemy army in ' + nextWave + 's', CW / 2, v.y + 18, 13, '#fff', 'rgba(0,0,0,.55)');
+}
+function drawDecor(c, d) {
+  const s = d.s;
+  if (d.k === 'tree') {
+    c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(d.x, d.y + 10 * s, 14 * s, 5 * s, 0, 0, 7); c.fill();
+    c.fillStyle = '#6d4c41'; c.fillRect(d.x - 2.5 * s, d.y, 5 * s, 10 * s);
+    c.fillStyle = '#2e7d32'; c.beginPath(); c.arc(d.x, d.y - 4 * s, 13 * s, 0, 7); c.fill();
+    c.fillStyle = '#43a047'; c.beginPath(); c.arc(d.x - 4 * s, d.y - 8 * s, 7 * s, 0, 7); c.fill();
+  } else if (d.k === 'rock') {
+    c.fillStyle = '#90a4ae'; c.beginPath(); c.ellipse(d.x, d.y, 11 * s, 8 * s, 0, 0, 7); c.fill();
+    c.fillStyle = '#cfd8dc'; c.beginPath(); c.ellipse(d.x - 3 * s, d.y - 3 * s, 4 * s, 2.5 * s, 0, 0, 7); c.fill();
+  } else if (d.k === 'bush') {
+    c.fillStyle = '#388e3c'; c.beginPath(); c.arc(d.x - 6 * s, d.y, 7 * s, 0, 7); c.arc(d.x + 6 * s, d.y, 7 * s, 0, 7); c.arc(d.x, d.y - 4 * s, 8 * s, 0, 7); c.fill();
+  } else {
+    c.fillStyle = (d.x % 3 < 1 ? '#ffeb3b' : d.x % 3 < 2 ? '#f48fb1' : '#ffffff');
+    for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(d.x + i * 6 * s - 6 * s, d.y + (i % 2) * 4 * s, 2.5 * s, 0, 7); c.fill(); }
+  }
+}
+
+/* ============================ BATTLE DRAWING ============================ */
+function drawStructure(c, s, x, isRight, t) {
+  const col = SIDE_COL[s.side] || SIDE_COL.enemy;
+  const dir = isRight ? -1 : 1;
+  c.save(); c.translate(x, 0);
+  if (s.flash > 0) c.translate(rand(-2, 2), 0);
+  c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(0, 70, 60, 14, 0, 0, 7); c.fill();
+  if (s.kind === 'base') {
+    c.fillStyle = '#cfc6bf'; c.strokeStyle = '#4e342e'; c.lineWidth = 2;
+    c.fillRect(-40, -60, 80, 130); c.strokeRect(-40, -60, 80, 130);
+    for (let i = 0; i < 4; i++) { c.fillRect(-40 + i * 22, -74, 14, 16); c.strokeRect(-40 + i * 22, -74, 14, 16); }
+    c.fillStyle = col.base; c.fillRect(-40, -20, 80, 14);
+    c.fillStyle = '#4e342e'; rr(c, -14, 30, 28, 40, 12); c.fill();
+    c.fillStyle = '#263238'; c.fillRect(-26, -46, 10, 14); c.fillRect(16, -46, 10, 14);
+  } else {
+    c.fillStyle = col.base; c.strokeStyle = col.dark; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(-45, 66); c.lineTo(0, -20); c.lineTo(45, 66); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = col.light; c.beginPath(); c.moveTo(-10, 66); c.lineTo(0, 30); c.lineTo(10, 66); c.closePath(); c.fill();
+    c.strokeStyle = '#6d4c41'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, -20); c.lineTo(0, -44); c.stroke();
+  }
+  const wave = Math.sin(t * 5) * 3;
+  c.strokeStyle = '#3e2723'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, s.kind === 'base' ? -74 : -44); c.lineTo(0, s.kind === 'base' ? -118 : -84); c.stroke();
+  const fy = s.kind === 'base' ? -118 : -84;
+  c.fillStyle = col.base; c.strokeStyle = col.dark; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(0, fy); c.quadraticCurveTo(dir * 18, fy + wave, dir * 34, fy + 6); c.lineTo(0, fy + 20); c.closePath(); c.fill(); c.stroke();
+  if (s.flash > 0) { c.globalAlpha = s.flash * 4; c.fillStyle = '#fff'; c.fillRect(-42, -76, 84, 148); c.globalAlpha = 1; }
+  c.restore();
+}
+function renderBattle() {
+  const B = BATTLE, BC = CONFIG.battle, L = BC.laneLength, lh = BC.laneHalfHeight;
+  const v = viewRect(); const t = globalT;
+  let sc = Math.min(v.w / (L + 40), v.h / 330);
+  if (sc < 0.7) sc = Math.min(0.72, v.h / 250);
+  B.sc = sc; const visW = v.w / sc;
+  let pf = 120, ef = L - 120;
+  for (const e of B.ents) { if (e.side === 'P') pf = Math.max(pf, e.x); else ef = Math.min(ef, e.x); }
+  if (visW >= L + 40) B.camX = -(visW - L) / 2;
+  else {
+    if (B.manualT <= 0) { const target = clamp((pf + ef) / 2 - visW / 2, -20, L + 20 - visW); B.camX = lerp(B.camX, target, 0.06); }
+    B.camX = clamp(B.camX, -20, L + 20 - visW);
+  }
+  const sky = ctx.createLinearGradient(0, v.y, 0, v.y + v.h); sky.addColorStop(0, '#7ec8f2'); sky.addColorStop(0.35, '#bfe6ff'); sky.addColorStop(0.36, '#6dbb5f'); sky.addColorStop(1, '#3e8e45');
+  ctx.fillStyle = sky; ctx.fillRect(0, v.y, CW, v.h);
+  ctx.save(); ctx.beginPath(); ctx.rect(v.x, v.y, v.w, v.h); ctx.clip();
+  let shx = 0, shy = 0; if (B.shake > 0 && animFull()) { shx = rand(-3, 3); shy = rand(-3, 3); }
+  const cy = v.y + v.h * 0.58;
+  ctx.translate(v.x - B.camX * sc + shx, cy + shy); ctx.scale(sc, sc);
+  // hills
+  ctx.fillStyle = '#5aa654';
+  for (let i = -2; i < 14; i++) { ctx.beginPath(); ctx.ellipse(i * 110, -lh - 70, 90, 40, 0, Math.PI, 0); ctx.fill(); }
+  ctx.fillStyle = '#c8a873'; rr(ctx, -200, -lh - 22, L + 400, lh * 2 + 44, 30); ctx.fill();
+  ctx.fillStyle = '#b8955f'; for (let i = 0; i < 40; i++) { ctx.beginPath(); ctx.ellipse((i * 97) % (L + 200) - 100, ((i * 53) % (lh * 2)) - lh, 6, 3, 0, 0, 7); ctx.fill(); }
+  ctx.strokeStyle = 'rgba(80,50,20,.35)'; ctx.lineWidth = 3; ctx.setLineDash([18, 14]); ctx.beginPath(); ctx.moveTo(-200, 0); ctx.lineTo(L + 200, 0); ctx.stroke(); ctx.setLineDash([]);
+  drawStructure(ctx, B.left, BC.structureX - 10, false, t);
+  drawStructure(ctx, B.right, L - BC.structureX + 10, true, t);
+  const ents = B.ents.slice().sort(function (a, b) { return a.y - b.y; });
+  const fs = Math.max(10, 11 / sc);
+  for (const e of ents) {
+    const bob = Math.abs(Math.sin(e.walk)) * 3 * (animFull() ? 1 : 0.3);
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(e.x, e.y + e.r * 0.9, e.r * 0.9, e.r * 0.3, 0, 0, 7); ctx.fill();
+    const colors = e.side === 'E' && e.rec.side === 'neutral' ? SIDE_COL.neutral : null;
+    drawMarble(ctx, e.x, e.y - bob, e.r, { type: e.rec.type, side: e.side === 'P' ? 'player' : 'enemy', colors: colors, lvl: e.rec.lvl, branch: e.rec.branch, cmd: e.rec.cmd, facing: e.side === 'P' ? 1 : -1, atk: e.atk, flash: e.flash, t: t });
+    if (e.lvlFx > 0) { ctx.globalAlpha = Math.min(1, e.lvlFx); ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(e.x, e.y - bob, e.r + 6 + Math.sin(t * 10) * 2, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
+    const bw = 30, bh = 5, by = e.y - e.r * 1.9 - 6;
+    ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(e.x - bw / 2 - 1, by - 1, bw + 2, bh + 2);
+    const frac = clamp(e.hp / e.maxHp, 0, 1);
+    ctx.fillStyle = frac > 0.5 ? '#3ddc84' : frac > 0.25 ? '#ffd166' : '#ff5d6c'; ctx.fillRect(e.x - bw / 2, by, bw * frac, bh);
+    const lvTxt = 'Lv.' + e.rec.lvl;
+    if (e.rec.name) pill(ctx, (e.rec.cmd ? '👑 ' : '') + lvTxt + ' ' + e.rec.name, e.x, by - fs * 0.85, fs, e.rec.cmd ? '#3a2500' : '#fff', e.rec.cmd ? '#ffcf3f' : (e.side === 'P' ? 'rgba(13,60,160,.85)' : 'rgba(140,16,30,.85)'));
+    else pill(ctx, lvTxt, e.x, by - fs * 0.8, fs * 0.85, '#fff', 'rgba(0,0,0,.55)');
+    if (e.lvlFx > 0.4 && e.badge) { ctx.globalAlpha = Math.min(1, (e.lvlFx - 0.4) * 2); pill(ctx, '⬆ ' + e.badge + '!', e.x, by - fs * 2.6 - (1.6 - e.lvlFx) * 18, fs * 1.1, '#3a2500', '#ffe066', '#fff'); ctx.globalAlpha = 1; }
+  }
+  for (const p of B.proj) {
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.ang);
+    if (p.kind === 'arrow') { ctx.strokeStyle = '#5d4037'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(6, 0); ctx.stroke(); ctx.fillStyle = '#eceff1'; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(4, -3); ctx.lineTo(4, 3); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(-13, -2, 4, 4); }
+    else { ctx.globalAlpha = 0.35; ctx.fillStyle = '#b388ff'; ctx.beginPath(); ctx.ellipse(-10, 0, 14, 5, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; pathOrb(ctx, 0, 0, 6, '#d6a8ff', 1); }
+    ctx.restore();
+  }
+  for (const f of B.fx) {
+    const a = f.life / f.max; ctx.globalAlpha = clamp(a, 0, 1);
+    if (f.k === 'slash') { ctx.strokeStyle = f.color; ctx.lineWidth = 4 * a + 1; ctx.beginPath(); ctx.arc(f.x - f.dir * 6, f.y, 16, -1.2 + (1 - a) * 0.6, 1.0 + (1 - a) * 0.6); ctx.stroke(); }
+    else if (f.k === 'ring') { ctx.strokeStyle = f.color; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (1.3 - a * 0.6), 0, 7); ctx.stroke(); }
+    else if (f.k === 'spark' || f.k === 'shard') { ctx.fillStyle = f.color; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); }
+    else if (f.k === 'star') { ctx.fillStyle = f.color; drawStar(ctx, f.x, f.y, f.r * 1.6); }
+    else if (f.k === 'pop') { ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (2 - a), 0, 7); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+  }
+  for (const n of B.nums) { ctx.globalAlpha = clamp(n.life / n.max * 1.5, 0, 1); ctx.font = 'bold ' + (n.big ? fs * 1.5 : fs * 1.1) + 'px Trebuchet MS, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.strokeText(n.text, n.x, n.y); ctx.fillStyle = n.color; ctx.fillText(n.text, n.x, n.y); ctx.globalAlpha = 1; }
+  ctx.restore();
+  // top overlay: structure bars + title
+  const pad = 8, barW = Math.min(240, v.w * 0.36), top = v.y + 8;
+  drawHpPanel(B.left, pad, top, barW, false);
+  drawHpPanel(B.right, v.w - pad - barW, top, barW, true);
+  pill(ctx, B.title, CW / 2, top + 54, 14, '#fff', 'rgba(0,0,0,.55)');
+  if (visW < L + 40) {
+    const mw = Math.min(v.w - 20, 360), mx = (CW - mw) / 2, my = v.y + v.h - 18;
+    ctx.fillStyle = 'rgba(0,0,0,.55)'; rr(ctx, mx - 4, my - 8, mw + 8, 16, 8); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(mx + (B.camX / L) * mw, my - 6, (visW / L) * mw, 12);
+    for (const e of B.ents) { ctx.fillStyle = e.side === 'P' ? '#55b8ff' : '#ff6b77'; ctx.fillRect(mx + (e.x / L) * mw - 1.5, my - 3 + (e.y / lh) * 3, 3, 6); }
+  }
+  if (!B.ended && countSide('P') + B.queueP.length === 0 && B.grace > 0) {
+    pill(ctx, '⚠ No units in the lane! Summon now (' + Math.ceil(CONFIG.battle.playerWipeGraceSec - B.grace) + 's) or retreat', CW / 2, v.y + v.h * 0.25, 15, '#fff', 'rgba(200,30,40,.9)');
+  }
+  if (B.t < 1.3) { ctx.globalAlpha = clamp(1.3 - B.t, 0, 1); ctx.font = 'bold ' + Math.min(64, CW / 8) + 'px Trebuchet MS'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 6; ctx.strokeStyle = '#3a2500'; ctx.strokeText('BATTLE!', CW / 2, v.y + v.h * 0.4); ctx.fillStyle = '#ffd166'; ctx.fillText('BATTLE!', CW / 2, v.y + v.h * 0.4); ctx.globalAlpha = 1; }
+  if (B.ended && B.result) { const w = B.result.win; ctx.font = 'bold ' + Math.min(60, CW / 8) + 'px Trebuchet MS'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 6; ctx.strokeStyle = '#000'; const txt = w ? 'VICTORY!' : 'DEFEAT'; ctx.strokeText(txt, CW / 2, v.y + v.h * 0.4); ctx.fillStyle = w ? '#3ddc84' : '#ff5d6c'; ctx.fillText(txt, CW / 2, v.y + v.h * 0.4); }
+}
+function drawHpPanel(s, x, y, w, right) {
+  const col = SIDE_COL[s.side] || SIDE_COL.enemy;
+  ctx.fillStyle = 'rgba(10,14,36,.85)'; rr(ctx, x, y, w, 38, 10); ctx.fill(); ctx.strokeStyle = col.base; ctx.lineWidth = 2; ctx.stroke();
+  ctx.font = 'bold 12px Trebuchet MS'; ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.textAlign = right ? 'right' : 'left';
+  ctx.fillText((s.kind === 'base' ? '🏰 ' : '⛺ ') + s.label, right ? x + w - 8 : x + 8, y + 11);
+  ctx.textAlign = right ? 'left' : 'right'; ctx.fillText(Math.ceil(s.hp) + '/' + Math.round(s.max), right ? x + 8 : x + w - 8, y + 11);
+  ctx.fillStyle = '#000'; rr(ctx, x + 8, y + 22, w - 16, 9, 4); ctx.fill();
+  ctx.fillStyle = col.base; rr(ctx, x + 8, y + 22, Math.max(6, (w - 16) * clamp(s.hp / s.max, 0, 1)), 9, 4); ctx.fill();
+}
+function drawStar(c, x, y, r) {
+  c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? r * 0.45 : r; c.lineTo(x + Math.cos(a) * rad, y + Math.sin(a) * rad); } c.closePath(); c.fill();
+}
+
+/* ============================ MENU BACKGROUND ============================ */
+const MENU_MARBLES = [];
+function renderMenuBg(dt) {
+  const g = ctx.createLinearGradient(0, 0, 0, CH); g.addColorStop(0, '#1d2b6b'); g.addColorStop(1, '#0d1430');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, CW, CH);
+  if (MENU_MARBLES.length < 14) {
+    const types = UNIT_KEYS.concat(['commander']);
+    MENU_MARBLES.push({ x: rand(0, CW), y: rand(0, CH * 0.8), vx: rand(-60, 60), vy: 0, r: rand(16, 30), type: pick(types), side: Math.random() < 0.6 ? 'player' : 'enemy', lvl: Math.ceil(rand(0, 6)), branch: Math.random() < 0.5 ? 0 : 1 });
+  }
+  const floor = CH - 20;
+  for (const m of MENU_MARBLES) {
+    if (animFull()) { m.vy += 600 * dt; m.x += m.vx * dt; m.y += m.vy * dt; }
+    if (m.y > floor - m.r) { m.y = floor - m.r; m.vy = -rand(380, 560); }
+    if (m.x < m.r || m.x > CW - m.r) { m.vx *= -1; m.x = clamp(m.x, m.r, CW - m.r); }
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(m.x, floor, m.r, m.r * 0.25, 0, 0, 7); ctx.fill();
+    drawMarble(ctx, m.x, m.y, m.r, { type: m.type, side: m.side, lvl: m.lvl, branch: m.branch, cmd: m.type === 'commander', facing: m.vx > 0 ? 1 : -1, t: globalT });
+  }
+}
+
+/* ============================ UI HELPERS ============================ */
+const MAIN_SCREENS = ['scr-menu', 'scr-setup', 'scr-sum'];
+function showOnly(id) { for (const s of MAIN_SCREENS) $(s).classList.toggle('hidden', s !== id); }
+function setGameUI(on) {
+  $('hud').classList.toggle('hidden', !on); $('tray').classList.toggle('hidden', !on);
+  $('mapCtl').classList.toggle('hidden', !(on && STATE === 'map'));
+  $('btnRetreat').classList.toggle('hidden', !(on && STATE === 'battle'));
+  positionFloaters();
+}
+function positionFloaters() {
+  const hudB = $('hud').classList.contains('hidden') ? 8 : $('hud').getBoundingClientRect().bottom + 8;
+  const trayT = $('tray').classList.contains('hidden') ? CH : $('tray').getBoundingClientRect().top;
+  $('toasts').style.top = (hudB + (STATE === 'battle' ? 64 : 30)) + 'px';
+  $('hint').style.top = 'auto'; $('hint').style.bottom = (CH - trayT + 10) + 'px';
+  $('mapCtl').style.bottom = (CH - trayT + 10 + ($('hint').classList.contains('hidden') ? 0 : $('hint').offsetHeight + 8)) + 'px';
+}
+function toast(msg, kind) {
+  const box = $('toasts'); const d = document.createElement('div');
+  d.className = 'toast' + (kind ? ' ' + kind : ''); d.textContent = msg; box.appendChild(d);
+  while (box.children.length > 4) box.removeChild(box.firstChild);
+  setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 3400);
+}
+function setHint(text) {
+  if (!text) { $('hint').classList.add('hidden'); positionFloaters(); return; }
+  $('hintTxt').textContent = text; $('hint').classList.remove('hidden'); positionFloaters();
+}
+let confirmCb = null;
+function confirmBox(text, cb) { confirmCb = cb; $('cfText').textContent = text; $('scr-confirm').classList.remove('hidden'); }
+function closeOverlay(id) { $(id).classList.add('hidden'); }
+
+/* ============================ CARD TRAY ============================ */
+const trayCards = {};
+function buildTray() {
+  const tray = $('tray'); tray.innerHTML = '';
+  UNIT_KEYS.forEach(function (k, i) {
+    const u = CONFIG.units[k];
+    const b = document.createElement('button'); b.className = 'card'; b.id = 'card-' + k; b.title = u.name + ' - ' + u.role;
+    const cvs = document.createElement('canvas'); cvs.width = 80; cvs.height = 80; drawMarbleIcon(cvs, k, 'player', 1, -1);
+    const cost = document.createElement('span'); cost.className = 'cost'; cost.textContent = '⚡' + unitCost(k);
+    const key = document.createElement('span'); key.className = 'key'; key.textContent = String(i + 1);
+    const nm = document.createElement('span'); nm.textContent = u.name.replace('Shield Footman', 'Shield');
+    b.appendChild(cost); b.appendChild(key); b.appendChild(cvs); b.appendChild(nm);
+    b.addEventListener('click', function () { initAudio(); trySummon(k); });
+    tray.appendChild(b); trayCards[k] = { el: b, cost: cost, last: null, lastCost: null };
+  });
+}
+function updateTray() {
+  if (!RUN) return;
+  const full = armyCountForCap() >= CONFIG.army.maxSize;
+  const blocked = (STATE === 'battle' && (!BATTLE || BATTLE.ended)) || !!MODAL;
+  for (const k of UNIT_KEYS) {
+    const c = trayCards[k]; if (!c) continue;
+    const cost = unitCost(k); const ok = !blocked && !full && RUN.energy >= cost;
+    if (c.last !== ok) { c.el.classList.toggle('off', !ok); c.el.disabled = !ok; c.el.setAttribute('aria-disabled', String(!ok)); c.last = ok; }
+    if (c.lastCost !== cost) { c.cost.textContent = '⚡' + cost; c.lastCost = cost; }
+  }
+}
+const hudCache = {};
+function setTxt(id, v) { if (hudCache[id] !== v) { hudCache[id] = v; $(id).textContent = v; } }
+function updateHud() {
+  if (!RUN) return;
+  const mx = maxEnergy();
+  setTxt('enTxt', Math.floor(RUN.energy) + '/' + mx);
+  $('enFill').style.width = (100 * RUN.energy / mx) + '%';
+  setTxt('rollTxt', String(RUN.rolls));
+  setTxt('lvTxt', 'Lv ' + RUN.runLvl);
+  $('xpFill').style.width = (100 * RUN.runXp / runXpNeed(RUN.runLvl)) + '%';
+  setTxt('baseTxt', playerBases().length + ' vs ' + enemyBases().length);
+  setTxt('armyTxt', armyCountForCap() + '/' + CONFIG.army.maxSize);
+}
+
+/* ============================ RUN LEVEL UP ============================ */
+let OFFERS = [];
+function upgradeValue(up, rarity, stars) {
+  const P = CONFIG.progression;
+  let v = up.base * rarity.mult * (1 + P.starBonusPerStar * (stars - 1));
+  if (up.whole) v = Math.max(1, Math.round(v)); else v = Math.round(v * 10) / 10;
+  return v;
+}
+function upgradeText(up, v) { return up.text.replace('{v}', fmt1(v)); }
+function rollOffers(weights) {
+  const picks = []; const pool = CONFIG.upgrades.slice();
+  while (picks.length < 3 && pool.length) {
+    const i = Math.floor(Math.random() * pool.length); const up = pool.splice(i, 1)[0];
+    const rar = weightedPick(CONFIG.rarities, function (r) { return weights ? weights[r.id] : r.weight; });
+    const stars = starsOf(up.id);
+    picks.push({ up: up, rarity: rar, stars: stars, value: upgradeValue(up, rar, stars) });
+  }
+  return picks;
+}
+function maybeOpenLevelUp() {
+  if (!RUN || RUN.over || RUN.pending <= 0 || MODAL) return;
+  if (STATE === 'map' || (STATE === 'battle' && BATTLE && !BATTLE.ended)) openLevelUp(false);
+}
+function openLevelUp(reroll) {
+  OFFERS = rollOffers(reroll ? CONFIG.rerollWeights : null);
+  MODAL = 'levelup'; renderLevelUp(); $('scr-level').classList.remove('hidden'); if (!reroll) sfx('level');
+}
+function renderLevelUp() {
+  $('lvNum').textContent = 'Level ' + (RUN.runLvl - RUN.pending + 1);
+  const box = $('upCards'); box.innerHTML = '';
+  OFFERS.forEach(function (o, i) {
+    const b = document.createElement('button'); b.className = 'upcard'; b.id = 'up-' + i; b.style.borderColor = o.rarity.color;
+    b.style.boxShadow = '0 0 ' + (o.rarity.id === 'legendary' ? 18 : o.rarity.id === 'epic' ? 12 : 4) + 'px ' + o.rarity.color;
+    const stars = '★'.repeat(o.stars) + '☆'.repeat(CONFIG.progression.maxStars - o.stars);
+    b.innerHTML = '<span class="ic"></span><span class="rar"></span><span class="nm"></span><span class="stars"></span><span class="eff"></span>';
+    b.querySelector('.ic').textContent = o.up.icon;
+    const r = b.querySelector('.rar'); r.textContent = o.rarity.name; r.style.background = o.rarity.color;
+    b.querySelector('.nm').textContent = o.up.name;
+    b.querySelector('.stars').textContent = stars;
+    b.querySelector('.eff').textContent = upgradeText(o.up, o.value);
+    b.addEventListener('click', function () { chooseUpgrade(i); });
+    box.appendChild(b);
+  });
+  const rates = CONFIG.rarities.map(function (r) { return r.name + ' ' + r.weight + '%'; }).join(' · ');
+  const rr2 = CONFIG.rarities.map(function (r) { return r.name + ' ' + CONFIG.rerollWeights[r.id] + '%'; }).join(' · ');
+  $('upRates').innerHTML = '';
+  const a = document.createElement('div'); a.textContent = 'Card rarity rates: ' + rates;
+  const b2 = document.createElement('div'); b2.textContent = '🎲 Rerolled cards: ' + rr2;
+  $('upRates').appendChild(a); $('upRates').appendChild(b2);
+  const cost = CONFIG.rolls.rerollCost;
+  $('btnReroll').textContent = '🎲 Reroll all 3 - costs ' + cost + ' Roll (you have ' + RUN.rolls + ')';
+  $('btnReroll').disabled = RUN.rolls < cost;
+}
+function applyUpgrade(o) {
+  const M = RUN.mods, up = o.up, v = o.value;
+  if (up.stat === 'type') M.type[up.unit] = (M.type[up.unit] || 0) + v;
+  else M[up.stat] += v;
+  if (up.stat === 'maxEnergy') RUN.energy = Math.min(maxEnergy(), RUN.energy + v);
+  if (up.stat === 'baseHpPct') for (const b of playerBases()) { b.maxHp = CONFIG.map.baseMaxHp * (1 + M.baseHpPct / 100); b.hp = b.maxHp; }
+  if (BATTLE && !BATTLE.ended) for (const e of BATTLE.ents) if (e.side === 'P') refreshEntStats(e);
+  RUN.stats.upgrades.push({ name: up.name, rarity: o.rarity.name, color: o.rarity.color, text: upgradeText(up, v) });
+}
+function chooseUpgrade(i) {
+  if (MODAL !== 'levelup' || !OFFERS[i]) return;
+  applyUpgrade(OFFERS[i]); toast(OFFERS[i].up.icon + ' ' + OFFERS[i].up.name + ': ' + upgradeText(OFFERS[i].up, OFFERS[i].value), 'good');
+  sfx('summon'); RUN.pending--;
+  if (RUN.pending > 0) { OFFERS = rollOffers(null); renderLevelUp(); }
+  else { MODAL = null; closeOverlay('scr-level'); }
+}
+function doReroll() {
+  if (MODAL !== 'levelup' || RUN.rolls < CONFIG.rolls.rerollCost) return;
+  RUN.rolls -= CONFIG.rolls.rerollCost; OFFERS = rollOffers(CONFIG.rerollWeights); renderLevelUp(); sfx('click');
+}
+
+/* ============================ BATTLE RESULT ============================ */
+function showBattleResult() {
+  const R = BATTLE.result; MODAL = 'result';
+  $('resTitle').textContent = R.win ? 'Victory!' : 'Defeat';
+  $('resTitle').className = 'result-title ' + (R.win ? 'win' : 'lose');
+  const body = $('resBody'); body.innerHTML = '';
+  const o = document.createElement('div'); o.className = 'big'; o.textContent = R.outcome; body.appendChild(o);
+  for (const l of R.lines) { const d = document.createElement('div'); d.className = 'muted'; d.textContent = l; body.appendChild(d); }
+  $('scr-result').classList.remove('hidden');
+}
+function closeBattleResult() {
+  closeOverlay('scr-result'); MODAL = null; BATTLE = null; STATE = 'map'; fade = 1;
+  setGameUI(true); clampCam(); checkRunEnd();
+  if (!RUN.over) maybeOpenLevelUp();
+}
+
+/* ============================ RUN END ============================ */
+function endRun(win, abandoned) {
+  if (RUN.over) return; RUN.over = true;
+  const S = RUN.stats, P = CONFIG.progression.shards;
+  let shards = S.kills * P.perKill + S.captured * P.perBaseCaptured + S.defended * P.perBaseDefended + (RUN.runLvl - 1) * P.perRunLevel;
+  if (win) shards += P.victoryBonus + RUN.n * P.victoryBonusPerBase;
+  shards = Math.max(P.minimum, Math.floor(shards));
+  SAVE.shards += shards; SAVE.stats.runs++; if (win) SAVE.stats.wins++;
+  SAVE.stats.bestRunLevel = Math.max(SAVE.stats.bestRunLevel, RUN.runLvl); SAVE.stats.totalKills += S.kills;
+  persist();
+  MODAL = null; ['scr-level', 'scr-result', 'scr-pause', 'scr-confirm'].forEach(closeOverlay);
+  STATE = 'summary'; BATTLE = null; setGameUI(false); setHint(null);
+  $('sumTitle').textContent = win ? '🏆 VICTORY!' : '💀 DEFEAT';
+  $('sumTitle').className = 'result-title ' + (win ? 'win' : 'lose');
+  $('sumSub').textContent = win ? 'Every enemy base is yours! ' + RUN.commanderName + ' salutes you.' : (abandoned ? 'You abandoned the run. Your marbles will roll again!' : 'All of your bases fell. Your marbles will roll again!');
+  const mins = Math.floor(RUN.time / 60), secs = Math.floor(RUN.time % 60);
+  const best = S.bestUnit;
+  const stats = [['Bases captured', S.captured], ['Bases defended', S.defended], ['Enemies defeated', S.kills], ['Run level', RUN.runLvl],
+    ['Map size', RUN.n + ' bases'], ['Time', mins + 'm ' + (secs < 10 ? '0' : '') + secs + 's'],
+    ['Battles won', S.battlesWon + ' / ' + (S.battlesWon + S.battlesLost)], ['Top unit', best ? best.name + ' (Lv.' + best.lvl + ')' : RUN.commanderName]];
+  const box = $('sumStats'); box.innerHTML = '';
+  for (const s of stats) { const d = document.createElement('div'); d.className = 'stat'; const b = document.createElement('b'); b.textContent = s[1]; d.appendChild(b); d.appendChild(document.createTextNode(s[0])); box.appendChild(d); }
+  const ups = $('sumUps'); ups.innerHTML = '';
+  if (!S.upgrades.length) { const s = document.createElement('span'); s.textContent = 'none this time'; ups.appendChild(s); }
+  for (const u of S.upgrades) { const s = document.createElement('span'); s.textContent = u.name + ' (' + u.rarity + ')'; s.style.border = '2px solid ' + u.color; s.title = u.text; ups.appendChild(s); }
+  $('sumShards').textContent = String(shards);
+  showOnly('scr-sum');
+  sfx(win ? 'capture' : 'lose');
+}
+
+/* ============================ SETUP SCREEN ============================ */
+function openSetup() {
+  STATE = 'setup'; setGameUI(false); showOnly('scr-setup');
+  setBaseCount(setupBases, true);
+  $('cmdName').textContent = setupCmdName;
+}
+function setBaseCount(n, regen) {
+  n = clamp(Math.round(n), CONFIG.map.minBases, CONFIG.map.maxBases);
+  const changed = n !== setupBases; setupBases = n;
+  $('bVal').textContent = String(n); $('bRange').value = String(n);
+  const sh = baseShares(n), ws = worldSize(n);
+  $('lgP').textContent = String(sh.nP); $('lgE').textContent = String(sh.nE); $('lgN').textContent = String(sh.nN);
+  const size = n <= 4 ? 'Small cozy map' : n <= 8 ? 'Medium map' : 'HUGE map (drag to explore)';
+  $('bDesc').textContent = size + ' • ' + ws.W + ' × ' + ws.H + ' • up to ' + (CONFIG.waves.baseThreats + Math.floor(n / CONFIG.waves.extraThreatEveryBases)) + ' enemy armies at once';
+  if (changed || regen || !PREVIEW) PREVIEW = genMap(n);
+  drawPreview();
+}
+function drawPreview() {
+  const c = $('prevCv'); const r = c.getBoundingClientRect(); const w = Math.max(200, r.width), h = Math.max(120, r.height);
+  c.width = Math.round(w * DPR); c.height = Math.round(h * DPR);
+  const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0);
+  x.fillStyle = '#4c9a50'; x.fillRect(0, 0, w, h);
+  const m = PREVIEW; const s = Math.min((w - 20) / m.W, (h - 20) / m.H); const ox = (w - m.W * s) / 2, oy = (h - m.H * s) / 2;
+  x.strokeStyle = 'rgba(240,220,170,.6)'; x.lineWidth = 2; x.setLineDash([5, 4]);
+  for (const l of m.links) { const a = m.bases[l[0]], b = m.bases[l[1]]; x.beginPath(); x.moveTo(ox + a.x * s, oy + a.y * s); x.lineTo(ox + b.x * s, oy + b.y * s); x.stroke(); }
+  x.setLineDash([]);
+  for (const b of m.bases) { const col = SIDE_COL[b.owner]; x.fillStyle = col.base; x.strokeStyle = '#000'; x.lineWidth = 1.5; x.beginPath(); x.arc(ox + b.x * s, oy + b.y * s, Math.max(6, 30 * s), 0, 7); x.fill(); x.stroke(); }
+}
+
+/* ============================ PROGRESSION ============================ */
+function openProg() {
+  $('scr-prog').classList.remove('hidden'); renderProg();
+}
+function renderProg() {
+  const P = CONFIG.progression;
+  $('progShards').textContent = String(SAVE.shards); $('progPct').textContent = String(Math.round(P.starBonusPerStar * 100));
+  const list = $('progList'); list.innerHTML = '';
+  const common = CONFIG.rarities[0];
+  for (const up of CONFIG.upgrades) {
+    const st = starsOf(up.id);
+    const row = document.createElement('div'); row.className = 'prog'; row.id = 'prog-' + up.id;
+    const ic = document.createElement('div'); ic.className = 'ic'; ic.textContent = up.icon;
+    const info = document.createElement('div'); info.className = 'info';
+    const nm = document.createElement('b'); nm.textContent = up.name;
+    const stars = document.createElement('div'); stars.className = 'stars'; stars.textContent = '★'.repeat(st) + '☆'.repeat(P.maxStars - st);
+    const eff = document.createElement('div'); eff.className = 'muted';
+    const now = upgradeValue(up, common, st);
+    eff.textContent = 'Common: ' + upgradeText(up, now) + (st < P.maxStars ? '  →  ' + fmt1(upgradeValue(up, common, st + 1)) : '  (MAX)');
+    info.appendChild(nm); info.appendChild(stars); info.appendChild(eff);
+    const btn = document.createElement('button'); btn.className = 'btn-gold';
+    if (st >= P.maxStars) { btn.textContent = 'MAX'; btn.disabled = true; }
+    else {
+      const cost = P.starCosts[st]; btn.textContent = '⬆ 💎' + cost; btn.disabled = SAVE.shards < cost;
+      btn.addEventListener('click', function () {
+        if (SAVE.shards < cost) return;
+        SAVE.shards -= cost; SAVE.stars[up.id] = st + 1; persist(); sfx('level'); renderProg(); toast(up.icon + ' ' + up.name + ' is now ' + (st + 1) + '★!', 'good');
+      });
+    }
+    row.appendChild(ic); row.appendChild(info); row.appendChild(btn); list.appendChild(row);
+  }
+}
+
+/* ============================ SETTINGS ============================ */
+function openSettings() { $('scr-set').classList.remove('hidden'); renderSettings(); }
+function renderSettings() {
+  $('setSound').textContent = SAVE.settings.sound ? '🔊 On' : '🔇 Off';
+  $('setSound').className = 'small ' + (SAVE.settings.sound ? 'btn-green' : '');
+  $('setAnim').textContent = animFull() ? '✨ Full' : '🐢 Reduced';
+  $('setAnim').className = 'small ' + (animFull() ? 'btn-green' : '');
+}
+
+/* ============================ TUTORIAL ============================ */
+const TUT = [
+  { t: 'Welcome, Commander!', d: 'You lead an army of brave marbles. Your Commander wears a GOLDEN HELMET and already has a name. Capture every red enemy base to win!', draw: 'intro' },
+  { t: 'The Map', d: 'Blue bases are yours, red bases are the enemy\'s, grey bases are neutral. Armies roll around as bouncing balls, and your leader\'s name shows under your ball.', draw: 'map' },
+  { t: 'Move Your Army', d: 'Tap a base to send your army there, tap the ground to move, or tap a red ball to chase it. Drag to look around, pinch or use ＋/－ to zoom.', draw: 'move' },
+  { t: 'Lane Battles', d: 'When armies meet, or you reach a base, a lane battle starts! Marbles march on their own and fight whatever is in front of them. Reach the far side to smash the base or camp.', draw: 'lane' },
+  { t: 'Energy & Cards', d: 'Energy ⚡ refills over time. Tap a unit card to summon it: on the map it joins your army, in battle it jumps straight into the lane. Grey cards = not enough energy.', draw: 'cards' },
+  { t: 'Veterans Level Up', d: 'Units earn XP by hitting and defeating enemies. At Level 2 they get a NAME and a 50/50 roll between two weapon styles. Levels 4 and 6 power up that style again!', draw: 'branch' },
+  { t: 'Run Upgrades & Rolls', d: 'Defeat enemies and capture bases to fill the ⭐ Run XP bar. Each level, pick 1 of 3 upgrade cards. Don\'t like them? Spend a 🎲 Roll to reroll all three.', draw: 'cards3' },
+  { t: 'Stars Forever', d: 'After each run you earn 💎 Star Shards. Spend them in Star Upgrades to raise cards from 1★ to 5★ for permanent boosts. If you lose ALL your blue bases, the run ends.', draw: 'stars' }
+];
+let tutIdx = 0, tutReturn = null;
+function openTutorial(ret) { tutIdx = 0; tutReturn = ret || null; $('scr-tut').classList.remove('hidden'); renderTut(); }
+function renderTut() {
+  const s = TUT[tutIdx];
+  $('tutTitle').textContent = s.t; $('tutText').textContent = s.d;
+  const dots = $('tutDots'); dots.innerHTML = ''; TUT.forEach(function (_, i) { const d = document.createElement('i'); if (i === tutIdx) d.className = 'on'; dots.appendChild(d); });
+  $('tPrev').disabled = tutIdx === 0; $('tNext').textContent = tutIdx === TUT.length - 1 ? '✔ Let\'s go!' : 'Next ▶';
+}
+function closeTutorial() {
+  closeOverlay('scr-tut'); SAVE.seenTutorial = true; persist();
+  if (tutReturn) { const f = tutReturn; tutReturn = null; f(); }
+}
+function drawTut() {
+  const c = $('tutCv'); const r = c.getBoundingClientRect(); if (r.width < 10) return;
+  const w = r.width, h = r.height;
+  if (c.width !== Math.round(w * DPR)) { c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); }
+  const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, w, h);
+  const t = globalT, kind = TUT[tutIdx].draw;
+  x.fillStyle = '#3f8f4a'; x.fillRect(0, h * 0.62, w, h * 0.38);
+  const bounce = function (p) { return Math.abs(Math.sin(t * 4 + p)) * 14; };
+  if (kind === 'intro') {
+    drawMarble(x, w / 2, h * 0.5 - bounce(0), 34, { type: 'commander', side: 'player', cmd: true, lvl: 1, facing: 1, t: t });
+    drawMarble(x, w / 2 - 80, h * 0.58 - bounce(1), 22, { type: 'swordsman', side: 'player', lvl: 1, facing: 1, t: t });
+    drawMarble(x, w / 2 + 80, h * 0.58 - bounce(2), 22, { type: 'archer', side: 'player', lvl: 1, facing: 1, t: t });
+    pill(x, '👑 ' + setupCmdName, w / 2, h * 0.88, 14, '#3a2500', '#ffcf3f');
+  } else if (kind === 'map' || kind === 'move') {
+    const bs = [[w * 0.15, h * 0.45, 'player'], [w * 0.5, h * 0.3, 'neutral'], [w * 0.85, h * 0.5, 'enemy']];
+    for (const b of bs) { x.fillStyle = SIDE_COL[b[2]].base; x.beginPath(); x.arc(b[0], b[1], 20, 0, 7); x.fill(); x.strokeStyle = '#000'; x.lineWidth = 2; x.stroke(); x.fillStyle = '#d7ccc8'; x.fillRect(b[0] - 8, b[1] - 14, 16, 16); }
+    const px = kind === 'move' ? lerp(w * 0.2, w * 0.78, (t * 0.2) % 1) : w * 0.3;
+    drawMarble(x, px, h * 0.65 - bounce(0), 18, { type: 'commander', side: 'player', cmd: true, facing: 1, t: t });
+    pill(x, '👑 ' + setupCmdName, px, h * 0.65 + 30, 11, '#fff', 'rgba(13,60,160,.95)');
+    drawMarble(x, w * 0.7, h * 0.72 - bounce(2), 16, { type: 'axeman', side: 'enemy', facing: -1, t: t });
+    if (kind === 'move') { x.fillStyle = '#fff'; x.font = '28px sans-serif'; x.textAlign = 'center'; x.fillText('👆', w * 0.85, h * 0.5 + 34 + Math.sin(t * 6) * 4); }
+  } else if (kind === 'lane') {
+    x.fillStyle = '#c8a873'; x.fillRect(0, h * 0.45, w, h * 0.4);
+    const p = (t * 30) % 60;
+    drawMarble(x, w * 0.25 + p, h * 0.62, 18, { type: 'swordsman', side: 'player', facing: 1, atk: (t * 2) % 1, t: t });
+    drawMarble(x, w * 0.12 + p, h * 0.68, 18, { type: 'archer', side: 'player', facing: 1, t: t });
+    drawMarble(x, w * 0.75 - p, h * 0.62, 18, { type: 'spearman', side: 'enemy', facing: -1, t: t });
+    drawMarble(x, w * 0.88 - p, h * 0.68, 18, { type: 'mage', side: 'enemy', facing: -1, t: t });
+  } else if (kind === 'cards') {
+    const ks = ['swordsman', 'archer', 'knight', 'mage'];
+    ks.forEach(function (k, i) { const cx = w * (0.2 + i * 0.2), cy = h * 0.45; x.fillStyle = i === 3 ? '#555' : '#33407e'; rr(x, cx - 32, cy - 40, 64, 80, 10); x.fill(); x.strokeStyle = '#5263b8'; x.lineWidth = 2; x.stroke();
+      drawMarble(x, cx, cy, 18, { type: k, side: 'player', facing: 1, t: t }); pill(x, '⚡' + CONFIG.units[k].cost, cx - 16, cy - 30, 11, '#fff', i === 3 ? '#777' : '#1aa3ff'); });
+  } else if (kind === 'branch') {
+    drawMarble(x, w * 0.18, h * 0.55, 24, { type: 'swordsman', side: 'player', lvl: 1, facing: 1, t: t });
+    pill(x, 'Lv.1', w * 0.18, h * 0.85, 12, '#fff', 'rgba(0,0,0,.6)');
+    x.fillStyle = '#ffd166'; x.font = 'bold 30px sans-serif'; x.textAlign = 'center'; x.fillText('→', w * 0.36, h * 0.6);
+    drawMarble(x, w * 0.56, h * 0.5, 24, { type: 'swordsman', side: 'player', lvl: 2, branch: 0, facing: 1, atk: (t * 1.5) % 1, t: t });
+    pill(x, 'Dual Swords', w * 0.56, h * 0.85, 12, '#3a2500', '#ffe066');
+    drawMarble(x, w * 0.84, h * 0.5, 24, { type: 'swordsman', side: 'player', lvl: 2, branch: 1, facing: 1, atk: ((t * 1.5) + 0.5) % 1, t: t });
+    pill(x, 'Longsword', w * 0.84, h * 0.85, 12, '#3a2500', '#ffe066');
+    pill(x, '50 / 50', w * 0.7, h * 0.14, 14, '#fff', '#7b3fe0');
+  } else if (kind === 'cards3') {
+    CONFIG.rarities.slice(1).forEach(function (r, i) { const cx = w * (0.22 + i * 0.28), cy = h * 0.48; x.fillStyle = '#26305e'; rr(x, cx - 40, cy - 55, 80, 110, 12); x.fill(); x.strokeStyle = r.color; x.lineWidth = 4; x.stroke();
+      x.font = '28px sans-serif'; x.textAlign = 'center'; x.fillText(['❤️', '⚔️', '🎯'][i], cx, cy - 12); pill(x, r.name, cx, cy + 28, 11, '#111', r.color); });
+  } else {
+    x.fillStyle = '#ffc83d'; for (let i = 0; i < 5; i++) { drawStar(x, w * (0.2 + i * 0.15), h * 0.42 - Math.abs(Math.sin(t * 3 + i)) * 10, 18); }
+    pill(x, '💎 Star Shards', w / 2, h * 0.78, 15, '#062b33', '#8ff3ff');
+  }
+}
+
+/* ============================ INPUT ============================ */
+const ptrs = new Map(); let pinch = null;
+cv.addEventListener('pointerdown', function (e) {
+  initAudio();
+  try { cv.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: false });
+  if (ptrs.size === 2) { const a = Array.from(ptrs.values()); pinch = { d: dist(a[0].x, a[0].y, a[1].x, a[1].y), z: CAM.z }; }
+});
+cv.addEventListener('pointermove', function (e) {
+  const p = ptrs.get(e.pointerId); if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+  if (Math.hypot(p.x - p.sx, p.y - p.sy) > 10) p.moved = true;
+  if (MODAL) return;
+  if (pinch && ptrs.size >= 2 && STATE === 'map') {
+    const a = Array.from(ptrs.values()); const d = dist(a[0].x, a[0].y, a[1].x, a[1].y);
+    const mx = (a[0].x + a[1].x) / 2, my = (a[0].y + a[1].y) / 2;
+    const target = pinch.z * d / Math.max(1, pinch.d); zoomAt(target / CAM.z, mx, my); return;
+  }
+  if (!p.moved) return;
+  if (STATE === 'map') { CAM.x -= dx / CAM.z; CAM.y -= dy / CAM.z; clampCam(); }
+  else if (STATE === 'battle' && BATTLE) { BATTLE.camX -= dx / BATTLE.sc; BATTLE.manualT = 3; }
+});
+function endPtr(e) {
+  const p = ptrs.get(e.pointerId); if (!p) return;
+  ptrs.delete(e.pointerId);
+  const wasPinch = !!pinch; if (ptrs.size < 2) pinch = null;
+  if (!p.moved && !wasPinch && !MODAL && e.type === 'pointerup') handleTap(e.clientX, e.clientY);
+}
+cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', endPtr);
+cv.addEventListener('wheel', function (e) { if (STATE !== 'map' || MODAL) return; e.preventDefault(); zoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX, e.clientY); }, { passive: false });
+function handleTap(sx, sy) {
+  if (STATE !== 'map' || !RUN || RUN.over) return;
+  let best = null, bd = 1e9;
+  for (const b of RUN.bases) {
+    const s = worldToScreen(b.x, b.y); const d = dist(s.x, s.y, sx, sy);
+    const rad = Math.max(CONFIG.map.baseRadius * CAM.z, 16) + 16;
+    if (d < rad && d < bd) { bd = d; best = b; }
+  }
+  if (best) { sendArmyTo(best); return; }
+  for (const en of RUN.enemies) {
+    const s = worldToScreen(en.x, en.y);
+    if (dist(s.x, s.y, sx, sy) < Math.max(22 * CAM.z, 14) + 16) {
+      RUN.army.target = { x: en.x, y: en.y, follow: en.id };
+      toast('⚔️ Chasing the enemy army!'); sfx('click'); return;
+    }
+  }
+  const w = screenToWorld(sx, sy);
+  if (w.x < 0 || w.y < 0 || w.x > RUN.W || w.y > RUN.H) return;
+  RUN.army.target = { x: w.x, y: w.y };
+  RUN.fx.push({ k: 'ring', x: w.x, y: w.y, life: 0.5, max: 0.5, color: '#ffe066', r: 24 });
+  sfx('click');
+}
+window.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+    if (STATE === 'map' || STATE === 'battle') { if (MODAL === 'pause') resumeGame(); else if (!MODAL) pauseGame(); }
+    return;
+  }
+  const n = parseInt(e.key, 10);
+  if (n >= 1 && n <= UNIT_KEYS.length) { initAudio(); trySummon(UNIT_KEYS[n - 1]); return; }
+  if (STATE === 'map' && !MODAL) {
+    if (e.key === '+' || e.key === '=') zoomAt(1.2, CW / 2, CH / 2);
+    if (e.key === '-' || e.key === '_') zoomAt(1 / 1.2, CW / 2, CH / 2);
+  }
+});
+function pauseGame() { if (MODAL || !(STATE === 'map' || STATE === 'battle')) return; MODAL = 'pause'; $('scr-pause').classList.remove('hidden'); }
+function resumeGame() { if (MODAL !== 'pause') return; MODAL = null; closeOverlay('scr-pause'); maybeOpenLevelUp(); }
+
+/* ============================ BUTTONS ============================ */
+function on(id, fn) { $(id).addEventListener('click', function (e) { initAudio(); sfx('click'); fn(e); }); }
+on('mPlay', function () { if (!SAVE.seenTutorial) openTutorial(openSetup); else openSetup(); });
+on('mTut', function () { openTutorial(null); });
+on('mProg', openProg);
+on('mSet', openSettings);
+on('bMinus', function () { setBaseCount(setupBases - 1); });
+on('bPlus', function () { setBaseCount(setupBases + 1); });
+$('bRange').addEventListener('input', function () { setBaseCount(parseInt($('bRange').value, 10)); });
+on('cmdRoll', function () { let n = setupCmdName; while (n === setupCmdName) n = pick(CONFIG.commander.names); setupCmdName = n; $('cmdName').textContent = n; });
+on('sBack', function () { STATE = 'menu'; showOnly('scr-menu'); renderMenu(); });
+on('sNewMap', function () { setBaseCount(setupBases, true); });
+on('sStart', function () { startRun(PREVIEW && PREVIEW.n === setupBases ? PREVIEW : genMap(setupBases), setupCmdName); PREVIEW = null; });
+on('tPrev', function () { if (tutIdx > 0) { tutIdx--; renderTut(); } });
+on('tNext', function () { if (tutIdx < TUT.length - 1) { tutIdx++; renderTut(); } else closeTutorial(); });
+on('tSkip', closeTutorial);
+on('setSound', function () { SAVE.settings.sound = !SAVE.settings.sound; persist(); renderSettings(); });
+on('setAnim', function () { SAVE.settings.anim = animFull() ? 'reduced' : 'full'; persist(); renderSettings(); });
+on('setReset', function () {
+  confirmBox('Erase ALL Star Shards, star ranks and stats? This cannot be undone.', function () {
+    const keep = SAVE.settings; SAVE = defaultSave(); SAVE.settings = keep; SAVE.seenTutorial = true; persist(); renderMenu(); toast('Save data reset.', 'good');
+  });
+});
+on('setBack', function () { closeOverlay('scr-set'); renderMenu(); });
+on('progBack', function () { closeOverlay('scr-prog'); renderMenu(); });
+on('btnPause', pauseGame);
+on('pResume', resumeGame);
+on('pSet', openSettings);
+on('pTut', function () { openTutorial(null); });
+on('pQuit', function () { confirmBox('Abandon this run? It will count as a defeat (you still earn some Star Shards).', function () { endRun(false, true); }); });
+on('btnSpeed', function () { speedMult = speedMult === 1 ? 2 : 1; $('btnSpeed').textContent = '⏩ ' + speedMult + 'x'; });
+on('btnRetreat', retreat);
+on('btnReroll', doReroll);
+on('resOk', closeBattleResult);
+on('sumProg', openProg);
+on('sumAgain', function () { RUN = null; openSetup(); });
+on('sumMenu', function () { RUN = null; STATE = 'menu'; showOnly('scr-menu'); renderMenu(); });
+on('cfYes', function () { closeOverlay('scr-confirm'); const f = confirmCb; confirmCb = null; if (f) f(); });
+on('cfNo', function () { closeOverlay('scr-confirm'); confirmCb = null; });
+on('hintX', function () { setHint(null); SAVE.seenHints = true; persist(); });
+on('zIn', function () { const v = viewRect(); zoomAt(1.25, v.x + v.w / 2, v.y + v.h / 2); });
+on('zOut', function () { const v = viewRect(); zoomAt(1 / 1.25, v.x + v.w / 2, v.y + v.h / 2); });
+on('zFit', function () { fitCamera(false); });
+on('zHome', function () { CAM.x = RUN.army.x; CAM.y = RUN.army.y; CAM.z = Math.max(CAM.z, 0.6); clampCam(); });
+function renderMenu() {
+  const s = SAVE.stats;
+  $('menuStats').textContent = '💎 ' + SAVE.shards + ' Star Shards  •  Runs: ' + s.runs + '  •  Wins: ' + s.wins + '  •  Best run level: ' + s.bestRunLevel;
+}
+
+/* ============================ MAIN LOOP ============================ */
+function resize() {
+  DPR = Math.min(2, window.devicePixelRatio || 1); CW = window.innerWidth; CH = window.innerHeight;
+  cv.width = Math.round(CW * DPR); cv.height = Math.round(CH * DPR);
+  positionFloaters();
+  if (STATE === 'setup' && PREVIEW) drawPreview();
+  if (RUN && STATE === 'map') clampCam();
+}
+window.addEventListener('resize', resize);
+let lastTs = 0;
+function frame(ts) {
+  const dt = Math.min(0.05, Math.max(0, (ts - (lastTs || ts)) / 1000)); lastTs = ts; globalT += dt;
+  try {
+    if (!MODAL && RUN && !RUN.over && (STATE === 'map' || STATE === 'battle')) {
+      let rem = dt * speedMult * debugScale;
+      while (rem > 0.0001) {
+        const s = Math.min(0.05, rem); rem -= s;
+        if (STATE === 'map') mapUpdate(s); else if (STATE === 'battle' && BATTLE) battleUpdate(s);
+        if (MODAL || !RUN || RUN.over) break;
+      }
+    }
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    if (STATE === 'map' && RUN) renderMap();
+    else if (STATE === 'battle' && BATTLE) renderBattle();
+    else renderMenuBg(dt);
+    if (fade > 0) { ctx.fillStyle = 'rgba(8,12,30,' + fade + ')'; ctx.fillRect(0, 0, CW, CH); fade = Math.max(0, fade - dt * 3); }
+    if (STATE === 'map' || STATE === 'battle') { updateHud(); updateTray(); positionFloaters(); }
+    if (!$('scr-tut').classList.contains('hidden')) drawTut();
+  } catch (err) { console.error(err); }
+  requestAnimationFrame(frame);
+}
+
+/* ============================ TEST HOOKS ============================
+   Used by automated tests only (not shown in the game). */
+window.MC = {
+  get state() { return STATE; }, get modal() { return MODAL; }, get run() { return RUN; }, get battle() { return BATTLE; },
+  get save() { return SAVE; }, get cam() { return CAM; }, CONFIG: CONFIG,
+  setTimeScale: function (s) { debugScale = s; },
+  summon: trySummon, sendTo: function (id) { sendArmyTo(RUN.bases[id]); }, pick: chooseUpgrade, reroll: doReroll,
+  giveRunXp: addRunXp, worldToScreen: worldToScreen, leader: function () { return RUN ? leaderLabel(armyLeader(RUN.army.units)) : null; },
+  closeResult: closeBattleResult, saveWasReset: function () { return saveWasReset; }, genMap: genMap, makeRec: makeRec, levelUpRec: levelUpRec
+};
+
+/* ============================ START ============================ */
+loadSave();
+resize();
+renderMenu();
+if (saveWasReset) setTimeout(function () { toast('⚠️ Saved data was damaged, so it was safely reset.', 'bad'); }, 300);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
