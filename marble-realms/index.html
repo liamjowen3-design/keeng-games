@@ -2000,7 +2000,7 @@ Hooks.toast = function (t) {
 
 /* ---------- HUD ---------- */
 let uiT = 0, lastLogVer = -1;
-function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&amp;quot;' }[c]; }); }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&amp;amp;quot;' }[c]; }); }
 function updateHud(force) {
   if (!S) return;
   $('roundLbl').textContent = S.phase === 'result' ? 'Final \u00b7 ' + S.completed + ' rounds' : 'Round ' + S.round;
