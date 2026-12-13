@@ -99,18 +99,16 @@ ol.elim{font-size:13px;color:#4a3a22}
 <div id="tutorial" class="modal">
   <div class="card">
     <h2>&#128065; Welcome to Marble Realms</h2>
-    <p class="big">This is a spectator-only simulation. Nobody controls anything here: you just sit back and watch!</p>
+    <p class="big">This is a hands-off simulation. Nobody controls the marbles: you just watch the kingdoms fight it out!</p>
     <ul>
-      <li><b>Kingdoms:</b> 2 to 16 color kingdoms, each ruled by a King or Queen in a square castle. The number inside a castle or town is how many marbles are waiting there.</li>
-      <li><b>Army balls:</b> each army is a bouncing ball. Enemy balls that bump start a battle. <b>Allied</b> balls just bounce off each other: <b>CAN'T FIGHT</b>!</li>
-      <li><b>Spawning:</b> every <b>3 seconds</b> each castle and each settled town makes <b>+1 marble</b>. When an army bounces on its own castle or town it takes <b>50%</b> of the marbles there.</li>
-      <li><b>Towns:</b> grey towns are neutral (4 to 6 defenders). Win the town and the King drops through the <b>Town Decision Plinko</b>: Settle, Raid, Plunder, Rest or Betrayal! Settled towns grow your territory and spawn marbles. Some towns add special spawners (archers, berserkers...).</li>
-      <li><b>Taverns:</b> bump the yellow tavern to recruit a random unit instantly.</li>
-      <li><b>Bandits &amp; monsters:</b> bandit camps, the Necromancer (raises skeletons), the Reaper (steals health) and the Timekeeper (rewinds its health) roam the map. Beat them for an <b>Upgrade Plinko</b>.</li>
-      <li><b>Upgrades</b> are for the whole kingdom: Health +200, Sharp, Regen, Giant, Lightning, Speed, Spawner, Muster, Kingsguards and Election.</li>
-      <li><b>Battles</b> happen in six places: River Crossing, Forest Glade, Snow &amp; Ice, Canyon, Town Plaza and Castle Siege. Weapons hit harder the faster they swing.</li>
-      <li><b>Heroes:</b> marbles earn XP (purple numbers). At level 1 they get a hero name, and the number inside the marble is their level. If the King falls, the Prince is crowned.</li>
-      <li><b>No time limit:</b> battles go on until a whole team is defeated. Alliances always break in the end, so there is always one winner, followed by the full war stats.</li>
+      <li><b>Kingdoms:</b> 2 to 12 color kingdoms, each with a <b>City</b> (big square castle) ruled by a named <b>King</b> with a gold crown, gold shield and short royal sword. More kingdoms make a bigger map. If a kingdom's city falls, that kingdom is out and its marbles vanish.</li>
+      <li><b>Armies:</b> each army is a bouncing ball with its King's (or best marble's) name under it. Enemy balls that bump start a battle.</li>
+      <li><b>Map places:</b> Towns (one unit type each), Metropolises (merged towns), Ragnar&ouml;k Temples (special events), Forests, Roads, Rivers, Mountains, Bandit Hideouts and Graveyards. Where a fight happens picks its <b>terrain</b>: Castle, Village, Forest, Field, Road, River Crossing or Mountain Pass.</li>
+      <li><b>Battles:</b> faceless marbles with 31 unit types (Archers, Footmen, Monks, Mages, Samurai, Bards and more) spawn on their side, roll toward the enemy and fight. A marble that slips past everyone hits the enemy outpost and damages their city.</li>
+      <li><b>Levels:</b> marbles earn EXP from damage and knockouts. The level shows inside the marble. At Level 2 or 3 a marble gets its own name. A King's sword grows at Level 4. If the King falls, the Prince takes the crown.</li>
+      <li><b>Lottery board:</b> a marble drops through pins onto 4 cards at the start of the war, for periodic Kingdom Decisions, after conquering a town, and after beating bandits or monsters. The gold dotted line shows the path it took.</li>
+      <li><b>Bandits &amp; monsters:</b> bandit camps pop up at hideouts (some roam!). The marble that destroys a camp wins a prize. Reapers rise from graveyards; the Necromancer raises skeletons.</li>
+      <li><b>No time limit:</b> the war goes on until one kingdom is left. Then you get the <b>Simulation Result</b> with full stats.</li>
     </ul>
     <p class="muted">Pause, speed (0.5x / 1x / 2x / 4x) and sound only change how you watch. They never change what happens.</p>
     <div class="btns"><button id="tutStart" class="go">&#9654; Start Watching</button></div>
@@ -128,7 +126,7 @@ ol.elim{font-size:13px;color:#4a3a22}
 
 <div id="result" class="modal hidden">
   <div class="card stats">
-    <h2>&#127942; War Over: Final Stats</h2>
+    <h2>&#127942; Simulation Result</h2>
     <h3 id="resTitle"></h3>
     <div id="resBody"></div>
     <div class="btns"><button id="resAgain">&#9654; Watch Again (same size)</button><button id="resNew" class="huge">&#10227; New Sim</button></div>
@@ -136,6 +134,320 @@ ol.elim{font-size:13px;color:#4a3a22}
 </div>
 
 <script>
+/* =====================================================================
+   MARBLE REALMS v6 - MR_DATA: THE ONE EASY-TO-EDIT DATA FILE
+   ---------------------------------------------------------------------
+   Everything that shapes the simulation lives here: base counts, map
+   size, event timers, round difficulty, every unit's stats, level
+   progressions, 50/50 weapon branches, terrains and all lottery pools.
+   HOW TO EDIT: change a number or a word, save, reload the page. Done!
+   (Keep the commas and brackets where they are.)
+   ===================================================================== */
+const MR_DATA = {
+
+  /* ---------- 1. BASES: how many kingdoms a war starts with ---------- */
+  bases: { min: 2, max: 12, pickList: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] },
+
+  /* ---------- 2. WORLD MAP SCALING: more bases = a bigger map ---------- */
+  map: {
+    widthBase: 1300, widthPerBase: 220,   // map width = widthBase + widthPerBase x bases
+    aspect: 0.62,                         // map height = width x aspect
+    objScalePerBase: 0.06,                // castles/towns grow a little on big maps
+    townsPerBase: 1.5, townsMin: 3, townsMax: 18,   // towns (each produces ONE unit type)
+    tavernsPerBase: 0.4, tavernsMin: 1, tavernsMax: 6,
+    forestsPerBase: 3, mountainsPerBase: 1.2,       // landmarks
+    graveyardsPerBase: 0.35, graveyardsMin: 1,      // Reapers rise from graveyards
+    hideoutsPerBase: 0.4, hideoutsMin: 1,           // bandit camps spawn at hideouts
+    metropolisMergeRadius: 380                      // towns this close get merged into a Metropolis
+  },
+
+  /* ---------- 3. EVENT FREQUENCIES (seconds of simulation time) ---------- */
+  events: {
+    castleSpawnSec: 3,          // every castle + settled town makes +1 marble this often
+    ownCastlePickup: 0.5,       // bouncing on your own castle/town takes 50% of the marbles there
+    campFirstSec: 25, campEverySec: 40, campMax: 2, roamingTribeChance: 0.5,
+    bossFirstSec: 80, bossEverySec: 75, bossMax: 2,  // Necromancer / Reaper / Timekeeper roam
+    periodicLotterySec: 95,     // each kingdom gets a "Kingdom Decision" lottery about this often
+    periodicScaleAbove: 4,      // with more kingdoms than this, decisions come slower (so the map isn't always paused)
+    milestoneEveryBattles: 5,   // winner of every 5th battle earns a lottery draw
+    allianceEverySec: 18,
+    retreatHpFrac: 0.22,        // low-level marbles below this health try to retreat (unless a King/Prince/Captain lives)
+    retreatMaxLevel: 1
+  },
+
+  /* ---------- 4. ROUND DIFFICULTY ---------- */
+  difficulty: {
+    baseHp: 3700, gateHp: 420, campHp: 260, campHpPerRound: 10,
+    frenzy: { startSec: 12, perSec: 0.1, max: 15 },   // long battles get more and more dangerous (no time limit!)
+    banditLevelPerRounds: 8,                          // camp bandits gain +1 level every 8 battles
+    // what castles (cities) produce, and from which battle number each type unlocks
+    cityUnits: { swordsman: 7, archer: 3, spearman: 3, shield: 2, axeman: 1, mage: 1, berserker: 2, knight: 1, farmer: 2, monk: 1, captain: 1, crossbowman: 1, longswordsman: 1 },
+    unlockAt: { swordsman: 0, archer: 0, spearman: 0, shield: 0, farmer: 0, axeman: 2, berserker: 2, mage: 3, knight: 4, monk: 4, captain: 3, crossbowman: 5, longswordsman: 5 },
+    // each town produces ONE of these types
+    townTypes: ['spearman', 'archer', 'axeman', 'berserker', 'shield', 'knight', 'farmer'],
+    neutralTownDefenders: ['villager', 'villager', 'farmer', 'archer', 'spearman'], neutralTownLeader: 'mayor'
+  },
+
+  /* ---------- 5. MARBLE STATS (31 unit types) ----------
+     hp = health, dmg = base damage (wiki-style), cd = seconds between hits,
+     speed = movement, reach = weapon length, armor = 0..0.7 damage cut,
+     radius = body size, spin = weapon spin speed,
+     shoot = ranged attack { every: seconds, range, mult: x damage, kind, count, aoe, homing } */
+  units: {
+    commander:     { name: 'King',          hp: 100, dmg: 90,  cd: 0.80, speed: 150, reach: 9,  armor: 0.25, radius: 17,   spin: 3.0, style: 'Golden crown, golden shield, short royal sword (longer at Lv.4). Stays near corners and calls defenders.' },
+    prince:        { name: 'Prince',        hp: 100, dmg: 90,  cd: 0.70, speed: 160, reach: 16, armor: 0.15, radius: 15,   spin: 2.4, style: 'Golden helmet + sword, golden shield at Lv.2. Crowned if the King falls.' },
+    kingsguard:    { name: 'Kingsguard',    hp: 100, dmg: 95,  cd: 0.85, speed: 150, reach: 24, armor: 0.15, radius: 15,   spin: 2.6, style: 'Spiked helmet + halberd. Sticks close to the King.' },
+    captain:       { name: 'Captain',       hp: 100, dmg: 90,  cd: 0.65, speed: 165, reach: 18, armor: 0.15, radius: 14,   spin: 2.6, style: 'Orders a CHARGE! Shield: wood, then steel, then gold.' },
+    knight:        { name: 'Knight',        hp: 100, dmg: 80,  cd: 0.85, speed: 175, reach: 17, armor: 0.25, radius: 16,   spin: 2.4, style: 'Sword + steel shield, temporary health shield every few seconds.' },
+    berserker:     { name: 'Berserker',     hp: 100, dmg: 80,  cd: 0.60, speed: 185, reach: 14, armor: 0,    radius: 14,   spin: 4.0, style: 'Dual axes + horned helmet. Rapid spin at Lv.4. Very strong.' },
+    axeman:        { name: 'Hammerman',     hp: 150, dmg: 110, cd: 1.15, speed: 130, reach: 15, armor: 0.05, radius: 16,   spin: 1.8, style: 'Big hammer with splash damage. Hammer grows.' },
+    swordsman:     { name: 'Fighter',       hp: 100, dmg: 85,  cd: 0.50, speed: 195, reach: 14, armor: 0,    radius: 12,   spin: 3.4, style: 'Basic sword. Copper, steel, then spiky helmet. Extra dagger at Lv.3.' },
+    spearman:      { name: 'Spearman',      hp: 100, dmg: 95,  cd: 0.75, speed: 165, reach: 24, armor: 0,    radius: 12.5, spin: 2.0, style: 'Spear that keeps getting longer. Helmet, then a small shield.' },
+    archer:        { name: 'Archer',        hp: 100, dmg: 60,  cd: 0.85, speed: 165, reach: 7,  armor: 0,    radius: 11,   spin: 1.6, range: 240, shoot: { every: 1.8, range: 300, mult: 0.6, kind: 'arrow', count: 1 }, style: 'Shoots from range, knife up close. Better aim, dodge, multishot.' },
+    monk:          { name: 'Monk',          hp: 100, dmg: 60,  cd: 1.00, speed: 145, reach: 10, armor: 0,    radius: 12,   spin: 1.6, range: 60, style: 'Book. Heals allies, converts badly hurt enemies.' },
+    mage:          { name: 'Mage',          hp: 100, dmg: 70,  cd: 1.25, speed: 140, reach: 12, armor: 0,    radius: 12,   spin: 1.6, range: 70, shoot: { every: 2.2, range: 260, mult: 0.65, kind: 'missile', count: 1 }, style: 'Wand. Magic missiles, fireballs at Lv.3, pushes enemies away.' },
+    lumberjack:    { name: 'Lumberjack',    hp: 100, dmg: 75,  cd: 0.90, speed: 155, reach: 20, armor: 0,    radius: 13,   spin: 2.2, style: 'Long axe + fur hat. Erratic chops and sudden charges.' },
+    farmer:        { name: 'Farmer',        hp: 100, dmg: 45,  cd: 0.80, speed: 160, reach: 20, armor: 0,    radius: 11,   spin: 2.0, style: 'Pitchfork sticks and makes enemies bleed. Sickle at Lv.3.' },
+    necromancer:   { name: 'Necromancer',   hp: 900, dmg: 70,  cd: 0.90, speed: 120, reach: 16, armor: 0.10, radius: 22,   spin: 1.8, shoot: { every: 2.5, range: 280, mult: 0.6, kind: 'skull', count: 1, homing: 1.5 }, style: 'Staff + skull helmet. Skull bolts. Raises the fallen as Skeletons.' },
+    longswordsman: { name: 'Longswordsman', hp: 100, dmg: 90,  cd: 0.80, speed: 150, reach: 26, armor: 0.20, radius: 13,   spin: 2.2, style: 'Very long sword that grows every level. Armored, no shield.' },
+    shield:        { name: 'Footman',       hp: 100, dmg: 80,  cd: 0.85, speed: 120, reach: 9,  armor: 0.35, radius: 15,   spin: 1.4, style: 'Sword + wooden shield that covers more each level. Shields can break!' },
+    yokesman:      { name: 'Yokesman',      hp: 100, dmg: 40,  cd: 1.00, speed: 140, reach: 12, armor: 0,    radius: 13,   spin: 2.8, shoot: { every: 2.6, range: 180, mult: 0.55, kind: 'water', count: 1, aoe: 48 }, style: 'Yoke with buckets. Spins and splashes water on groups.' },
+    bard:          { name: 'Bard',          hp: 100, dmg: 35,  cd: 0.80, speed: 150, reach: 10, armor: 0,    radius: 12,   spin: 2.0, shoot: { every: 1.6, range: 280, mult: 0.6, kind: 'note', count: 1, homing: 4 }, style: 'Pipa. Shoots homing music notes, bonks with it up close.' },
+    mayor:         { name: 'Mayor',         hp: 100, dmg: 90,  cd: 0.80, speed: 140, reach: 13, armor: 0.10, radius: 13,   spin: 2.2, style: 'Top hat + shortsword. Spawns Villagers and shouts ATTACK!' },
+    crossbowman:   { name: 'Crossbowman',   hp: 100, dmg: 50,  cd: 0.90, speed: 150, reach: 7,  armor: 0.05, radius: 12,   spin: 1.6, shoot: { every: 2.3, range: 340, mult: 1.3, kind: 'bolt', count: 1, lead: true }, style: 'Heavy bolts, aims ahead of moving targets and keeps its distance.' },
+    banditKing:    { name: 'Bandit King',   hp: 250, dmg: 95,  cd: 0.75, speed: 140, reach: 20, armor: 0.15, radius: 20,   spin: 2.6, style: 'Huge double-bladed axe, sideways crown. Spins rapidly. Leads big bandit gangs.' },
+    banditCaptain: { name: 'Bandit Captain', hp: 175, dmg: 80, cd: 0.75, speed: 150, reach: 18, armor: 0.10, radius: 18,   spin: 2.4, style: 'Large axe + bandit helmet. Dagger at Lv.3. Spins rapidly.' },
+    bandit:        { name: 'Bandit',        hp: 100, dmg: 110, cd: 0.80, speed: 150, reach: 10, armor: 0,    radius: 12,   spin: 2.6, style: 'Single-bladed axe. Leather helmet and dagger later. Spins.' },
+    knifer:        { name: 'Knifer',        hp: 75,  dmg: 80,  cd: 0.40, speed: 205, reach: 7,  armor: 0,    radius: 10,   spin: 3.6, shoot: { every: 2.2, range: 210, mult: 0.45, kind: 'knife', count: 1 }, style: 'Small and fast. Throws knives, volleys at Lv.4.' },
+    reaper:        { name: 'Reaper',        hp: 850, dmg: 50,  cd: 0.70, speed: 135, reach: 34, armor: 0.05, radius: 22,   spin: 2.8, style: 'Scythe cuts through shields and armor. Steals 20% of current health.' },
+    skeleton:      { name: 'Skeleton',      hp: 100, dmg: 30,  cd: 0.70, speed: 160, reach: 3,  armor: 0,    radius: 11,   spin: 2.6, style: 'Bone-white marble. Unarmed at first, then a sword and helmets.' },
+    villager:      { name: 'Villager',      hp: 100, dmg: 50,  cd: 0.80, speed: 160, reach: 14, armor: 0,    radius: 11.5, spin: 2.6, style: 'A stick that becomes a glaive. Weak but can spin.' },
+    samurai:       { name: 'Samurai',       hp: 100, dmg: 95,  cd: 0.55, speed: 185, reach: 18, armor: 0.10, radius: 12.5, spin: 3.4, style: 'Katana + crested helmet. Second blade and rapid spin later.' },
+    ragnaror:      { name: 'Ragnaror',      hp: 300, dmg: 55,  cd: 0.90, speed: 130, reach: 14, armor: 0.05, radius: 15,   spin: 1.8, shoot: { every: 2.4, range: 260, mult: 0.55, kind: 'skull', count: 1, homing: 1.2 }, style: 'Staff with skull bolts. A weaker Necromancer cousin.' },
+    timekeeper:    { name: 'Timekeeper',    hp: 880, dmg: 25,  cd: 0.25, speed: 125, reach: 40, armor: 0.10, radius: 22,   spin: 3.2, style: 'Time chain. Fast, low damage. Erases summoned legends instantly.' }
+  },
+  kingSwordGrowAtLevel: 4, kingSwordGrowth: 14,   // the King's short royal sword gets +14 reach at Lv.4
+
+  /* ---------- 6. LEVELING ---------- */
+  leveling: {
+    xpForLevel: [0, 0, 3.5, 9, 17, 28, 42, 60, 82, 110, 145, 190],  // internal: index 1 = Level 0, index 11 = Level X (10)
+    ascendedExtraXpPerLevel: 60,  // with Ascension, levels keep going past X
+    xpPerDamage: 0.025, xpPerKill: 1.5,
+    nameAtLevels: [2, 3],         // a marble gets its hero name at Level 2 or 3 (50/50)
+    branchAtLevel: 2,             // the 50/50 weapon style is chosen at Level 2
+    hpPerLevel: 0.12              // +12% health per level (damage grows x1.15 per level)
+  },
+
+  /* ---------- 7. LEVEL PROGRESSIONS: what changes at each level ----------
+     lv = level, look = picture change, plus optional stat changes */
+  progressions: {
+    commander:     [{ lv: 4, look: 'longSword', text: 'Royal sword grows longer' }, { lv: 6, look: 'bigCrown', armorAdd: 0.05, text: 'Bigger crown' }],
+    prince:        [{ lv: 2, look: 'goldShield', armorAdd: 0.08, text: 'Golden shield' }, { lv: 5, reachAdd: 4, text: 'Longer sword' }],
+    kingsguard:    [{ lv: 3, look: 'spin', text: 'Spins now and then' }, { lv: 5, look: 'goldHalberd', reachAdd: 5, text: 'Golden halberd + new helmet' }],
+    captain:       [{ lv: 2, look: 'woodShield', armorAdd: 0.05, text: 'Wooden shield' }, { lv: 4, look: 'steelShield', armorAdd: 0.05, reachAdd: 3, text: 'Steel shield, longer sword' }, { lv: 6, look: 'goldShield', armorAdd: 0.05, reachAdd: 3, text: 'Golden shield' }],
+    knight:        [{ lv: 4, look: 'bigShield', armorAdd: 0.05, text: 'Shield grows' }, { lv: 6, reachAdd: 6, text: 'Longer sword' }],
+    berserker:     [{ lv: 3, look: 'doubleAxes', dmgMult: 1.1, text: 'Double-bladed axes' }, { lv: 4, look: 'rapidSpin', text: 'Rapid spin ability' }],
+    axeman:        [{ lv: 2, reachAdd: 3, text: 'Bigger hammer' }, { lv: 3, look: 'helmet', armorAdd: 0.05, text: 'Helmet' }, { lv: 4, look: 'spin', reachAdd: 3, text: 'Can spin' }],
+    swordsman:     [{ lv: 2, look: 'copperHelmet', armorAdd: 0.03, text: 'Copper helmet' }, { lv: 3, look: 'dagger', text: 'Extra dagger' }, { lv: 4, look: 'steelHelmet', armorAdd: 0.04, text: 'Steel helmet' }, { lv: 5, look: 'spin', text: 'Learns to spin' }, { lv: 6, look: 'spikyHelmet', armorAdd: 0.03, text: 'Spiky helmet' }],
+    spearman:      [{ lv: 1, reachAdd: 3, text: 'Longer spear' }, { lv: 2, look: 'helmet', reachAdd: 3, text: 'Helmet' }, { lv: 4, look: 'smallShield', armorAdd: 0.08, reachAdd: 3, text: 'Small shield' }],
+    archer:        [{ lv: 2, look: 'betterAim', text: 'Better aim (leads targets)' }, { lv: 3, look: 'dodge', text: 'Dodges 20% of shots' }, { lv: 5, look: 'multishot', text: 'Multishot (3 small arrows)' }],
+    monk:          [{ lv: 3, look: 'betterHat', hpMult: 1.1, text: 'Better hat' }, { lv: 5, look: 'twoBooks', text: 'Extra book' }],
+    mage:          [{ lv: 3, look: 'fireball', text: 'Fireballs' }, { lv: 5, look: 'sword', dmgMult: 1.1, text: 'Gains a sword' }],
+    lumberjack:    [{ lv: 3, reachAdd: 4, text: 'Longer axe' }, { lv: 5, look: 'bearskin', armorAdd: 0.05, text: 'Bearskin hat' }],
+    farmer:        [{ lv: 3, look: 'sickle', text: 'Sickle' }, { lv: 5, reachAdd: 4, text: 'Longer pitchfork' }],
+    necromancer:   [{ lv: 3, text: 'Raises skeletons faster' }],
+    longswordsman: [{ lv: 1, reachAdd: 2 }, { lv: 2, reachAdd: 2 }, { lv: 3, reachAdd: 2, text: 'Sword grows every level' }, { lv: 4, reachAdd: 2 }, { lv: 5, reachAdd: 2 }, { lv: 6, reachAdd: 2 }],
+    shield:        [{ lv: 2, look: 'wideShield', armorAdd: 0.03, text: 'Shield covers more' }, { lv: 4, look: 'widerShield', armorAdd: 0.03, text: 'Shield covers even more' }],
+    yokesman:      [{ lv: 3, look: 'bucketHelmet', armorAdd: 0.05, text: 'Bucket helmet' }],
+    bard:          [{ lv: 3, text: 'Faster notes' , cdMult: 0.9 }],
+    mayor:         [{ lv: 3, look: 'goldShield', armorAdd: 0.08, text: 'Golden shield' }, { lv: 5, look: 'helmet', armorAdd: 0.05, text: 'Helmet' }],
+    crossbowman:   [{ lv: 3, dmgMult: 1.1, text: 'Heavier bolts' }],
+    banditKing:    [{ lv: 3, look: 'goldShield', armorAdd: 0.08, text: 'Golden shield' }],
+    banditCaptain: [{ lv: 3, look: 'dagger', text: 'Dagger' }],
+    bandit:        [{ lv: 2, look: 'leatherHelmet', armorAdd: 0.04, text: 'Leather helmet' }, { lv: 3, look: 'dagger', text: 'Dagger' }],
+    knifer:        [{ lv: 2, look: 'twoDaggers', text: 'Second dagger' }, { lv: 4, look: 'hat', text: 'Hat + knife volleys' }],
+    reaper:        [],
+    skeleton:      [{ lv: 2, look: 'sword', reachAdd: 11, dmgMult: 1.6, text: 'Picks up a sword' }, { lv: 4, look: 'helmet', armorAdd: 0.05, text: 'Helmet' }],
+    villager:      [{ lv: 3, look: 'glaive', reachAdd: 5, dmgMult: 1.2, text: 'Stick becomes a glaive' }],
+    samurai:       [{ lv: 3, look: 'twoBlades', text: 'Second blade' }, { lv: 4, look: 'rapidSpin', text: 'Rapid spin' }],
+    ragnaror:      [],
+    timekeeper:    []
+  },
+  // spin abilities: kick the spin speed up every few seconds (from the level shown, or always)
+  spinAbilities: { commander: { from: 0, every: 2.0, to: 6 }, kingsguard: { from: 3, every: 5, to: 8 }, berserker: { from: 4, every: 4, to: 13 }, axeman: { from: 4, every: 6, to: 7 },
+    swordsman: { from: 5, every: 6, to: 9 }, samurai: { from: 4, every: 4, to: 13 }, banditKing: { from: 0, every: 3.5, to: 12 }, banditCaptain: { from: 0, every: 4, to: 10 },
+    bandit: { from: 0, every: 6, to: 8 }, villager: { from: 0, every: 7, to: 7 }, yokesman: { from: 0, every: 5, to: 8 } },
+
+  /* ---------- 8. 50/50 WEAPON STYLES (chosen at Level 2) ---------- */
+  branches: {
+    swordsman:     { A: { name: 'Dual Swords', cdMult: 0.75 }, B: { name: 'Longer Sword', reachAdd: 7, dmgMult: 1.15 } },
+    longswordsman: { A: { name: 'Greatsword', dmgMult: 1.25 }, B: { name: 'Extra-Long Blade', reachAdd: 8 } },
+    samurai:       { A: { name: 'Swift Katana', cdMult: 0.8 }, B: { name: 'Heavy Nodachi', reachAdd: 6, dmgMult: 1.1 } },
+    villager:      { A: { name: 'Long Stick', reachAdd: 5 }, B: { name: 'Sturdy Stick', hpMult: 1.15 } },
+    skeleton:      { A: { name: 'Bone Club', dmgMult: 1.2 }, B: { name: 'Rusty Shield', armorAdd: 0.1 } },
+    crossbowman:   { A: { name: 'Heavy Crossbow', dmgMult: 1.2 }, B: { name: 'Quick Crossbow', cdMult: 0.8 } },
+    bard:          { A: { name: 'Loud Pipa', dmgMult: 1.2 }, B: { name: 'Quick Tunes', cdMult: 0.8 } },
+    yokesman:      { A: { name: 'Bigger Buckets', dmgMult: 1.2 }, B: { name: 'Quick Splash', cdMult: 0.8 } },
+    bandit:        { A: { name: 'Twin Axes', cdMult: 0.8 }, B: { name: 'Big Axe', dmgMult: 1.2 } },
+    knifer:        { A: { name: 'Sharper Knives', dmgMult: 1.2 }, B: { name: 'Quick Hands', cdMult: 0.8 } }
+  },
+
+  /* ---------- 9. NAMES (all original) ---------- */
+  kingNames: ['Allegro', 'Bramblewick', 'Cindervale', 'Dusktail', 'Emberly', 'Fizzwick', 'Glimmerfox', 'Hollowmere', 'Ironpetal', 'Jasperion', 'Kettleby', 'Lunaria',
+    'Mossbeard', 'Nimbleton', 'Oakhaven', 'Pebblestorm', 'Quartzwing', 'Rustvane', 'Saltybun', 'Thistledown', 'Umbervale', 'Velvetpaw', 'Wobbleton', 'Yarrowind', 'Zestrum'],
+  // legendary heroes "from previous episodes" (Summon Hero lottery). level = level cap when summoned
+  legends: [
+    { name: 'Sir Pebblesworth', cls: 'knight', level: 5 }, { name: 'Lady Quillon', cls: 'archer', level: 5 }, { name: 'Old Rattlecap', cls: 'axeman', level: 5 },
+    { name: 'Mira Swiftmarble', cls: 'samurai', level: 5 }, { name: 'Baron Ironroll', cls: 'longswordsman', level: 5 }, { name: 'Tessa Thornbow', cls: 'crossbowman', level: 5 },
+    { name: 'Gus the Grinder', cls: 'berserker', level: 5 }, { name: 'Wren of the Hollow', cls: 'mage', level: 5 }, { name: 'Brother Tumble', cls: 'monk', level: 5 },
+    { name: 'Pipwick the Loud', cls: 'bard', level: 5 }
+  ],
+  grandLegend: { name: 'Grimbold the Unbroken', cls: 'axeman', level: 8, giant: 0.35 },   // "Summon Grimbold" lottery result
+
+  /* ---------- 10. TERRAINS: which battle map is used where ---------- */
+  terrains: {
+    castle:   { name: 'Castle',        from: 'City or Metropolis',             look: 'walls, a gate/entrance and an open throne courtyard' },
+    town:     { name: 'Village',       from: 'Town',                           look: 'cobblestones, houses and barricades' },
+    forest:   { name: 'Forest',        from: 'near a Forest',                  look: 'tree trunks you bounce off' },
+    field:    { name: 'Field',         from: 'open land, Bandit Camps, Graveyards, Ragnarök Temple', look: 'wide open grass' },
+    road:     { name: 'Road',          from: 'on a Road',                      look: 'a walled path with barriers' },
+    river:    { name: 'River Crossing', from: 'near the River (Road/River map)', look: 'a shallow crossing with lily pads and rocks' },
+    mountain: { name: 'Mountain Pass', from: 'near Mountains',                 look: 'a narrow passage between big rocks' }
+  },
+  terrainDistances: { mountain: 140, forest: 110, river: 120, road: 45, landmark: 120 },   // how close (map units) a battle must be to a landmark
+
+  /* ---------- 11. BANDIT CAMPS ---------- */
+  bandits: {
+    kingAtCount: 6,
+    // the marble that destroys a camp: 50% chance of one of these personal rewards, else a Lottery Draw
+    heroRewardChance: 0.5,
+    heroRewards: {
+      whetstone:  { title: 'Whetstone',     desc: '+30% damage',       dmgMult: 1.3 },
+      bigHeart:   { title: 'Big Heart',     desc: '+50% health',       hpMult: 1.5 },
+      longReach:  { title: 'Long Reach',    desc: '+8 weapon length',  reachAdd: 8 },
+      quickHands: { title: 'Quick Hands',   desc: 'Attacks 20% faster', cdMult: 0.8 },
+      ironSkin:   { title: 'Iron Skin',     desc: '+10% armor',        armorAdd: 0.1 },
+      veteran:    { title: 'Veteran',       desc: '+2 levels',         levels: 2 }
+    }
+  },
+
+  /* ---------- 12. LOTTERY DRAWS (pin-board) ----------
+     triggers: which result groups each trigger can roll (and how likely each group is)
+     results: every possible result. w = weight (bigger = more common). cat = group */
+  lottery: {
+    cards: 4,
+    triggers: {
+      start:    { title: 'WAR BEGINS: STARTING REWARD',  groups: { production: 3, empower: 4, recruit: 3 } },
+      periodic: { title: 'KINGDOM DECISION',            groups: { army: 3, other: 2, empower: 3, summons: 1.5, production: 1.5, recruit: 1.5 } },
+      town:     { title: 'TOWN CONQUERED',              groups: { town: 1 } },
+      bandits:  { title: 'BANDITS BEATEN',            groups: { empower: 3, recruit: 2, summons: 1.5 } },
+      boss:     { title: 'MONSTER BEATEN',              groups: { empower: 3, summons: 2, recruit: 2, other: 1 } },
+      milestone:{ title: 'BATTLE MILESTONE',            groups: { empower: 3, recruit: 2, production: 1 } }
+    },
+    results: {
+      // Productions & Specializations
+      buildSpearmanTown:  { cat: 'production', w: 1, title: 'Spearman Town', desc: 'A town now produces Spearmen', spawn: 'spearman' },
+      buildArcherTown:    { cat: 'production', w: 1, title: 'Archer Town', desc: 'A town now produces Archers', spawn: 'archer' },
+      buildHammerTown:    { cat: 'production', w: 1, title: 'Hammer Town', desc: 'A town now produces Hammermen', spawn: 'axeman' },
+      buildBerserkerTown: { cat: 'production', w: 1, title: 'Berserker Town', desc: 'A town now produces Berserkers', spawn: 'berserker' },
+      buildFootmanTown:   { cat: 'production', w: 1, title: 'Footman Town', desc: 'A town now produces Footmen', spawn: 'shield' },
+      buildKnightTown:    { cat: 'production', w: 0.8, title: 'Knight Town', desc: 'A town now produces Knights', spawn: 'knight' },
+      buildFarmerTown:    { cat: 'production', w: 1, title: 'Farmer Town', desc: 'A town now produces Farmers', spawn: 'farmer' },
+      muster3:            { cat: 'production', w: 1.2, title: 'Muster 3 Times', desc: 'Three musters of 5 soldiers' },
+      // Summons & Revival
+      summonHero:   { cat: 'summons', w: 1.2, title: 'Summon Hero', desc: 'A legend from past wars joins (Lv.5 cap)' },
+      reviveHero:   { cat: 'summons', w: 1.2, title: 'Revive Hero', desc: 'The best fallen hero returns' },
+      exhume:       { cat: 'summons', w: 1, title: 'Exhume', desc: "Revive another kingdom's hero as an ally" },
+      desecrate:    { cat: 'summons', w: 0.6, title: 'Desecrate', desc: 'A fallen hero rises as a hostile monster' },
+      summonGrimbold: { cat: 'summons', w: 0.4, title: 'Summon Grimbold', desc: 'Grimbold the Unbroken joins the army' },
+      // Empowerment
+      extraExp:     { cat: 'empower', w: 1, title: 'Extra EXP', desc: '+50% experience for everyone' },
+      sharp:        { cat: 'empower', w: 1, title: 'Sharp', desc: 'Full-power hits at half the swing speed' },
+      regen:        { cat: 'empower', w: 1, title: 'Regen', desc: 'Heal 10 HP per second' },
+      giant:        { cat: 'empower', w: 0.8, title: 'Giant', desc: '+10% size and health, slower spin' },
+      speed:        { cat: 'empower', w: 1, title: 'Speed', desc: 'Move and spin faster, attack faster' },
+      health:       { cat: 'empower', w: 1, title: 'Health', desc: '+200 max health' },
+      ghostSword:   { cat: 'empower', w: 0.6, title: 'Ghost Sword', desc: 'A spectral extra weapon' },
+      upgradeKing:  { cat: 'empower', w: 0.8, title: 'Upgrade King', desc: 'The King gains 2 levels' },
+      splash:       { cat: 'empower', w: 0.8, title: 'Splash', desc: 'Hits splash 30% to nearby foes' },
+      hat:          { cat: 'empower', w: 0.8, title: 'Hat', desc: 'Fancy hats: +10% health' },
+      shields:      { cat: 'empower', w: 0.8, title: 'Shields', desc: 'Every marble starts battles with a shield' },
+      plotArmour:   { cat: 'empower', w: 0.6, title: 'Plot Armour', desc: 'Heroes survive one knockout per battle' },
+      arcaneWand:   { cat: 'empower', w: 0.6, title: 'Arcane Wand', desc: 'Everyone fires magic missiles' },
+      charge:       { cat: 'empower', w: 0.8, title: 'Charge', desc: 'First hit each battle deals double' },
+      stoneskin:    { cat: 'empower', w: 0.8, title: 'Stoneskin', desc: '+15% armor' },
+      sharedExp:    { cat: 'empower', w: 0.7, title: 'Shared EXP', desc: 'Allies share 25% of experience' },
+      biggerWeapons:{ cat: 'empower', w: 0.8, title: 'Bigger Weapons', desc: '+8 weapon length' },
+      vampirism:    { cat: 'empower', w: 0.7, title: 'Vampirism', desc: 'Heal 15% of damage dealt' },
+      bowTraining:  { cat: 'empower', w: 0.7, title: 'Bow Training', desc: 'Ranged units shoot harder and faster' },
+      shieldBash:   { cat: 'empower', w: 0.7, title: 'Shield Bash', desc: 'Body slams deal +50% damage' },
+      brawler:      { cat: 'empower', w: 0.7, title: 'Brawler', desc: 'Attack 12% faster' },
+      criticalStrike:{ cat: 'empower', w: 0.8, title: 'Critical Strike', desc: '15% chance to hit for double' },
+      blacksmith:   { cat: 'empower', w: 0.8, title: 'Blacksmith', desc: '+15% weapon damage' },
+      lightning:    { cat: 'empower', w: 0.8, title: 'Lightning Weapons', desc: 'Hits zap nearby enemies' },
+      learnToSpin:  { cat: 'empower', w: 0.8, title: 'Learn to Spin', desc: '+50% spin speed' },
+      chaosShots:   { cat: 'empower', w: 0.6, title: 'Chaos Shots', desc: 'Shots split into wild extra shots' },
+      mastery:      { cat: 'empower', w: 0.6, title: 'Mastery', desc: 'Every marble gains a level' },
+      multishot:    { cat: 'empower', w: 0.7, title: 'Multishot', desc: 'Ranged units fire 2 extra shots' },
+      ghostScythe:  { cat: 'empower', w: 0.5, title: 'Ghost Scythe', desc: 'Hits pierce armor and steal 5% health' },
+      cloakOfEscape:{ cat: 'empower', w: 0.6, title: 'Cloak of Escape', desc: '20% chance to dodge a hit' },
+      learnToShoot: { cat: 'empower', w: 0.6, title: 'Learn to Shoot', desc: 'Melee units throw an arrow sometimes' },
+      thorns:       { cat: 'empower', w: 0.7, title: 'Thorns', desc: 'Attackers take 20% back' },
+      enfeeblingStrike:{ cat: 'empower', w: 0.6, title: 'Enfeebling Strike', desc: 'Hit enemies deal 25% less for 3s' },
+      cursedBlade:  { cat: 'empower', w: 0.6, title: 'Cursed Blade', desc: 'Hits curse: 6 damage/sec for 3s' },
+      // Recruitment & Logistics
+      lvl1Mage:     { cat: 'recruit', w: 1, title: 'Lvl 1 Mage', desc: 'A Level 1 Mage joins', units: { mage: 1 }, level: 1 },
+      farmers30:    { cat: 'recruit', w: 0.8, title: '30 Farmers', desc: 'Thirty Farmers join (extra wait at the castle)', units: { farmer: 30 } },
+      lvl1Monk:     { cat: 'recruit', w: 1, title: 'Lvl 1 Monk', desc: 'A Level 1 Monk joins', units: { monk: 1 }, level: 1 },
+      prince:       { cat: 'recruit', w: 0.7, title: 'Prince', desc: 'A Prince joins the army', units: { prince: 1 } },
+      samurai7:     { cat: 'recruit', w: 0.7, title: '7 Samurai', desc: 'Seven Samurai join', units: { samurai: 7 } },
+      lumberjacks:  { cat: 'recruit', w: 1, title: 'Lumberjacks', desc: '4 Lumberjacks join', units: { lumberjack: 4 } },
+      necromancerR: { cat: 'recruit', w: 0.5, title: 'Necromancer', desc: 'A Necromancer joins the kingdom', units: { necromancer: 1 } },
+      skeletons100: { cat: 'recruit', w: 0.5, title: '100 Skeletons', desc: 'A skeleton horde (capped at 30 for speed)', units: { skeleton: 30 } },
+      reaperR:      { cat: 'recruit', w: 0.4, title: 'Reaper', desc: 'A Reaper fights for the kingdom', units: { reaper: 1 } },
+      kingsguards:  { cat: 'recruit', w: 1, title: 'Kingsguards', desc: '+3 Kingsguards', units: { kingsguard: 3 } },
+      fortifyTowns: { cat: 'recruit', w: 0.8, title: 'Fortify Towns', desc: '+4 defenders in every town and castle' },
+      yokesmen:     { cat: 'recruit', w: 1, title: 'Yokesmen', desc: '4 Yokesmen join', units: { yokesman: 4 } },
+      longswordsmen:{ cat: 'recruit', w: 1, title: 'Longswordsmen', desc: '4 Longswordsmen join', units: { longswordsman: 4 } },
+      bards:        { cat: 'recruit', w: 1, title: 'Bards', desc: '3 Bards join', units: { bard: 3 } },
+      gang:         { cat: 'recruit', w: 0.8, title: 'Gang', desc: '6 Knifers join', units: { knifer: 6 } },
+      banditKingR:  { cat: 'recruit', w: 0.5, title: 'Bandit King', desc: 'A Bandit King joins with 3 Bandits', units: { banditKing: 1, bandit: 3 } },
+      // Army Decisions
+      charisma:     { cat: 'army', w: 1.2, title: 'Charisma', desc: '+8 extra soldiers' },
+      navigation:   { cat: 'army', w: 1, title: 'Navigation', desc: 'The army ball steers toward towns, +20% speed' },
+      avoidance:    { cat: 'army', w: 1, title: 'Avoidance', desc: 'The army ball dodges bigger armies' },
+      // Town Decisions (only after conquering a town)
+      conquer:      { cat: 'town', w: 2, title: 'Conquer', desc: 'Keep the town with 2 guards' },
+      raze:         { cat: 'town', w: 1, title: 'Raze', desc: 'Burn the town down, gain EXP' },
+      raid:         { cat: 'town', w: 1.5, title: 'Raid', desc: 'Grab a recruit, gain EXP' },
+      recruit:      { cat: 'town', w: 1.5, title: 'Recruit', desc: '4 townsfolk join the army' },
+      settle:       { cat: 'town', w: 3, title: 'Settle', desc: 'Occupy the town, heal fully' },
+      metropolis:   { cat: 'town', w: 0.7, title: 'Metropolis', desc: 'Merge nearby towns into a giant city' },
+      raiseDead:    { cat: 'town', w: 0.8, title: 'Raise Dead', desc: '6 Skeletons join' },
+      convertTown:  { cat: 'town', w: 0.8, title: 'Convert Town', desc: 'Keep it: it now makes Monks' },
+      schoolOfMagic:{ cat: 'town', w: 0.8, title: 'School of Magic', desc: 'Keep it: it now makes Mages' },
+      woodNeeded:   { cat: 'town', w: 0.8, title: 'Wood Needed', desc: 'Keep it: it now makes Lumberjacks' },
+      longswording: { cat: 'town', w: 0.8, title: 'Longswording', desc: 'Keep it: it now makes Longswordsmen' },
+      reapTown:     { cat: 'town', w: 0.6, title: 'Reap Town', desc: 'Town becomes a graveyard; army heals 50%' },
+      migrate:      { cat: 'town', w: 0.6, title: 'Migrate', desc: 'Move the castle to this town' },
+      conquest:     { cat: 'town', w: 0.8, title: 'Conquest', desc: 'Settle, then rush the nearest enemy castle' },
+      ruin:         { cat: 'town', w: 0.8, title: 'Ruin', desc: 'Leave ruins, gain lots of EXP' },
+      pickAFight:   { cat: 'town', w: 0.8, title: 'Pick a Fight', desc: 'Charge at the nearest enemy army' },
+      rest:         { cat: 'town', w: 1.2, title: 'Rest', desc: 'Heal 50% and gain experience' },
+      eatTown:      { cat: 'town', w: 0.6, title: 'Eat Town', desc: 'Heal fully and grow Giant' },
+      betrayal:     { cat: 'town', w: 0.4, title: 'Betrayal!', desc: 'Break all alliances' },
+      // Other
+      election:     { cat: 'other', w: 1, title: 'Election', desc: 'Declare a new King + 2 Kingsguards' },
+      succeeding:   { cat: 'other', w: 0.5, title: 'Succeeding', desc: 'The Prince splits off a new kingdom' },
+      ascension:    { cat: 'other', w: 0.6, title: 'Ascension', desc: 'No more level cap' },
+      alliances:    { cat: 'other', w: 1, title: 'Alliances', desc: 'Make an alliance with a neighbor' },
+      ragnarok:     { cat: 'other', w: 0.4, title: 'Ragnarok', desc: 'A Ragnarök Temple rises somewhere' },
+      valhalla:     { cat: 'other', w: 0.5, title: 'Valhalla', desc: 'Every fallen hero returns' }
+    },
+    groupColors: { production: '#8b5a2b', summons: '#6b3fd1', empower: '#d9480f', recruit: '#2052f0', army: '#1e8f3e', town: '#3a5f8a', other: '#b88600' }
+  }
+};
+
 /* =====================================================================
    MARBLE REALMS - SIM_CONFIG   (the ONE easy-to-edit data block)
    Every stat, chance, timer and size that shapes the simulation is here.
@@ -585,6 +897,38 @@ const SIM_CONFIG = {
   C.siege.wallX = 0.56; C.siege.wallT = 0.045; C.siege.moatW = 0.04; C.siege.gateH = 0.24; C.siege.towerR = 0.085; C.siege.keepR = 0.16;
 })(SIM_CONFIG);
 
+/* =====================================================================
+   v6: copy everything from MR_DATA (data.js) into the engine's SIM_CONFIG.
+   You never need to edit this file - edit MR_DATA at the top instead.
+   ===================================================================== */
+(function (C, D) {
+  C.bases = { min: D.bases.min, max: D.bases.max }; C.basePickList = D.bases.pickList.slice();
+  Object.assign(C.map, { widthBase: D.map.widthBase, widthPerBase: D.map.widthPerBase, aspect: D.map.aspect, objScalePerBase: D.map.objScalePerBase,
+    forestsPerBase: D.map.forestsPerBase, mountainsPerBase: D.map.mountainsPerBase });
+  Object.assign(C.towns, { perKingdom: D.map.townsPerBase, min: D.map.townsMin, max: D.map.townsMax, spawnerClasses: D.difficulty.townTypes.slice(), specialChance: 1,
+    neutralClasses: D.difficulty.neutralTownDefenders.slice(), neutralLeader: D.difficulty.neutralTownLeader });
+  Object.assign(C.taverns, { perKingdom: D.map.tavernsPerBase, min: D.map.tavernsMin, max: D.map.tavernsMax });
+  C.castleSpawnIntervalSec = D.events.castleSpawnSec; C.ownCastlePickupFrac = D.events.ownCastlePickup;
+  C.campsByTime = { firstSec: D.events.campFirstSec, everySec: D.events.campEverySec, max: D.events.campMax };
+  Object.assign(C.bosses, { firstSec: D.events.bossFirstSec, everySec: D.events.bossEverySec, max: D.events.bossMax, kinds: ['necromancer', 'reaper', 'necromancer', 'reaper', 'timekeeper'] });
+  C.alliances.formEverySec = D.events.allianceEverySec;
+  C.plinko.everyRounds = D.events.milestoneEveryBattles;
+  C.rounds.baseHp = D.difficulty.baseHp; C.siege.gateHp = D.difficulty.gateHp; C.bandits.campHp = D.difficulty.campHp; C.bandits.campHpPerRound = D.difficulty.campHpPerRound;
+  C.frenzy = Object.assign({}, D.difficulty.frenzy);
+  C.rounds.classWeights = Object.assign({}, D.difficulty.cityUnits); C.rounds.unlockRound = Object.assign({}, D.difficulty.unlockAt);
+  for (const k in D.units) {
+    const u = D.units[k];
+    C.units[k] = Object.assign(C.units[k] || {}, u, { trait: u.style, range: u.range || (C.units[k] && C.units[k].range) || 0 });
+    if (!C.bosses.colors[k]) C.bosses.colors[k] = '#4a3a5a';
+  }
+  for (const k in D.branches) C.branches[k] = D.branches[k];
+  Object.assign(C.leveling, { xpForLevel: D.leveling.xpForLevel.slice(), xpPerDamage: D.leveling.xpPerDamage, xpPerKill: D.leveling.xpPerKill, branchAtLevel: D.leveling.branchAtLevel + 1, maxReach: 50 });
+  C.leveling.perLevel.hp = D.leveling.hpPerLevel;
+  C.rulerNames = D.kingNames.slice(); C.rulerTitles = ['King'];
+  C.bandits.kingAtCount = D.bandits.kingAtCount;
+  C.biomes = Object.keys(D.terrains);
+})(SIM_CONFIG, MR_DATA);
+
 'use strict';
 /* ===================== SIMULATION CORE (rules only, no drawing) ===================== */
 var STEP = 1 / 60;
@@ -1006,7 +1350,7 @@ function updateMap(dt) {
 }
 
 /* ---------- battle rounds ---------- */
-function entSpeed(e) { return e.m.s.speed * SIM_CONFIG.arena.speedScale; }
+function entSpeedCore(e) { return e.m.s.speed * SIM_CONFIG.arena.speedScale; }
 function addFx(B, o) { o.t = 0; B.fx.push(o); if (B.fx.length > 320) B.fx.shift(); }
 // Arena size target from how many marbles are fighting (DYNAMIC WAR ARENA)
 function arenaTarget(count, kind) {
@@ -1701,7 +2045,7 @@ function updateLeaders(log) {
 
 /* ---------- new simulation: castles, towns, taverns, river, alliances ---------- */
 function farFromAll(x, y, list, d) { for (const p of list) if (hyp(p.x - x, p.y - y) < d + (p.r || 0)) return false; return true; }
-function newSimulation(baseCount) {
+function newSimulationV4(baseCount) {
   const C = SIM_CONFIG;
   const n = (baseCount == null || baseCount === 'random') ? randi(C.bases.min, C.bases.max) : clamp(baseCount | 0, C.bases.min, C.bases.max);
   const W = Math.round(C.map.widthBase + C.map.widthPerBase * n), H = Math.round(W * C.map.aspect);
@@ -1900,7 +2244,7 @@ function relaunchFromCastle(f) {
   launchBall(f, 1.5); updateLeaders(false);
   logEvent(f.name + ' rolls a fresh army out of its castle (+' + take + ').', f.color);
 }
-function ballSpeedOf(f) { return mapBallSpeed() * (1 + SIM_CONFIG.boons.speed.move * f.boons.speed) * (S.sinceBattle > SIM_CONFIG.map.stallBoostAfter ? SIM_CONFIG.map.stallBoostMult : 1); }
+function ballSpeedOfV4(f) { return mapBallSpeed() * (1 + SIM_CONFIG.boons.speed.move * f.boons.speed) * (S.sinceBattle > SIM_CONFIG.map.stallBoostAfter ? SIM_CONFIG.map.stallBoostMult : 1); }
 // physical bounce off a round map object; returns true when the ball was moving into it (a real bounce)
 function bounceCircle(f, cx, cy, R) {
   const b = f.ball, dx = b.x - cx, dy = b.y - cy, d = hyp(dx, dy), minD = b.r + R;
@@ -1944,7 +2288,7 @@ function recruitAtTavern(f, tv) {
   logEvent(f.name + ' recruited a ' + C.units[cls].name + ' at a tavern!', f.color);
   Hooks.sfx('chime');
 }
-function spawnBoss(kind) {
+function spawnBossV4(kind) {
   const C = SIM_CONFIG, Bo = C.bosses, r = Bo.radius * S.objScale;
   const pois = S.factions.map(function (f) { return { x: f.base.x, y: f.base.y, r: S.baseR * 1.5 }; }).concat(S.towns, S.taverns);
   for (let a = 0; a < 80; a++) {
@@ -1958,8 +2302,8 @@ function spawnBoss(kind) {
     if (kind === 'necromancer') for (let i = 0; i < 2; i++) { const s = makeMarble('X', 'skeleton'); s.bossKind = kind; boss.team.push(s); }
     setDir(boss, rand(0, TAU), Bo.speed);
     S.bosses.push(boss);
-    logEvent('A ' + C.units[kind].name + ' roams the land! Defeat it to receive an upgrade.', '#b9b3ff');
-    Hooks.toast({ kind: 'info', title: '\u2620 A ' + C.units[kind].name + ' appeared!', body: 'Defeat it to receive an upgrade.', color: '#b9b3ff' });
+    logEvent('A ' + C.units[kind].name + ' roams the land! Beat it to earn a lottery draw.', '#b9b3ff');
+    Hooks.toast({ kind: 'info', title: '\u2620 A ' + C.units[kind].name + ' appeared!', body: 'Beat it to earn a lottery draw.', color: '#b9b3ff' });
     return boss;
   }
   return null;
@@ -1981,7 +2325,7 @@ function maybeSpawnCamp(force) {
   }
   return null;
 }
-function updateMap(dt) {
+function updateMapV4(dt) {
   const M = SIM_CONFIG.map, C = SIM_CONFIG;
   S.t += dt; S.sinceBattle += dt;
   tickAlliances(dt);
@@ -2150,7 +2494,7 @@ function impactMult(a) {
   const th = I.threshold * Math.pow(0.5, m.s.sharp || 0);
   return clamp(tip / th, I.minMult, I.maxMult);
 }
-function calcDmg(B, a) {
+function calcDmgV4(B, a) {
   const A = SIM_CONFIG.arena, m = a.m;
   let d = m.s.dmg * A.damageScale * rand(0.9, 1.1) * frenzyMult(B) * impactMult(a);
   if (m.cls === 'berserker') d *= 1 + A.berserkRage * (1 - Math.min(1, m.hp / m.s.maxHp));
@@ -2211,7 +2555,7 @@ function tryAttack(B, a, b, d, slack, body) {
     logEvent(displayName(a.m) + ' converted ' + displayName(b.m) + ' to ' + facName(a.m.fid) + '!', colorOf(a.m));
   }
 }
-function updateBattle(dt) {
+function updateBattleV4(dt) {
   const B = S.battle;
   if (!B.over) v4BattleExtras(B, dt);
   updateBattleCore(dt);
@@ -2277,11 +2621,11 @@ function campCleared(B, T) {
   const F = S.factions[B.sides[0].fid];
   S.camps = S.camps.filter(function (c) { return c !== B.camp; });
   S.stats.campsCleared++;
-  logEvent(F.name + ' defeated the bandits and earns an Upgrade Plinko!', F.color);
+  logEvent(F.name + ' beat the bandits and earns a lottery draw!', F.color);
   S.plinkoQ.push({ kind: 'upgrade', fid: F.id, why: 'bandits' });
   Hooks.sfx('camp');
 }
-function finishBattle() {
+function finishBattleV4() {
   const B = S.battle, C = SIM_CONFIG;
   const involved = [B.sides[0].fid, B.sides[1].fid].filter(function (x) { return typeof x === 'number'; });
   // monk conversions switch rosters
@@ -2319,7 +2663,7 @@ function finishBattle() {
     if (B.winSide === 0 && F.alive) {
       S.bosses = S.bosses.filter(function (x) { return x !== bo; });
       S.stats.bossesDefeated++; TEST.bossesDefeated++;
-      logEvent(F.name + ' defeated the ' + C.units[bo.kind].name + '! Upgrade Plinko!', F.color);
+      logEvent(F.name + ' beat the ' + C.units[bo.kind].name + '! Lottery draw!', F.color);
       S.plinkoQ.push({ kind: 'upgrade', fid: F.id, why: bo.kind });
     } else for (const m of bo.team) m.hp = m.s.maxHp;
   }
@@ -2385,7 +2729,7 @@ function startNextPlinko() {
   }
   S.plinko = null; afterRoundUpkeep(); return false;
 }
-function updatePlinko(dt) {
+function updatePlinkoV4(dt) {
   const P = S.plinko, C = SIM_CONFIG.plinko;
   if (!P) { afterRoundUpkeep(); return; }
   P.t += dt;
@@ -2492,7 +2836,7 @@ function simUpdate(dt) {
    arenas (incl. a left-to-right Castle Siege). Replaces earlier versions
    of the same functions.
    ===================================================================== */
-function recalc(m, full) {
+function recalcV5(m, full) {
   recalcV4(m, full);
   const W = SIM_CONFIG.wiki, fac = (typeof m.fid === 'number' && S && S.factions) ? S.factions[m.fid] : null;
   m.s.dmg *= Math.pow(W.dmgLevelExp, m.level - 1);          // WIKI: b x 1.15^level
@@ -2511,7 +2855,7 @@ function impactMult(a) {
   const k = tip / v0;
   return Math.max(I.floor, k <= 1 ? k * k : Math.min(k, I.maxMult));
 }
-function dealDamage(B, a, t, amt) {
+function dealDamageV5(B, a, t, amt) {
   // WIKI Reaper lifesteal: an extra instance equal to 20% of the target's CURRENT HP, healing the Reaper by the same amount
   if (a.m.cls === 'reaper' && a.alive && t.alive && t.m.hp > 1) {
     const L = t.m.hp * SIM_CONFIG.wiki.reaperLifesteal;
@@ -2520,7 +2864,7 @@ function dealDamage(B, a, t, amt) {
   }
   dealDamageV4(B, a, t, amt);
 }
-function tryAttack(B, a, b, d, slack, body) {
+function tryAttackV5(B, a, b, d, slack, body) {
   const cd0 = a.cd;
   tryAttackCore(B, a, b, d, slack, body);
   if (!(cd0 <= 0 && a.cd > 0)) return;
@@ -2591,7 +2935,7 @@ function v4BattleExtras(B, dt) {
     }
   }
 }
-function applyDecision(f, t, key, prevOwner) {
+function applyDecisionV5(f, t, key, prevOwner) {
   if (key !== 'rest') return applyDecisionV4(f, t, key, prevOwner);
   S.stats.decisions.rest = (S.stats.decisions.rest || 0) + 1; TEST.decisions.rest = (TEST.decisions.rest || 0) + 1;
   for (const x of f.roster) { x.hp = Math.min(Math.max(x.hp, x.s.maxHp), x.hp + x.s.maxHp * SIM_CONFIG.wiki.restHealFrac); gainXp(x, 2); }  // WIKI: heal 50% + EXP
@@ -2606,7 +2950,7 @@ function resetNeutralTown(town, count) {
     town.garrison.push(m); npcStat('Grey', SIM_CONFIG.neutralColor).units++;
   }
 }
-function startBattle(kind, fa, other) {
+function startBattleV5(kind, fa, other) {
   startBattleV4(kind, fa, other);
   const B = S.battle; if (!B) return;
   for (const e of B.ents) { const add = e.m.s.spinAdd || 0; if (add) { e.baseSpin += add; e.spin += Math.sign(e.spin || 1) * add; } }
@@ -2632,7 +2976,7 @@ function siegeGeom(B) {
   ];
   if (!B.gate.broken) B.obst.push({ t: 'rect', x: g.left, y: g.gy0, w: wt, h: g.gy1 - g.gy0, gate: true });
 }
-function placeTowers(B) {
+function placeTowersV5(B) {
   if (B.kind === 'siege') {
     siegeGeom(B);
     for (const T of B.towers) { T.x = B.aw; T.y = B.ah / 2; T.r = Math.max(40, B.ah * SIM_CONFIG.siege.keepR); }
@@ -2665,6 +3009,724 @@ function spawnSide(B, list, side) {
     setDir(e, (side === 0 ? 0 : Math.PI) + (Math.random() * 2 - 1) * A.launchSpreadDeg * Math.PI / 180, entSpeed(e));
     e.px = e.x; e.py = e.y;
     B.ents.push(e);
+  }
+}
+
+/* =====================================================================
+   MARBLE REALMS v6 SIMULATION LAYER
+   Reads every tunable from MR_DATA (data.js). Adds: landmarks (graveyards,
+   bandit hideouts, ruins), Metropolis + Ragnarok Temple facilities,
+   terrain chosen from the map location, the full 31-unit roster with level
+   progressions, retreating, King/Captain/Mayor commands, ranged attacks,
+   the 4-trigger lottery with ~90 results, bandit-camp hero rewards and
+   Prince "Succeeding" (new kingdoms). Spectator only: nothing here reads input.
+   ===================================================================== */
+const LOTR = MR_DATA.lottery.results;
+const BOON_KEYS = ['health', 'sharp', 'regen', 'giant', 'lightning', 'speed', 'extraExp', 'ghostSword', 'splash', 'hat', 'shields', 'plotArmour', 'arcaneWand', 'charge',
+  'stoneskin', 'sharedExp', 'biggerWeapons', 'vampirism', 'bowTraining', 'shieldBash', 'brawler', 'criticalStrike', 'blacksmith', 'learnToSpin', 'chaosShots', 'multishot',
+  'ghostScythe', 'cloakOfEscape', 'learnToShoot', 'thorns', 'enfeeblingStrike', 'cursedBlade', 'navigation', 'avoidance', 'ascension'];
+const BOON_ALIAS = { lightning: 'lightning' };
+const RANGED = { archer: 1, crossbowman: 1, mage: 1, bard: 1, knifer: 1, yokesman: 1, necromancer: 1, ragnaror: 1 };
+Object.assign(TEST, { v6: { lottery: {}, results: {}, nameLevels: [], drawn: {}, retreats: 0, retreatBlocked: 0, shots: 0, shotHits: 0, dodges: 0, crits: 0, shieldsBroken: 0,
+  plotArmour: 0, kingCalls: 0, charges: 0, mayorAttacks: 0, legendsErased: 0, raised: 0, campHeroes: [], temples: 0, templesFromCollision: 0, successions: 0, metros: 0,
+  migrations: 0, kingSword: null, simplified: {} } });
+
+function facOf(m) { return (m && typeof m.fid === 'number' && S && S.factions) ? S.factions[m.fid] : null; }
+function bn(m, key) { const f = facOf(m); return f && f.boons ? (f.boons[key] || 0) : 0; }
+function defaultBoons() { const b = {}; for (const k of BOON_KEYS) b[k] = 0; return b; }
+function periodicSec() { const E = MR_DATA.events; return E.periodicLotterySec * Math.max(1, (S && S.n ? S.n : 2) / E.periodicScaleAbove); }
+function wrapAng(d) { while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; return d; }
+function xpNeed(L) { const X = SIM_CONFIG.leveling.xpForLevel, n = X.length; return L < n ? X[L] : X[n - 1] + (L - (n - 1)) * MR_DATA.leveling.ascendedExtraXpPerLevel; }
+
+/* ---------- stats: progressions, hero perks, kingdom boons ---------- */
+function recalc(m, full) {
+  const prevMax = m.s ? m.s.maxHp : 0, prevHp = m.hp, f0 = facOf(m);
+  if (f0) { if (!f0.boons) f0.boons = {}; for (const k of BOON_KEYS) if (typeof f0.boons[k] !== 'number') f0.boons[k] = 0; }
+  recalcV5(m, full);
+  const C = SIM_CONFIG, dl = m.level - 1, P = MR_DATA.progressions[m.cls] || [];
+  let hpM = 1, dmgM = 1, reach = 0, armor = 0, cdM = 1, spinM = 1, size = 1;
+  for (const p of P) if (p.lv <= dl) { hpM *= p.hpMult || 1; dmgM *= p.dmgMult || 1; reach += p.reachAdd || 0; armor += p.armorAdd || 0; cdM *= p.cdMult || 1; }
+  if (m.cls === 'commander' && dl >= MR_DATA.kingSwordGrowAtLevel) reach += MR_DATA.kingSwordGrowth;
+  for (const k of m.perks || []) { const R = MR_DATA.bandits.heroRewards[k]; if (!R) continue; hpM *= R.hpMult || 1; dmgM *= R.dmgMult || 1; reach += R.reachAdd || 0; armor += R.armorAdd || 0; cdM *= R.cdMult || 1; }
+  if (m.legendGiant) { hpM *= 1 + m.legendGiant; size *= 1 + m.legendGiant; }
+  const f = facOf(m);
+  if (f && f.boons) {
+    const b = f.boons;
+    hpM *= 1 + 0.1 * b.hat; armor += 0.15 * b.stoneskin; reach += 8 * b.biggerWeapons; dmgM *= 1 + 0.15 * b.blacksmith;
+    cdM *= Math.pow(0.88, b.brawler); spinM *= 1 + 0.5 * b.learnToSpin;
+    if (RANGED[m.cls]) { dmgM *= 1 + 0.2 * b.bowTraining; cdM *= Math.pow(0.85, b.bowTraining); }
+  }
+  const s = m.s;
+  s.maxHp = Math.round(s.maxHp * hpM); s.dmg *= dmgM; s.reach = Math.min(C.leveling.maxReach, s.reach + reach);
+  s.armor = Math.min(C.armorCap, s.armor + armor); s.cd = Math.max(0.15, s.cd * cdM); s.spinMult = (s.spinMult || 1) * spinM; s.radius *= size;
+  s.shootMult = cdM;
+  if (full || !prevMax) m.hp = s.maxHp;
+  else m.hp = Math.min(Math.max(prevHp, s.maxHp), prevHp + Math.max(0, s.maxHp - prevMax));
+}
+function weaponOffsets(m) {
+  const b = m.branch, dl = m.level - 1, out = [0];
+  if ((m.cls === 'swordsman' && b === 'A') || (m.cls === 'axeman' && b === 'B') || m.cls === 'berserker' || (m.cls === 'knifer' && dl >= 2) ||
+      (m.cls === 'samurai' && dl >= 3) || (m.cls === 'monk' && dl >= 5) || (m.cls === 'bandit' && b === 'A')) out.push(Math.PI);
+  if (bn(m, 'ghostSword') > 0) out.push(Math.PI / 2);
+  return out;
+}
+function entSpeed(e) { return entSpeedCore(e) * (e.boostT > 0 ? 1.35 : 1); }
+function ballSpeedOf(f) { return ballSpeedOfV4(f) * (1 + 0.2 * ((f.boons && f.boons.navigation) || 0)); }
+
+/* ---------- XP, levels, names at Lv.2/3, Ascension ---------- */
+function gainXp(m, amt) {
+  if (isNpc(m.fid) || m.temp || m.hp <= 0) return;
+  const L = SIM_CONFIG.leveling, f = S.factions[m.fid];
+  amt *= 1 + 0.5 * bn(m, 'extraExp') + 0.25 * bn(m, 'sharedExp');
+  m.xp += amt;
+  const maxL = f && f.boons && f.boons.ascension > 0 ? 40 : L.xpForLevel.length - 1;
+  while (m.level < maxL && m.xp >= xpNeed(m.level + 1)) {
+    m.level++;
+    const dl = m.level - 1;
+    let note = '';
+    if (dl >= MR_DATA.leveling.branchAtLevel && !m.branch && SIM_CONFIG.branches[m.cls]) {
+      m.branch = Math.random() < SIM_CONFIG.branchChance ? 'A' : 'B';
+      const t = S.stats.branches[m.cls] || (S.stats.branches[m.cls] = { A: 0, B: 0 }); t[m.branch]++;
+      note = SIM_CONFIG.branches[m.cls][m.branch].name;
+    }
+    const step = (MR_DATA.progressions[m.cls] || []).find(function (p) { return p.lv === dl && p.text; });
+    if (step) note = note ? note + ', ' + step.text : step.text;
+    if (!m.nameAt) m.nameAt = pick(MR_DATA.leveling.nameAtLevels);
+    let firstName = false;
+    if (dl >= m.nameAt && !m.name) {
+      m.name = (m.cls === 'captain' ? 'Captain ' : m.cls === 'prince' ? 'Prince ' : m.cls === 'mayor' ? 'Mayor ' : '') + uniqueName(); firstName = true;
+      S.registry.push(m); if (f) f.st.heroes++; S.stats.heroes++; TEST.v6.nameLevels.push(dl);
+    }
+    m.hero = true;
+    recalc(m, false);
+    if (firstName) { m.hp = m.s.maxHp * (1 + L.heroOverflow); TEST.overflows++; }
+    else m.hp = Math.max(m.hp, Math.min(m.s.maxHp, m.hp + m.s.maxHp * L.healOnLevel));
+    if (m.isCmd) royalLevelUp(m);
+    if (S.battle) { const e = S.battle.ents.find(function (x) { return x.m === m; }); if (e) addFx(S.battle, { type: 'lvl', x: e.x, y: e.y - 20, life: 1.2, text: firstName ? 'NAMED: ' + m.name + '!' : 'LEVEL ' + dl + '!' }); }
+    S.stats.levelUps++; TEST.levelUps++;
+    Hooks.sfx('level');
+    if (m.name && (firstName || note || dl >= 4)) logEvent(m.name + ' reached Lv.' + dl + (note ? ' (' + note + ')' : '') + '!', colorOf(m));
+  }
+}
+function setLevel(m, displayLv) {
+  const need = xpNeed(displayLv + 1);
+  if (m.xp < need) gainXp(m, (need - m.xp + 0.01) / (1 + 0.5 * bn(m, 'extraExp') + 0.25 * bn(m, 'sharedExp')));
+  if (isNpc(m.fid)) { m.level = displayLv + 1; recalc(m, true); }
+}
+
+/* ---------- new war: landmarks, every town makes one unit type, opening lottery ---------- */
+function newSimulation(baseCount) {
+  newSimulationV4(baseCount);
+  const M = MR_DATA.map, n = S.factions.length;
+  S.landmarks = { graveyards: [], hideouts: [], ruins: [] };
+  S.temples = [];
+  S.stats.lottery = {}; S.stats.lotteryResults = {}; S.stats.retreats = 0; S.stats.campHeroes = []; S.stats.terrain = {}; S.stats.legends = 0; S.stats.successions = 0;
+  const pois = S.factions.map(function (f) { return { x: f.base.x, y: f.base.y, r: S.baseR * 1.6 }; }).concat(S.towns.map(function (t) { return { x: t.x, y: t.y, r: t.r * 1.6 }; }), S.taverns.map(function (t) { return { x: t.x, y: t.y, r: t.r * 1.5 }; }));
+  const place = function (list, count, pad) {
+    for (let k = 0; k < count; k++) for (let a = 0; a < 120; a++) {
+      const x = rand(80, S.W - 80), y = rand(80, S.H - 80);
+      if (!farFromAll(x, y, pois, pad * S.objScale)) continue;
+      list.push({ x: x, y: y, r: 26 * S.objScale }); pois.push({ x: x, y: y, r: 40 * S.objScale }); break;
+    }
+  };
+  place(S.landmarks.graveyards, Math.max(M.graveyardsMin, Math.round(n * M.graveyardsPerBase)), 60);
+  place(S.landmarks.hideouts, Math.max(M.hideoutsMin, Math.round(n * M.hideoutsPerBase)), 70);
+  for (const t of S.towns) if (!t.spawnCls) t.spawnCls = pick(MR_DATA.difficulty.townTypes);
+  for (const f of S.factions) { f.boons = Object.assign(defaultBoons(), f.boons); f.nextDecisionT = periodicSec() * rand(0.7, 1.3); }
+  for (const f of S.factions) S.plinkoQ.push({ kind: 'upgrade', fid: f.id, trigger: 'start', why: 'start' });
+  logEvent('Every kingdom draws its starting reward from the lottery board.', '#ffd166');
+  startNextPlinko();
+  return S;
+}
+function spawnBoss(kind) {
+  const bo = spawnBossV4(kind);
+  if (bo && bo.kind === 'reaper' && S.landmarks && S.landmarks.graveyards.length) {
+    const g = pick(S.landmarks.graveyards); bo.x = clamp(g.x + rand(-10, 10), bo.r + 20, S.W - bo.r - 20); bo.y = clamp(g.y + rand(-10, 10), bo.r + 20, S.H - bo.r - 20);
+    logEvent('A Reaper rose from the graveyard!', '#b9b3ff');
+  }
+  return bo;
+}
+function maybeSpawnCamp(force) {
+  const Bd = SIM_CONFIG.bandits, E = MR_DATA.events;
+  if (!force && S.camps.length >= SIM_CONFIG.campsByTime.max) return null;
+  const pois = S.factions.map(function (f) { return { x: f.base.x, y: f.base.y, r: S.baseR * 1.5 }; }).concat(S.towns, S.taverns, S.camps);
+  const hide = (S.landmarks && S.landmarks.hideouts) || [];
+  for (let t = 0; t < 100; t++) {
+    const h = hide.length && t < 70 ? pick(hide) : null;
+    const x = h ? clamp(h.x + rand(-70, 70), Bd.radius + 40, S.W - Bd.radius - 40) : rand(Bd.radius + 40, S.W - Bd.radius - 40);
+    const y = h ? clamp(h.y + rand(-70, 70), Bd.radius + 40, S.H - Bd.radius - 40) : rand(Bd.radius + 40, S.H - Bd.radius - 40);
+    if (!farFromAll(x, y, pois, Bd.radius * S.objScale + 40)) continue;
+    if (S.factions.some(function (f) { return f.alive && f.roster.length && hyp(f.ball.x - x, f.ball.y - y) < f.ball.r + Bd.radius + 30; })) continue;
+    const hp = Bd.campHp + Bd.campHpPerRound * S.completed;
+    const camp = { id: S.campId++, x: x, y: y, r: Bd.radius * S.objScale, hp: hp, maxHp: hp, count: Math.min(Bd.maxCount + 1, Bd.count + 1 + Math.floor(S.completed / Bd.extraPerRounds)),
+      roam: Math.random() < E.roamingTribeChance, vx: 0, vy: 0 };
+    if (camp.roam) setDir(camp, rand(0, TAU), 40);
+    S.camps.push(camp);
+    logEvent((camp.roam ? 'A roaming bandit tribe set out' : 'Bandits made camp') + '. Destroy them to receive a reward.', '#d4a373');
+    Hooks.toast({ kind: 'info', title: '\u2694 Bandits have spawned!', body: 'Destroy them to receive a reward.', color: '#d4a373' });
+    return camp;
+  }
+  return null;
+}
+function spawnTemple(x, y, team) {
+  if (x == null) {
+    const pois = S.factions.map(function (f) { return { x: f.base.x, y: f.base.y, r: S.baseR * 1.6 }; }).concat(S.towns, S.taverns, S.camps);
+    for (let a = 0; a < 100; a++) { const px = rand(90, S.W - 90), py = rand(90, S.H - 90); if (farFromAll(px, py, pois, 60 * S.objScale)) { x = px; y = py; break; } }
+    if (x == null) return null;
+  }
+  team = team || [];
+  for (let i = 0; i < 2; i++) { const m = makeMarble('X', 'ragnaror'); m.bossKind = 'ragnaror'; team.push(m); }
+  for (let i = 0; i < 3; i++) { const m = makeMarble('X', 'skeleton'); m.bossKind = 'ragnaror'; team.push(m); }
+  const T = { kind: 'ragnaror', temple: true, title: 'Ragnar\u00f6k Temple', x: x, y: y, r: 30 * S.objScale, rot: 0, spin: 0, baseSpin: 0, vx: 0, vy: 0, team: team };
+  S.temples.push(T); TEST.v6.temples++;
+  logEvent('\u26a1 A Ragnar\u00f6k Temple has risen! Its guardians attack whoever comes close.', '#b9b3ff');
+  Hooks.toast({ kind: 'info', title: '\u26a1 Ragnar\u00f6k Temple!', body: 'Beat its guardians to receive an upgrade.', color: '#b9b3ff' });
+  return T;
+}
+function updateMap(dt) {
+  const E = MR_DATA.events;
+  for (const c of S.camps) if (c.roam) {
+    c.x += c.vx * dt; c.y += c.vy * dt;
+    if (c.x < c.r + 30 || c.x > S.W - c.r - 30) { c.vx = -c.vx; c.x = clamp(c.x, c.r + 30, S.W - c.r - 30); }
+    if (c.y < c.r + 30 || c.y > S.H - c.r - 30) { c.vy = -c.vy; c.y = clamp(c.y, c.r + 30, S.H - c.r - 30); }
+  }
+  // two roaming monsters collide -> a Ragnarok Temple forms
+  for (let i = 0; i < S.bosses.length; i++) for (let j = i + 1; j < S.bosses.length; j++) {
+    const a = S.bosses[i], b = S.bosses[j];
+    if (hyp(a.x - b.x, a.y - b.y) < a.r + b.r) {
+      S.bosses = S.bosses.filter(function (x) { return x !== a && x !== b; });
+      spawnTemple((a.x + b.x) / 2, (a.y + b.y) / 2, a.team.concat(b.team)); TEST.v6.templesFromCollision++;
+      return;
+    }
+  }
+  // periodic Kingdom Decision lottery
+  for (const f of S.factions) if (f.alive && S.simTime >= f.nextDecisionT) {
+    f.nextDecisionT = S.simTime + periodicSec() * rand(0.8, 1.2);
+    S.plinkoQ.push({ kind: 'upgrade', fid: f.id, trigger: 'periodic', why: 'periodic' });
+    logEvent(f.name + ' makes a Kingdom Decision.', f.color);
+    startNextPlinko(); return;
+  }
+  for (const t of S.towns) if (t.metro && t.owner != null) {
+    t.metroT = (t.metroT || 0) + dt;
+    if (t.metroT >= SIM_CONFIG.castleSpawnIntervalSec) { t.metroT = 0; if (t.garrison.length < 24) { t.garrison.push(makeMarble(t.owner, pick([t.spawnCls || 'swordsman', pickReinforcement()]))); mapPop('spawnT', t.x, t.y, S.factions[t.owner].color, '+1', 0.8); } }
+  }
+  for (const f of S.factions) {
+    if (!f.alive || !f.roster.length) continue;
+    const b = f.ball;
+    if (f.boons.navigation > 0) {
+      f.navT = (f.navT || 0) - dt;
+      if (f.navT <= 0) { f.navT = 2.5; const t = S.towns.filter(function (x) { return x.owner !== f.id && !(x.owner != null && allied(f.id, x.owner)); }).sort(function (p, q) { return hyp(p.x - b.x, p.y - b.y) - hyp(q.x - b.x, q.y - b.y); })[0];
+        if (t) { const a = Math.atan2(b.vy, b.vx), d = wrapAng(Math.atan2(t.y - b.y, t.x - b.x) - a); setDir(b, a + clamp(d, -0.5, 0.5), ballSpeedOf(f)); } }
+    }
+    if (f.boons.avoidance > 0) {
+      for (const g of S.factions) if (g !== f && g.alive && g.roster.length > f.roster.length && !allied(f.id, g.id) && hyp(g.ball.x - b.x, g.ball.y - b.y) < 150 + b.r + g.ball.r) {
+        const a = Math.atan2(b.vy, b.vx), away = Math.atan2(b.y - g.ball.y, b.x - g.ball.x), d = wrapAng(away - a); setDir(b, a + clamp(d, -0.12, 0.12), ballSpeedOf(f));
+      }
+    }
+    if (b.immune > 0) continue;
+    for (const T of S.temples) if (hyp(b.x - T.x, b.y - T.y) < b.r + T.r) { startBattle('boss', f.id, T); return; }
+  }
+  updateMapV4(dt);
+}
+
+/* ---------- terrain from the map location ---------- */
+function nearRoad(x, y, d) {
+  for (const r of S.deco.roads) for (let k = 0; k <= 12; k++) { const t = k / 12, u = 1 - t;
+    const px = u * u * r.x0 + 2 * u * t * r.cx + t * t * r.x1, py = u * u * r.y0 + 2 * u * t * r.cy + t * t * r.y1; if (hyp(px - x, py - y) < d) return true; }
+  return false;
+}
+function terrainAt(x, y) {
+  const D = MR_DATA.terrainDistances, sc = S.objScale, d = S.deco, L = S.landmarks || { graveyards: [], hideouts: [] };
+  for (const g of L.graveyards.concat(L.hideouts)) if (hyp(g.x - x, g.y - y) < D.landmark * sc) return 'field';
+  for (const r of d.mountains) for (const p of r) if (hyp(p.x - x, p.y - y) < D.mountain * sc) return 'mountain';
+  for (const fr of d.forests) for (const t of fr) if (hyp(t.x - x, t.y - y) < D.forest * sc) return 'forest';
+  if (d.river && distToPolyline(x, y, d.river) < D.river * sc) return 'river';
+  if (nearRoad(x, y, D.road * sc)) return 'road';
+  return 'field';
+}
+function pickBiome(kind, x, y) {
+  const c = S._bctx || {}, o = c.other;
+  if (S._forceBiome) return S._forceBiome;
+  if (kind === 'siege') return 'castle';
+  if (kind === 'town') return o && o.metro ? 'castle' : 'town';
+  if (kind === 'camp') return 'field';
+  if (kind === 'boss' && o && o.temple) return 'field';
+  return terrainAt(x, y);
+}
+function placeTowers(B) {
+  if (B.kind === 'siege') return placeTowersV5(B);
+  for (const T of B.towers) { T.x = T.side === 0 ? 0 : B.aw; T.y = B.ah / 2; T.r = T.baseR * clamp(B.ah / 600, 0.75, 1.25); }
+  const W = B.aw, H = B.ah, o = [], bio = B.biome;
+  if (bio === 'town') {
+    const bw = W * 0.09, bh = Math.max(14, H * 0.035);
+    for (const p of [[0.3, 0.28], [0.7, 0.28], [0.3, 0.7], [0.7, 0.7]]) o.push({ t: 'rect', x: W * p[0] - bw / 2, y: H * p[1], w: bw, h: bh, barricade: true });
+  } else if (bio === 'mountain') {
+    const r = H * 0.24;
+    o.push({ t: 'circ', x: W * 0.4, y: -H * 0.04, r: r, rock: true, big: true }, { t: 'circ', x: W * 0.6, y: -H * 0.02, r: r * 0.9, rock: true, big: true },
+      { t: 'circ', x: W * 0.45, y: H * 1.03, r: r * 0.95, rock: true, big: true }, { t: 'circ', x: W * 0.64, y: H * 1.04, r: r * 0.8, rock: true, big: true });
+  } else if (bio === 'forest') {
+    const r = Math.max(12, H * 0.04);
+    for (const p of [[0.38, 0.25], [0.45, 0.74], [0.55, 0.32], [0.62, 0.7], [0.5, 0.52]]) o.push({ t: 'circ', x: W * p[0], y: H * p[1], r: r, trunk: true });
+  } else if (bio === 'road') {
+    const th = Math.max(12, H * 0.035), bw = W * 0.06, bh = Math.max(12, H * 0.03);
+    o.push({ t: 'rect', x: W * 0.28, y: H * 0.2, w: W * 0.44, h: th, wall: true }, { t: 'rect', x: W * 0.28, y: H * 0.8 - th, w: W * 0.44, h: th, wall: true },
+      { t: 'rect', x: W * 0.4 - bw / 2, y: H * 0.36, w: bw, h: bh, barricade: true }, { t: 'rect', x: W * 0.6 - bw / 2, y: H * 0.6, w: bw, h: bh, barricade: true });
+  } else if (bio === 'river') {
+    const r = Math.max(12, H * 0.045);
+    o.push({ t: 'circ', x: W * 0.5, y: H * 0.24, r: r, rock: true }, { t: 'circ', x: W * 0.5, y: H * 0.76, r: r, rock: true });
+  } else if (bio === 'castle') {
+    const ww = Math.max(14, W * 0.022);
+    for (const fx of [0.34, 0.66]) o.push({ t: 'rect', x: W * fx - ww / 2, y: -20, w: ww, h: H * 0.36 + 20, wall: true }, { t: 'rect', x: W * fx - ww / 2, y: H * 0.64, w: ww, h: H * 0.36 + 20, wall: true });
+  }
+  B.obst = o;
+}
+
+/* ---------- battles ---------- */
+function startBattle(kind, fa, other) {
+  S._bctx = { kind: kind, other: other };
+  startBattleV5(kind, fa, other);
+  S._bctx = null;
+  const B = S.battle; if (!B) return;
+  B.shots = [];
+  S.stats.terrain[B.biome] = (S.stats.terrain[B.biome] || 0) + 1;
+  if (B.boss && B.boss.title) { B.sides[1].name = B.boss.title; B.title = B.sides[0].name + ' vs ' + B.boss.title; }
+  if (kind === 'camp') {
+    const up = Math.floor(S.completed / MR_DATA.difficulty.banditLevelPerRounds);
+    for (const e of B.ents) if (e.side === 1) { e.m.level = Math.min(7, 1 + up + (Math.random() < 0.45 ? 1 : 0) + (e.m.cls === 'banditKing' ? 1 : 0)); recalc(e.m, true); }
+  }
+  for (const e of B.ents) initEnt(B, e);
+}
+function initEnt(B, e) {
+  const m = e.m;
+  e.ab = { shT: rand(0.4, 1.6), spinT: rand(0.5, 3), stT: rand(0, 0.3), lj: rand(0.5, 2), push: rand(2, 4), raise: rand(2, 4), raised: 0, tk: 1 };
+  e.dots = []; e.boostT = 0; e.charged2 = false; m.weakT = 0;
+  m.shieldBroken = false; if (m.cls === 'shield') { e.fsh = 40 + 15 * Math.max(0, m.level - 1); e.fshMax = e.fsh; }
+  const sh = bn(m, 'shields'); if (sh) m.shieldHp = Math.max(m.shieldHp || 0, 25 * sh);
+  e.plot = bn(m, 'plotArmour') > 0;
+}
+function calcDmg(B, a) {
+  let d = calcDmgV4(B, a); const m = a.m;
+  if (m.weakT > 0) d *= 0.75;
+  const sb = bn(m, 'shieldBash'); if (sb && B._body) d *= 1 + 0.5 * sb;
+  const ch = bn(m, 'charge'); if (ch && !a.charged2) { a.charged2 = true; d *= 1 + ch; }
+  return d;
+}
+function tryAttack(B, a, b, d, slack, body) { B._body = body; tryAttackV5(B, a, b, d, slack, body); B._body = false; }
+function addDot(t, dps, sec, src) { if (t.dots.length < 4) t.dots.push({ dps: dps, t: sec, src: src }); }
+function dealDamage(B, a, t, amt) {
+  if (!t.alive || !(amt > 0)) return;
+  const ta = t.m, am = a.m;
+  const cl = bn(ta, 'cloakOfEscape');
+  if (cl && Math.random() < Math.min(0.35, 0.2 * cl)) { addFx(B, { type: 'lvl', x: t.x, y: t.y - 14, life: 0.7, text: 'DODGE!' }); TEST.v6.dodges++; return; }
+  const cr = bn(am, 'criticalStrike');
+  if (cr && Math.random() < Math.min(0.4, 0.15 * cr)) { amt *= 2; addFx(B, { type: 'lvl', x: t.x, y: t.y - 22, life: 0.8, text: 'CRIT!' }); TEST.v6.crits++; }
+  const pierce = am.cls === 'reaper' || bn(am, 'ghostScythe') > 0;
+  if (ta.cls === 'shield' && t.fsh > 0 && !pierce) {
+    const k = 1 - ta.s.armor, ab = Math.min(t.fsh, amt * k); t.fsh -= ab; amt -= ab / k;
+    if (t.fsh <= 0) { t.fshBroken = true; ta.shieldBroken = true; addFx(B, { type: 'lvl', x: t.x, y: t.y - 18, life: 1, text: 'SHIELD BROKEN!' }); TEST.v6.shieldsBroken++; }
+    if (amt <= 0.5) { addFx(B, { type: 'num', x: t.x, y: t.y - ta.s.radius, v: Math.round(ab), life: 0.6, shield: true }); return; }
+  }
+  if (t.plot && !t.plotUsed && ta.name) {
+    const est = amt * (1 - (pierce ? 0 : ta.s.armor)) - (pierce ? 0 : (ta.shieldHp || 0));
+    if (ta.hp - est <= 0) { t.plotUsed = true; ta.hp = 1; addFx(B, { type: 'lvl', x: t.x, y: t.y - 20, life: 1.1, text: 'PLOT ARMOUR!' }); TEST.v6.plotArmour++; return; }
+  }
+  let sa = 0, ss = 0; if (pierce) { sa = ta.s.armor; ss = ta.shieldHp || 0; ta.s.armor = 0; ta.shieldHp = 0; }
+  const hp0 = ta.hp;
+  dealDamageV5(B, a, t, amt);
+  if (pierce) { ta.s.armor = sa; ta.shieldHp = ss; }
+  const dealt = Math.max(0, hp0 - Math.max(0, ta.hp));
+  const vp = bn(am, 'vampirism'), gs = bn(am, 'ghostScythe');
+  if ((vp || gs) && a.alive && dealt > 0) am.hp = Math.min(am.s.maxHp, am.hp + dealt * (0.15 * vp + 0.05 * gs));
+  const sp = bn(am, 'splash');
+  if (sp && !B._inSplash) { B._inSplash = true; for (const e of B.ents) if (e.alive && e !== t && e.side !== a.side && hyp(e.x - t.x, e.y - t.y) < 55) dealDamageV5(B, a, e, amt * 0.3 * sp); B._inSplash = false; }
+  const th = bn(ta, 'thorns');
+  if (th && a.alive && dealt > 0 && !B._inThorns) { B._inThorns = true; dealDamageV5(B, t, a, dealt * 0.2 * th); B._inThorns = false; }
+  if (t.alive && t.dots) {
+    if (bn(am, 'enfeeblingStrike')) ta.weakT = 3;
+    const cb = bn(am, 'cursedBlade'); if (cb) addDot(t, 6 * cb, 3, a);
+    if (am.cls === 'farmer') addDot(t, 4 + Math.max(0, am.level - 1), 3, a);
+  }
+}
+function nearestEnemy(B, e, maxD, front) {
+  let best = null, bs = Infinity;
+  for (const o of B.ents) {
+    if (!o.alive || o.side === e.side) continue;
+    const d = hyp(o.x - e.x, o.y - e.y); if (d > maxD) continue;
+    const fwd = e.side === 0 ? (o.x - e.x) : (e.x - o.x), sc = front ? d - 0.5 * fwd : d;
+    if (sc < bs) { bs = sc; best = o; }
+  }
+  return best;
+}
+function steer(e, tx, ty, deg) { const a = Math.atan2(e.vy, e.vx), d = wrapAng(Math.atan2(ty - e.y, tx - e.x) - a), r = deg * Math.PI / 180; setDir(e, a + clamp(d, -r, r), entSpeed(e)); e.nudged = true; }
+function sideAlive(B, side, fn) { return B.ents.some(function (o) { return o.alive && o.side === side && fn(o); }); }
+function v6Extras(B, dt) {
+  const E = MR_DATA.events, AW = B.aw, AH = B.ah;
+  for (const e of B.ents.slice()) {
+    if (!e.alive) continue;
+    if (!e.ab) initEnt(B, e);
+    const m = e.m, dl = m.level - 1, ab = e.ab;
+    e.boostT = Math.max(0, (e.boostT || 0) - dt); e.defendT = Math.max(0, (e.defendT || 0) - dt); if (m.weakT > 0) m.weakT -= dt;
+    // damage over time (bleed / curse)
+    for (const d of e.dots) { d.t -= dt; e.dotAcc = (e.dotAcc || 0) + d.dps * dt; }
+    e.dots = e.dots.filter(function (d) { return d.t > 0; });
+    if (e.dotAcc >= 3) { const src = (e.dots[0] && e.dots[0].src) || e; const k = Math.max(0.3, 1 - m.s.armor); dealDamageV5(B, src.m ? src : e, e, e.dotAcc / k); e.dotAcc = 0; if (!e.alive) continue; }
+    // RETREAT: low-level, badly hurt faction marbles run home unless a King, Prince or Captain is alive on their side
+    if (!e.retreating && typeof m.fid === 'number' && !m.isCmd && dl <= E.retreatMaxLevel && !m.legend && ['prince', 'captain', 'kingsguard', 'skeleton'].indexOf(m.cls) < 0 && m.hp < m.s.maxHp * E.retreatHpFrac) {
+      if (sideAlive(B, e.side, function (o) { return o.m.isCmd || o.m.cls === 'prince' || o.m.cls === 'captain'; })) { if (!e.blockNoted) { e.blockNoted = true; TEST.v6.retreatBlocked++; } }
+      else { e.retreating = true; addFx(B, { type: 'lvl', x: e.x, y: e.y - 16, life: 0.9, text: 'RETREAT!' }); }
+    }
+    if (e.retreating) {
+      const r = m.s.radius;
+      if ((e.side === 0 && e.x < r + 6) || (e.side === 1 && e.x > AW - r - 6)) { e.alive = false; e.retreated = true; TEST.v6.retreats++; S.stats.retreats++; addFx(B, { type: 'pop', x: e.x, y: e.y, r: r, color: '#ffffff', life: 0.4 }); continue; }
+      ab.stT -= dt; if (ab.stT <= 0) { ab.stT = 0.25; steer(e, e.side === 0 ? 0 : AW, e.y, 35); }
+      continue;
+    }
+    // commands
+    if (m.isCmd && m.hp < m.s.maxHp * 0.6 && (ab.callT || 0) <= B.t) {
+      ab.callT = B.t + 8; TEST.v6.kingCalls++;
+      addFx(B, { type: 'lvl', x: e.x, y: e.y - 26, life: 1.3, text: 'DEFEND THE KING!' });
+      for (const o of B.ents) if (o.alive && o.side === e.side && o !== e && hyp(o.x - e.x, o.y - e.y) < 320) { o.defendT = 2.5; o.kingRef = e; }
+    }
+    if (m.cls === 'captain' && !ab.charged && B.t > 2.5) { ab.charged = true; TEST.v6.charges++; addFx(B, { type: 'lvl', x: e.x, y: e.y - 24, life: 1.2, text: 'CHARGE!' }); for (const o of B.ents) if (o.alive && o.side === e.side) o.boostT = 3; }
+    if (m.cls === 'mayor' && !ab.attacked && B.t > 3) { ab.attacked = true; TEST.v6.mayorAttacks++; addFx(B, { type: 'lvl', x: e.x, y: e.y - 24, life: 1.2, text: 'ATTACK!' }); for (const o of B.ents) if (o.alive && o.side === e.side) o.boostT = 2.5; }
+    // spin abilities
+    const SA = MR_DATA.spinAbilities[m.cls];
+    if (SA && dl >= SA.from) { ab.spinT -= dt; if (ab.spinT <= 0) { ab.spinT = SA.every; e.spin = (e.spin < 0 ? -1 : 1) * SA.to * (m.s.spinMult || 1); } }
+    if (m.cls === 'lumberjack') { ab.lj -= dt; if (ab.lj <= 0) { ab.lj = rand(1.2, 2.4); e.spin = -e.spin * rand(1, 1.8); const t = nearestEnemy(B, e, 260, false); if (t) { e.boostT = 0.6; steer(e, t.x, t.y, 45); } } }
+    if (m.cls === 'mage') { ab.push -= dt; if (ab.push <= 0) { ab.push = 4; let any = false; for (const o of B.ents) if (o.alive && o.side !== e.side && hyp(o.x - e.x, o.y - e.y) < 75) { setDir(o, Math.atan2(o.y - e.y, o.x - e.x), entSpeed(o)); o.nudged = true; any = true; } if (any) addFx(B, { type: 'ring', x: e.x, y: e.y, r: 75, color: '#c77dff', life: 0.4 }); } }
+    if ((m.cls === 'necromancer' && m.fid !== 'X') || m.cls === 'ragnaror') {
+      ab.raise -= dt; const maxR = m.cls === 'necromancer' ? 8 : 3;
+      if (ab.raise <= 0) { ab.raise = m.cls === 'ragnaror' ? 7 : (dl >= 3 ? 3 : 4); if (B.corpses.length && ab.raised < maxR) raiseSkeleton(B, e); }
+    }
+    if (m.cls === 'timekeeper') { ab.tk -= dt; if (ab.tk <= 0) { ab.tk = 1.5; for (const o of B.ents) if (o.alive && o.side !== e.side && o.m.legend) { o.alive = false; o.m.hp = 0; o.m.died = S.simTime; TEST.v6.legendsErased++; addFx(B, { type: 'lvl', x: o.x, y: o.y - 16, life: 1.3, text: 'ERASED FROM TIME!' }); addFx(B, { type: 'ring', x: o.x, y: o.y, r: 40, color: '#ffd166', life: 0.6 }); logEvent('The Timekeeper erased the legend ' + o.m.name + '!', '#ffd166'); } } }
+    // ranged attacks
+    shootAbility(B, e, dt);
+    // MOVEMENT: drift toward the enemy side and the nearest enemy in front (bouncing stays the main movement)
+    ab.stT -= dt;
+    if (ab.stT <= 0) {
+      ab.stT = 0.35;
+      let deg = e.boostT > 0 ? 25 : 12;
+      const tgt = nearestEnemy(B, e, 2000, true);
+      if (e.defendT > 0 && e.kingRef && e.kingRef.alive && hyp(e.kingRef.x - e.x, e.kingRef.y - e.y) > 60) steer(e, e.kingRef.x, e.kingRef.y, 25);
+      else if (m.isCmd && (!tgt || hyp(tgt.x - e.x, tgt.y - e.y) > 120)) steer(e, e.side === 0 ? 0 : AW, e.y < AH / 2 ? 0 : AH, 20);
+      else if (m.cls === 'kingsguard' && kingOf(B, e.side) && hyp(kingOf(B, e.side).x - e.x, kingOf(B, e.side).y - e.y) > 90) { const k = kingOf(B, e.side); steer(e, k.x, k.y, 22); }
+      else if (m.cls === 'crossbowman' && tgt && hyp(tgt.x - e.x, tgt.y - e.y) < 90) steer(e, 2 * e.x - tgt.x, 2 * e.y - tgt.y, 20);
+      else if (B.kind === 'siege' && e.side === 0 && !B.gate.broken && (!tgt || hyp(tgt.x - e.x, tgt.y - e.y) > 160)) steer(e, B.geo.cx, B.geo.wy, deg);
+      else if (tgt) steer(e, tgt.x, tgt.y, deg);
+      else { const T = B.towers.find(function (x) { return x.side !== e.side && x.ref.hp > 0; }); if (T) steer(e, T.x, T.y, deg); }
+    }
+  }
+}
+function kingOf(B, side) { return B.ents.find(function (o) { return o.alive && o.side === side && o.m.isCmd; }); }
+function raiseSkeleton(B, e) {
+  const c = B.corpses.pop(), fid = e.m.fid, s = makeMarble(fid, 'skeleton');
+  if (typeof fid === 'number') { const f = S.factions[fid]; if (f.roster.length < SIM_CONFIG.armyMax) f.roster.push(s); else return; }
+  else if (fid === 'X' && B.boss) { s.bossKind = 'necromancer'; B.boss.team.push(s); }
+  else if (fid === 'N' && B.town) B.town.garrison.push(s);
+  else return;
+  spawnSide(B, [s], e.side); const ne = B.ents[B.ents.length - 1]; initEnt(B, ne);
+  ne.x = clamp(c.x, 14, B.aw - 14); ne.y = clamp(c.y, 14, B.ah - 14); ne.px = ne.x; ne.py = ne.y; s.battles++;
+  e.ab.raised++; S.stats.skeletons++; TEST.skeletons++; TEST.v6.raised++;
+  addFx(B, { type: 'ring', x: ne.x, y: ne.y, r: 34, color: '#b9b3ff', life: 0.6 }); addFx(B, { type: 'lvl', x: ne.x, y: ne.y - 16, life: 1, text: 'RAISED!' });
+}
+function shootAbility(B, e, dt) {
+  const m = e.m, u = SIM_CONFIG.units[m.cls], dl = m.level - 1;
+  let sh = u.shoot;
+  if (!sh && bn(m, 'arcaneWand')) sh = { every: 3.2, range: 240, mult: 0.35, kind: 'missile', count: bn(m, 'arcaneWand') };
+  else if (!sh && bn(m, 'learnToShoot')) sh = { every: 4.0, range: 260, mult: 0.4, kind: 'arrow', count: bn(m, 'learnToShoot') };
+  if (!sh) return;
+  e.ab.shT -= dt; if (e.ab.shT > 0) return;
+  const t = nearestEnemy(B, e, sh.range, false);
+  if (!t) { e.ab.shT = 0.3; return; }
+  e.ab.shT = sh.every * (m.s.shootMult || 1) * Math.pow(1 - SIM_CONFIG.boons.speed.cdCut, bn(m, 'speed'));
+  const sp = { arrow: 520, bolt: 640, missile: 380, fire: 340, skull: 300, note: 300, knife: 480, water: 320 }[sh.kind] || 420;
+  let tx = t.x, ty = t.y;
+  if (sh.lead || (m.cls === 'archer' && dl >= 2)) { const tt = hyp(t.x - e.x, t.y - e.y) / sp; tx += t.vx * tt; ty += t.vy * tt; }
+  let kind = sh.kind, aoe = sh.aoe || 0, mult = sh.mult;
+  if (m.cls === 'mage' && dl >= 3) { e.ab.fb = !e.ab.fb; if (e.ab.fb) { kind = 'fire'; aoe = 42; mult *= 1.2; } }
+  let n = sh.count || 1;
+  if (m.cls === 'archer' && dl >= 5) n += 2;
+  if (m.cls === 'knifer' && dl >= 4) n += 2;
+  if (RANGED[m.cls]) n += 2 * bn(m, 'multishot');
+  const base = Math.atan2(ty - e.y, tx - e.x), dmg = m.s.dmg * mult * frenzyMult(B) * (m.weakT > 0 ? 0.75 : 1);
+  for (let i = 0; i < n; i++) {
+    const a = base + (i - (n - 1) / 2) * 0.16;
+    fireShot(B, e, a, sp, i === 0 ? dmg : dmg * 0.6, kind, aoe, sh.homing || 0, sh.range * 1.25);
+  }
+  const ch = bn(m, 'chaosShots'); for (let i = 0; i < 2 * ch; i++) fireShot(B, e, rand(0, TAU), sp * 0.8, dmg * 0.5, kind, aoe, 2.5, sh.range);
+  TEST.v6.shots++; Hooks.sfx('hit');
+}
+function fireShot(B, e, a, sp, dmg, kind, aoe, homing, range) {
+  const r = e.m.s.radius + 4;
+  B.shots.push({ x: e.x + Math.cos(a) * r, y: e.y + Math.sin(a) * r, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, sp: sp, dmg: dmg, side: e.side, owner: e, kind: kind, aoe: aoe, homing: homing, left: range, color: colorOf(e.m), rot: 0 });
+  if (B.shots.length > 220) B.shots.shift();
+}
+function updateShots(B, dt) {
+  const AW = B.aw, AH = B.ah;
+  for (const p of B.shots) {
+    if (p.homing) { let best = null, bd = 320; for (const o of B.ents) if (o.alive && o.side !== p.side) { const d = hyp(o.x - p.x, o.y - p.y); if (d < bd) { bd = d; best = o; } }
+      if (best) { const a = Math.atan2(p.vy, p.vx), d = wrapAng(Math.atan2(best.y - p.y, best.x - p.x) - a), na = a + clamp(d, -p.homing * dt, p.homing * dt); p.vx = Math.cos(na) * p.sp; p.vy = Math.sin(na) * p.sp; } }
+    p.x += p.vx * dt; p.y += p.vy * dt; p.left -= p.sp * dt; p.rot += dt * 10;
+    if (p.left <= 0 || p.x < -5 || p.x > AW + 5 || p.y < -5 || p.y > AH + 5) { p.dead = true; continue; }
+    for (const o of B.ents) {
+      if (!o.alive || o.side === p.side || hyp(o.x - p.x, o.y - p.y) > o.m.s.radius + 4) continue;
+      if (p.dodged && p.dodged === o) continue;
+      if (o.m.cls === 'archer' && o.m.level - 1 >= 3 && Math.random() < 0.2) { p.dodged = o; TEST.v6.dodges++; addFx(B, { type: 'lvl', x: o.x, y: o.y - 14, life: 0.7, text: 'DODGE!' }); continue; }
+      impactShot(B, p, o); break;
+    }
+    if (p.dead) continue;
+    for (const ob of B.obst) {
+      const inside = ob.t === 'circ' ? hyp(ob.x - p.x, ob.y - p.y) < ob.r : pointRectDist(p.x, p.y, ob) <= 0;
+      if (inside) { if (ob.gate && p.side === 0) damageGate(B, p.owner, p.dmg * 0.5); if (p.aoe) impactShot(B, p, null); p.dead = true; break; }
+    }
+    if (p.dead) continue;
+    for (const T of B.towers) if (T.side !== p.side && T.ref.hp > 0 && hyp(T.x - p.x, T.y - p.y) < T.r) { damageTower(B, p.owner, T, p.dmg * 0.4 * (T.isCamp ? 1 : T.mult * roundMult())); p.dead = true; break; }
+  }
+  B.shots = B.shots.filter(function (p) { return !p.dead; });
+}
+function impactShot(B, p, o) {
+  p.dead = true; TEST.v6.shotHits++;
+  if (p.aoe) {
+    addFx(B, { type: 'ring', x: p.x, y: p.y, r: p.aoe, color: p.kind === 'water' ? '#5fb7e6' : '#ff9f1c', life: 0.45 });
+    for (const e of B.ents) if (e.alive && e.side !== p.side && hyp(e.x - p.x, e.y - p.y) < p.aoe + e.m.s.radius) dealDamage(B, p.owner, e, p.dmg);
+  } else if (o) dealDamage(B, p.owner, o, p.dmg);
+}
+function updateBattle(dt) {
+  const B = S.battle;
+  if (B && !B.over) v6Extras(B, dt);
+  updateBattleV4(dt);
+  if (S.battle === B && B && !B.over) updateShots(B, dt);
+}
+function campCleared(B, T) {
+  const F = S.factions[B.sides[0].fid], BD = MR_DATA.bandits;
+  S.camps = S.camps.filter(function (c) { return c !== B.camp; });
+  S.stats.campsCleared++;
+  const he = T.destroyedBy && T.destroyedBy.m && T.destroyedBy.m.fid === F.id ? T.destroyedBy : B.ents.filter(function (e) { return e.side === 0 && e.m.hp > 0; }).sort(function (a, b) { return b.m.kills - a.m.kills; })[0];
+  const hero = he ? he.m : null;
+  let reward;
+  if (hero) {
+    if (!hero.name) { hero.name = uniqueName(); S.registry.push(hero); F.st.heroes++; S.stats.heroes++; }
+    if (Math.random() < BD.heroRewardChance) {
+      const key = pick(Object.keys(BD.heroRewards)), R = BD.heroRewards[key];
+      if (R.levels) setLevel(hero, hero.level - 1 + R.levels); else { (hero.perks || (hero.perks = [])).push(key); recalc(hero, false); }
+      reward = R.title + ' (' + R.desc + ')';
+    } else { reward = 'a Lottery Draw for ' + F.name; S.plinkoQ.push({ kind: 'upgrade', fid: F.id, why: 'bandits', trigger: 'bandits', hero: hero.name }); }
+  } else { reward = 'a Lottery Draw for ' + F.name; S.plinkoQ.push({ kind: 'upgrade', fid: F.id, why: 'bandits', trigger: 'bandits' }); }
+  const who = hero ? hero.name + ' (' + F.name + ' ' + SIM_CONFIG.units[hero.cls].name + ')' : F.name;
+  S.stats.campHeroes.push({ hero: hero ? hero.name : null, faction: F.name, cls: hero ? hero.cls : null, reward: reward }); TEST.v6.campHeroes.push(reward);
+  logEvent('\u2694 ' + who + ' destroyed the bandit camp! Reward: ' + reward + '.', F.color);
+  Hooks.toast({ kind: 'info', title: '\u2694 ' + (hero ? hero.name : F.name) + ' destroyed the bandit camp!', body: 'Reward: ' + reward, color: F.color });
+  Hooks.sfx('camp');
+}
+function finishBattle() {
+  const B = S.battle;
+  finishBattleV4();
+  if (B && B.boss && B.boss.temple) {
+    const T = B.boss;
+    if (B.winSide === 0 || !T.team.some(function (m) { return m.hp > 0; })) { S.temples = S.temples.filter(function (x) { return x !== T; }); logEvent('The Ragnar\u00f6k Temple crumbles!', '#b9b3ff'); }
+  }
+}
+
+/* ---------- LOTTERY DRAWS (pin-board) ---------- */
+function triggerOfWhy(why) { return why === 'start' || why === 'periodic' || why === 'bandits' || why === 'milestone' ? why : why === 'plunder' ? 'milestone' : 'boss'; }
+function lotteryValid(f, key) {
+  const R = LOTR[key];
+  if (!R) return false;
+  if (key === 'upgradeKing') return f.commanderAlive;
+  if (key === 'succeeding') return S.factions.length < MR_DATA.bases.max;
+  if (key === 'betrayal') return S.alliances.some(function (x) { return x.a === f.id || x.b === f.id; });
+  if (key === 'alliances') return S.factions.some(function (g) { return g !== f && g.alive && !allied(f.id, g.id); });
+  return true;
+}
+function lotteryOptions(trigger, f) {
+  const T = MR_DATA.lottery.triggers[trigger] || MR_DATA.lottery.triggers.milestone, out = [], gw = Object.assign({}, T.groups);
+  for (let i = 0; i < MR_DATA.lottery.cards && Object.keys(gw).length; i++) {
+    for (let tries = 0; tries < 20; tries++) {
+      const g = weightedPick(gw), w = {};
+      for (const k in LOTR) if (LOTR[k].cat === g && out.indexOf(k) < 0 && lotteryValid(f, k)) w[k] = LOTR[k].w;
+      if (!Object.keys(w).length) { delete gw[g]; if (!Object.keys(gw).length) break; continue; }
+      out.push(weightedPick(w)); break;
+    }
+  }
+  while (out.length < MR_DATA.lottery.cards) out.push(trigger === 'town' ? 'settle' : 'health');
+  if (trigger === 'town' && out.indexOf('settle') < 0 && Math.random() < 0.5) out[randi(0, 3)] = 'settle';
+  return out;
+}
+function startNextPlinko() {
+  while (S.plinkoQ.length) {
+    const q = S.plinkoQ.shift(), f = S.factions[q.fid];
+    if (!f || !f.alive) continue;
+    const trigger = q.trigger || (q.kind === 'town' ? 'town' : triggerOfWhy(q.why));
+    const marble = f.roster.find(function (m) { return m.isCmd; }) || f.leader || f.roster[0] || f.garrison[0] || makeMarble(f.id, 'swordsman');
+    S.plinko = { kind: trigger === 'town' ? 'town' : 'upgrade', trigger: trigger, fid: f.id, town: q.town || null, prevOwner: q.prevOwner, why: q.why, hero: q.hero || null,
+      opts: lotteryOptions(trigger, f), pegs: genPegs(), marble: marble, trail: [],
+      ball: { x: PLK.W / 2 + rand(-140, 140), y: 40, vx: rand(-70, 70), vy: 0, rot: 0 }, t: 0, landed: false, slot: -1, landT: 0, applied: false, result: '' };
+    S.stats.plinkos[S.plinko.kind] = (S.stats.plinkos[S.plinko.kind] || 0) + 1; TEST.plinkos[S.plinko.kind] = (TEST.plinkos[S.plinko.kind] || 0) + 1;
+    S.stats.lottery[trigger] = (S.stats.lottery[trigger] || 0) + 1; TEST.v6.lottery[trigger] = (TEST.v6.lottery[trigger] || 0) + 1;
+    S.phase = 'plinko';
+    Hooks.sfx('pinStart');
+    return true;
+  }
+  S.plinko = null; afterRoundUpkeep(); return false;
+}
+function updatePlinko(dt) {
+  const P = S.plinko;
+  updatePlinkoV4(dt);
+  if (P && !P.landed && P.trail) { P.trT = (P.trT || 0) + dt; if (P.trT > 0.04) { P.trT = 0; P.trail.push({ x: P.ball.x, y: P.ball.y }); if (P.trail.length > 400) P.trail.shift(); } }
+}
+function applyPlinko(P) {
+  const f = S.factions[P.fid], key = P.opts[P.slot];
+  if (!f || !f.alive) return;
+  P.result = key;
+  if (P.kind === 'town') applyTownDecision(f, P.town, key, P.prevOwner);
+  else applyLottery(f, key, P);
+}
+function applyBoon(f, key) { return applyLottery(f, key, null); }
+function applyDecision(f, t, key, prevOwner) { return applyTownDecision(f, t, key, prevOwner); }
+function addUnits(f, cls, n, lvl) {
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const m = makeMarble(f.id, cls); if (lvl) setLevel(m, lvl);
+    if (f.roster.length < SIM_CONFIG.armyMax) f.roster.push(m); else f.garrison.push(m);
+    out.push(m);
+  }
+  if (f.roster.length) f.ball.r = ballRadius(f);
+  return out;
+}
+function deadHeroes(filter) { return S.registry.filter(function (m) { return m.hp <= 0 && m.name && !m.legend && filter(m); }).sort(function (a, b) { return b.level - a.level; }); }
+function reviveMarble(f, m, frac) {
+  m.fid = f.id; m.died = null;
+  if (m.isCmd && f.commanderAlive) { m.isCmd = false; m.cls = 'prince'; }
+  if (m.cls === 'commander' && !m.isCmd) m.cls = 'prince';
+  recalc(m, true); m.hp = m.s.maxHp * (frac || 1);
+  if (m.isCmd) { f.commanderAlive = true; f.commanderName = m.name; logEvent('\ud83d\udc51 ' + m.name + ' returns to the throne of ' + f.name + '!', f.color); }
+  if (f.roster.length < SIM_CONFIG.armyMax) f.roster.push(m); else f.garrison.push(m);
+}
+function summonLegend(f, L, giant) {
+  const m = makeMarble(f.id, L.cls, false, L.name); m.legend = true; m.nameAt = 1; if (giant) m.legendGiant = giant;
+  setLevel(m, L.level); recalc(m, true);
+  if (S.registry.indexOf(m) < 0) S.registry.push(m);
+  if (f.roster.length < SIM_CONFIG.armyMax) f.roster.push(m); else f.garrison.push(m);
+  S.stats.legends++;
+  logEvent('\u2728 ' + L.name + ', a legend from past wars, joins ' + f.name + '!', f.color);
+  return m;
+}
+function freeSpot(pad) {
+  const pois = S.factions.map(function (g) { return { x: g.base.x, y: g.base.y, r: S.baseR * 2.2 }; }).concat(S.towns, S.taverns, S.camps, S.temples || []);
+  for (let a = 0; a < 150; a++) { const x = rand(90, S.W - 90), y = rand(90, S.H - 90); if (farFromAll(x, y, pois, pad)) return { x: x, y: y }; }
+  return null;
+}
+function applyLottery(f, key, P) {
+  const C = SIM_CONFIG, R = LOTR[key] || { title: key, cat: 'empower' };
+  S.stats.boons[key] = (S.stats.boons[key] || 0) + 1; TEST.boons[key] = (TEST.boons[key] || 0) + 1;
+  S.stats.lotteryResults[key] = (S.stats.lotteryResults[key] || 0) + 1; TEST.v6.results[key] = (TEST.v6.results[key] || 0) + 1;
+  logEvent(f.name + ' drew: ' + R.title + '!', f.color);
+  const simp = function (why) { TEST.v6.simplified[key] = why; };
+  if (R.spawn) {
+    let t = townsOf(f).find(function (x) { return !x.metro && x.spawnCls !== R.spawn; });
+    if (!t) { const p = freeSpot(70 * S.objScale + C.towns.radius); if (p) { t = { id: S.towns.length + 100, x: p.x, y: p.y, r: C.towns.radius * S.objScale, owner: f.id, garrison: [], spawnT: 0, spawnCls: R.spawn, everOwned: true }; S.towns.push(t); S.territoryDirty = true; } }
+    if (t) { t.spawnCls = R.spawn; t.owner = f.id; logEvent(f.name + ' built a ' + C.units[R.spawn].name + ' town.', f.color); } else f.castleSpawnCls = R.spawn;
+  } else if (BOON_KEYS.indexOf(key) >= 0) {
+    f.boons[key] = (f.boons[key] || 0) + 1; applyRoyal(f);
+    if (key === 'extraExp') for (const m of f.roster) gainXp(m, 3);
+    if (key === 'shields' || key === 'plotArmour') for (const m of f.roster) m.shieldHp = Math.max(m.shieldHp || 0, 25);
+  } else switch (key) {
+    case 'muster3': for (let i = 0; i < 3; i++) for (let k = 0; k < 5; k++) addUnits(f, pickReinforcement(), 1); break;
+    case 'upgradeKing': { const k = f.roster.concat(f.garrison).find(function (m) { return m.isCmd; }); if (k) setLevel(k, k.level - 1 + 2); break; }
+    case 'mastery': for (const m of f.roster) setLevel(m, m.level); break;
+    case 'summonHero': { const alive = new Set(); for (const g of S.factions) for (const m of g.roster.concat(g.garrison)) if (m.legend) alive.add(m.name); const L = MR_DATA.legends.filter(function (x) { return !alive.has(x.name); }); if (L.length) summonLegend(f, pick(L)); break; }
+    case 'summonGrimbold': summonLegend(f, MR_DATA.grandLegend, MR_DATA.grandLegend.giant); break;
+    case 'reviveHero': { const d = deadHeroes(function (m) { return m.fid === f.id; }); if (d.length) { reviveMarble(f, d[0], 1); logEvent(d[0].name + ' was revived!', f.color); } else { simp('no fallen hero: summons a legend instead'); summonLegend(f, pick(MR_DATA.legends)); } break; }
+    case 'exhume': { const d = deadHeroes(function (m) { return typeof m.fid === 'number' && m.fid !== f.id; }); if (d.length) { const m = d[0]; const from = facName(m.fid); reviveMarble(f, m, 1); logEvent(m.name + ' of ' + from + ' was exhumed and now fights for ' + f.name + '!', f.color); } else { simp('no fallen enemy hero: summons a legend instead'); summonLegend(f, pick(MR_DATA.legends)); } break; }
+    case 'desecrate': {
+      const d = deadHeroes(function () { return true; }), p = freeSpot(60);
+      if (!p) break;
+      const team = [];
+      let title = 'Desecrated Horde';
+      if (d.length) { const m = d[0]; m.fid = 'X'; m.isCmd = false; if (m.cls === 'commander') m.cls = 'prince'; m.died = null; recalc(m, true); m.bossKind = 'desecrated'; team.push(m); title = 'Desecrated ' + m.name; }
+      for (let i = 0; i < 3; i++) { const s = makeMarble('X', 'skeleton'); s.bossKind = 'desecrated'; team.push(s); }
+      const bo = { kind: team[0].cls, title: title, x: p.x, y: p.y, vx: 0, vy: 0, r: SIM_CONFIG.bosses.radius * S.objScale, rot: 0, spin: 1.2, baseSpin: 1.2, team: team };
+      setDir(bo, rand(0, TAU), SIM_CONFIG.bosses.speed); S.bosses.push(bo);
+      logEvent('\u2620 ' + title + ' rises as a hostile monster!', '#b9b3ff'); break; }
+    case 'fortifyTowns': for (const t of townsOf(f)) for (let i = 0; i < 4; i++) t.garrison.push(makeMarble(f.id, t.spawnCls || pickReinforcement())); for (let i = 0; i < 4; i++) f.garrison.push(makeMarble(f.id, pickReinforcement())); break;
+    case 'charisma': for (let i = 0; i < 8; i++) addUnits(f, pickReinforcement(), 1); break;
+    case 'election': {
+      const pool = f.roster.length ? f.roster : f.garrison, L = strongest(pool.filter(function (m) { return !m.isCmd; }));
+      if (L && !f.commanderAlive) crownMarble(f, L, 'Election!');
+      else { const k = pool.find(function (m) { return m.isCmd; }); if (k) setLevel(k, k.level); simp('King alive: the King is re-elected (+1 level) instead of replaced'); }
+      addUnits(f, 'kingsguard', 2); break; }
+    case 'succeeding': if (!splitFaction(f)) { simp('no Prince/space: a new Prince joins instead'); addUnits(f, 'prince', 1); } break;
+    case 'alliances': { const c = S.factions.filter(function (g) { return g !== f && g.alive && !allied(f.id, g.id); }); if (c.length) formAlliance(f.id, pick(c).id, false); break; }
+    case 'ragnarok': spawnTemple(null); break;
+    case 'valhalla': { const d = deadHeroes(function (m) { return m.fid === f.id; }).slice(0, 8); for (const m of d) reviveMarble(f, m, 0.6); logEvent('Valhalla! ' + d.length + ' fallen heroes of ' + f.name + ' return.', f.color); break; }
+    default:
+      if (R.units) { for (const cls in R.units) addUnits(f, cls, R.units[cls], R.level || 0); }
+  }
+  updateLeaders(false);
+}
+function splitFaction(f) {
+  const C = SIM_CONFIG;
+  if (S.factions.length >= MR_DATA.bases.max) return false;
+  const pool = f.roster.concat(f.garrison), pr = pool.find(function (m) { return m.cls === 'prince' && !m.isCmd && m.hp > 0; });
+  if (!pr || pool.length < 5) return false;
+  const used = new Set(S.factions.map(function (g) { return g.name; })), def = C.factions.find(function (x) { return !used.has(x.name); });
+  if (!def) return false;
+  let spot = null; const tw = townsOf(f).find(function (t) { return !t.metro; });
+  if (tw) { spot = { x: tw.x, y: tw.y }; S.towns = S.towns.filter(function (t) { return t !== tw; }); }
+  else spot = freeSpot(S.baseR * 2.2);
+  if (!spot) return false;
+  const id = S.factions.length, rb = (pr.name || 'Prince ' + uniqueName()).replace(/^Prince /, '');
+  const g = { id: id, name: def.name, color: def.color, alive: true, roster: [], wins: 0, kills: 0, elimRound: null,
+    base: { x: spot.x, y: spot.y, hp: C.rounds.baseHp, maxHp: C.rounds.baseHp },
+    ball: { x: 0, y: 0, vx: 0, vy: 0, r: 20, immune: 0, hop: rand(0, 6), rot: rand(0, TAU), spin: C.spin.mapBase, baseSpin: C.spin.mapBase },
+    title: 'King', rulerBase: rb, dynasty: 1, commanderName: rb + ' I', commanderAlive: true, leader: null, leaderName: '', leaderIsCmd: true,
+    royal: { kingLv: 0, tier: 0, ups: { hp: 0, dmg: 0, atkspd: 0, range: 0, armor: 0 } }, boons: defaultBoons(), castleSpawnCls: null,
+    garrison: [], spawnT: 0, pickCd: 0, st: { battles: 0, wins: 0, kills: 0, heroKills: 0, units: 0, heroes: 0 }, nextDecisionT: S.simTime + periodicSec() };
+  const move = function (m) { const a = f.roster.indexOf(m); if (a >= 0) f.roster.splice(a, 1); const b = f.garrison.indexOf(m); if (b >= 0) f.garrison.splice(b, 1); m.fid = id; g.roster.push(m); };
+  S.factions.push(g); S.n = S.factions.length;
+  move(pr); pr.isCmd = true; pr.name = g.commanderName; if (S.registry.indexOf(pr) < 0) S.registry.push(pr);
+  const rest = f.roster.filter(function (m) { return !m.isCmd; }); for (let i = 0; i < Math.floor(rest.length / 2); i++) move(rest[i]);
+  for (const m of g.roster) recalc(m, false);
+  g.garrison.push(makeMarble(id, pickReinforcement()), makeMarble(id, pickReinforcement()));
+  launchBall(g, 2); formAlliance(f.id, id, true);
+  S.territoryDirty = true; S.stats.successions++; TEST.v6.successions++;
+  logEvent('\ud83d\udc51 Succeeding! ' + pr.name + ' leaves ' + f.name + ' and founds the ' + g.name + ' kingdom!', g.color);
+  Hooks.toast({ kind: 'info', title: '\ud83d\udc51 A new kingdom: ' + g.name + '!', body: pr.name + ' split from ' + f.name + '.', color: g.color });
+  return true;
+}
+function applyTownDecision(f, t, key, prevOwner) {
+  const C = SIM_CONFIG;
+  S.stats.lotteryResults[key] = (S.stats.lotteryResults[key] || 0) + 1; TEST.v6.results[key] = (TEST.v6.results[key] || 0) + 1;
+  if (!t || S.towns.indexOf(t) < 0) return;
+  const keep = function (spawn) { t.owner = f.id; t.garrison = []; t.spawnT = 0; t.everOwned = true; if (spawn) t.spawnCls = spawn; S.stats.townsSettled++; TEST.townsSettled++; S.territoryDirty = true; };
+  const drop = function () { S.towns = S.towns.filter(function (x) { return x !== t; }); S.territoryDirty = true; };
+  const nameIt = function (txt) { logEvent(f.name + ' chose ' + (LOTR[key] ? LOTR[key].title : key) + ': ' + txt, f.color); };
+  if (key === 'settle' || key === 'raid' || key === 'betrayal') { applyDecisionV4(f, t, key, prevOwner); return; }
+  if (key === 'rest') { applyDecisionV5(f, t, key, prevOwner); return; }
+  S.stats.decisions[key] = (S.stats.decisions[key] || 0) + 1; TEST.decisions[key] = (TEST.decisions[key] || 0) + 1;
+  switch (key) {
+    case 'conquer': keep(null); for (let i = 0; i < 2; i++) t.garrison.push(makeMarble(f.id, t.spawnCls || pickReinforcement())); nameIt('the town is theirs.'); break;
+    case 'recruit': { const cls = t.spawnCls || 'villager'; addUnits(f, cls, 4); resetNeutralTown(t, 3); nameIt('4 ' + C.units[cls].name + 's join.'); break; }
+    case 'raze': drop(); S.landmarks.ruins.push({ x: t.x, y: t.y }); for (const m of f.roster) gainXp(m, 1); nameIt('the town burns.'); break;
+    case 'ruin': drop(); S.landmarks.ruins.push({ x: t.x, y: t.y }); for (const m of f.roster) gainXp(m, 4); nameIt('only ruins remain.'); break;
+    case 'metropolis': {
+      keep(null); t.metro = true; t.r *= 1.5; let n = 0;
+      for (const u of S.towns.slice()) if (u !== t && (u.owner == null || u.owner === f.id) && hyp(u.x - t.x, u.y - t.y) < MR_DATA.map.metropolisMergeRadius * S.objScale) { S.towns = S.towns.filter(function (x) { return x !== u; }); n++; }
+      for (let i = 0; i < 4; i++) t.garrison.push(makeMarble(f.id, pickReinforcement()));
+      TEST.v6.metros++; nameIt('a Metropolis rises' + (n ? ', merging ' + n + ' nearby town' + (n > 1 ? 's' : '') : '') + '!'); break; }
+    case 'raiseDead': addUnits(f, 'skeleton', 6); resetNeutralTown(t, 3); nameIt('6 Skeletons rise for them.'); break;
+    case 'convertTown': keep('monk'); nameIt('the town now trains Monks.'); break;
+    case 'schoolOfMagic': keep('mage'); nameIt('the town now trains Mages.'); break;
+    case 'woodNeeded': keep('lumberjack'); nameIt('the town now trains Lumberjacks.'); break;
+    case 'longswording': keep('longswordsman'); nameIt('the town now trains Longswordsmen.'); break;
+    case 'reapTown': drop(); S.landmarks.graveyards.push({ x: t.x, y: t.y, r: 26 * S.objScale }); for (const m of f.roster) m.hp = Math.min(Math.max(m.hp, m.s.maxHp), m.hp + m.s.maxHp * 0.5); nameIt('the town became a graveyard.'); break;
+    case 'migrate': { const ox = f.base.x, oy = f.base.y; f.base.x = t.x; f.base.y = t.y; t.x = ox; t.y = oy; resetNeutralTown(t, 3); f.ball.immune = 2.5; S.territoryDirty = true; TEST.v6.migrations++; nameIt('the castle moves to the town!'); break; }
+    case 'conquest': { keep(null); const e = S.factions.filter(function (g) { return g !== f && g.alive && !allied(f.id, g.id); }).sort(function (a, b) { return hyp(a.base.x - f.ball.x, a.base.y - f.ball.y) - hyp(b.base.x - f.ball.x, b.base.y - f.ball.y); })[0];
+      if (e) setDir(f.ball, Math.atan2(e.base.y - f.ball.y, e.base.x - f.ball.x), ballSpeedOf(f)); nameIt('settled, now marching on ' + (e ? e.name : 'the enemy') + '!'); break; }
+    case 'pickAFight': { resetNeutralTown(t, 3); const e = S.factions.filter(function (g) { return g !== f && g.alive && g.roster.length && !allied(f.id, g.id); }).sort(function (a, b) { return hyp(a.ball.x - f.ball.x, a.ball.y - f.ball.y) - hyp(b.ball.x - f.ball.x, b.ball.y - f.ball.y); })[0];
+      if (e) { setDir(f.ball, Math.atan2(e.ball.y - f.ball.y, e.ball.x - f.ball.x), ballSpeedOf(f)); f.ball.immune = 0; } nameIt('charging at ' + (e ? e.name : 'nobody') + '!'); break; }
+    case 'eatTown': drop(); for (const m of f.roster) m.hp = Math.max(m.hp, m.s.maxHp); f.boons.giant++; applyRoyal(f); nameIt('the army eats the town and grows GIANT!'); break;
+    default: resetNeutralTown(t, 3);
   }
 }
 
@@ -3436,7 +4498,7 @@ function zapPath(f) {
   for (let i = 1; i < n; i++) { const k = i / n, nx = -(f.y2 - f.y), ny = f.x2 - f.x, l = hyp(nx, ny) || 1, o = (rnd() - 0.5) * 22; ctx.lineTo(f.x + (f.x2 - f.x) * k + nx / l * o, f.y + (f.y2 - f.y) * k + ny / l * o); }
   ctx.lineTo(f.x2, f.y2);
 }
-function drawBattleFx(B) {
+function drawBattleFxV4(B) {
   drawBattleFxCore({ fx: B.fx.filter(function (f) { return f.type !== 'num' && f.type !== 'heal' && f.type !== 'xp' && f.type !== 'zap'; }) });
   for (const f of B.fx) {
     const k = f.t / f.life;
@@ -3475,7 +4537,7 @@ function drawArenaTowers(B) {
   }
   ctx.restore();
 }
-function drawObstacles(B) {
+function drawObstaclesV4(B) {
   for (const o of B.obst) {
     if (o.barricade) {
       ctx.save(); ctx.beginPath(); ctx.rect(o.x, o.y, o.w, o.h); inkFill('#9a6230', 2.5);
@@ -3630,7 +4692,7 @@ function castleSquare(f, mini) {
     const fr = b.hp / b.maxHp; ctx.fillStyle = fr > 0.5 ? '#3ccf5a' : fr > 0.25 ? '#f5c518' : '#ef4444'; ctx.fillRect(b.x - w / 2, hy, w * fr, px(4));
   }
 }
-function townSquare(t, mini) {
+function townSquareV4(t, mini) {
   const s = t.r * 1.45, own = t.owner != null ? S.factions[t.owner] : null;
   ctx.beginPath(); ctx.moveTo(t.x - s * 0.55, t.y - s * 0.48); ctx.lineTo(t.x, t.y - s * 0.95); ctx.lineTo(t.x + s * 0.55, t.y - s * 0.48); ctx.closePath(); inkFill(own ? shade(own.color, -0.25) : '#7d776d', Math.max(px(1.2), s * 0.05));
   squareBadge(t.x, t.y, s, own ? own.color : SIM_CONFIG.neutralColor, t.garrison.length, mini);
@@ -3655,6 +4717,7 @@ function drawWorld(R, mini) {
     ctx.setLineDash([px(8), px(6)]); ctx.lineWidth = px(3); ctx.strokeStyle = 'rgba(255,215,90,0.9)'; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]);
   }
   for (const c of S.camps) { campInk(c.x, c.y, c.r * 1.1); if (!mini) labelPlate('Bandits', c.x, c.y - c.r * 1.25 - px(8), '#7a5636', 10, false); }
+  v6MapLayer(mini);
   for (const tv of S.taverns) tavernIcon(tv, mini);
   for (const t of S.towns) townSquare(t, mini);
   for (const f of S.factions) {
@@ -3859,7 +4922,7 @@ function helmetInk(x, y, r, color, plume) {
   ctx.fillStyle = 'rgba(255,255,255,0.55)'; ell(x - r * 0.42, y - r * 0.62, r * 0.22, r * 0.09, -0.5); ctx.fill();
   if (plume) { ctx.beginPath(); ctx.moveTo(x - r * 0.1, y - r * 0.95); ctx.quadraticCurveTo(x + r * 0.7, y - r * 1.6, x + r * 1.05, y - r * 0.85); ctx.quadraticCurveTo(x + r * 0.55, y - r * 1.1, x + r * 0.12, y - r * 0.88); ctx.closePath(); inkFill(plume, Math.max(1, r * 0.07)); }
 }
-function drawHeadgearInkV5(x, y, r, m, color) {
+function drawHeadgearInkV5Core(x, y, r, m, color) {
   if (m.isCmd) { crownInk(x, y - r * 0.62, r * 0.72); return; }
   if (m.cls === 'banditKing') { ctx.beginPath(); ctx.ellipse(x, y - r * 0.72, r * 1.15, r * 0.24, -0.1, 0, TAU); inkFill('#4a1f0c', lw(r) * 0.7); crownInk(x, y - r * 0.82, r * 0.55); return; }
   if (m.cls === 'mayor') { ctx.beginPath(); ctx.ellipse(x, y - r * 0.6, r * 0.95, r * 0.2, 0, 0, TAU); inkFill('#222', lw(r) * 0.6); ctx.beginPath(); ctx.rect(x - r * 0.55, y - r * 1.45, r * 1.1, r * 0.85); inkFill('#2b2b2b', lw(r) * 0.6); ctx.beginPath(); ctx.rect(x - r * 0.55, y - r * 0.82, r * 1.1, r * 0.16); ctx.fillStyle = '#d4a017'; ctx.fill(); return; }
@@ -3885,7 +4948,7 @@ function swingArc(x, y, r, m, rot) {
   }
   ctx.lineCap = 'butt';
 }
-function drawMarble(x, y, r, color, rot, m, flash) {
+function drawMarbleV5(x, y, r, color, rot, m, flash) {
   ctx.fillStyle = 'rgba(0,0,0,0.22)'; ell(x + r * 0.12, y + r * 0.9, r * 0.95, r * 0.28); ctx.fill();
   if (m.level >= 8) { ctx.strokeStyle = 'rgba(255,210,60,0.55)'; ctx.lineWidth = r * 0.25; circ(x, y, r * 1.35); ctx.stroke(); }
   swingArc(x, y, r, m, rot);
@@ -3928,7 +4991,7 @@ function marbleLabels(x, y, r, m) {
   ctx.lineCap = 'butt';
   const lv = displayLevel(m);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  if (lv > 0) { ctx.font = '900 ' + Math.max(px(10), r * 1.15) + 'px ' + FONT; outlinedText(lv >= 10 ? 'X' : String(lv), x, y + r * 0.14, '#ffffff', Math.max(px(2.6), r * 0.2), '#111'); }
+  if (lv > 0) { ctx.font = '900 ' + Math.max(px(10), r * 1.15) + 'px ' + FONT; outlinedText(lv === 10 ? 'X' : String(lv), x, y + r * 0.14, '#ffffff', Math.max(px(2.6), r * 0.2), '#111'); }
   if (m.name) { setFont(m.isCmd ? 11 : 10, 900); outlinedText(m.name, x, y - r - (m.isCmd || m.cls === 'prince' || m.cls === 'banditKing' ? r * 0.95 : r * 0.6) - px(9), m.isCmd ? '#ffd23f' : '#ffffff', px(3.2), '#111'); }
   if (m.kills > 0 && (m.name || m.kills >= 2)) { setFont(9, 900); outlinedText(m.kills + (m.kills === 1 ? ' kill' : ' kills'), x, y + rr + px(10), '#ffffff', px(2.8), '#111'); }
 }
@@ -3945,7 +5008,7 @@ function v5Deco(B) {
   for (let i = 0; i < 22; i++) d.edge.push({ fx: rnd(), top: rnd() < 0.5, s: 0.022 + rnd() * 0.02, k: rnd() });
   B.v5deco = d; return d;
 }
-function drawBiomeArena(B, W, H) {
+function drawBiomeArenaV5(B, W, H) {
   drawBiomeArenaV4(B, W, H);
   const d = v5Deco(B), bio = B.biome || 'forest';
   for (const e of d.edge) {
@@ -4023,6 +5086,268 @@ function renderFrame() {
   } else drawMapScreen(full);
 }
 
+/* =====================================================================
+   MARBLE REALMS v6 RENDERER: all 31 unit looks + level progressions,
+   ranged shots, 7 terrains, map landmarks (graveyards, hideouts, ruins,
+   Metropolis, Ragnarok Temple) and the lottery pin-board with its path.
+   Everything is drawn in code. Marbles stay featureless.
+   ===================================================================== */
+Object.assign(BIOME_NAMES, { plaza: 'Village', canyon: 'Mountain Pass', river: 'River Crossing', forest: 'Forest', field: 'Field', road: 'Road', castle: 'Castle', town: 'Village', mountain: 'Mountain Pass' });
+function look(m, tag) { const dl = m.level - 1; return (MR_DATA.progressions[m.cls] || []).some(function (p) { return p.look === tag && p.lv <= dl; }); }
+function battleKindText(B) {
+  const k = B.kind === 'army' ? 'FIELD BATTLE' : B.kind === 'siege' ? 'CASTLE SIEGE' : B.kind === 'camp' ? 'BANDIT CAMP' : B.kind === 'town' ? (B.town && B.town.metro ? 'METROPOLIS ASSAULT' : 'TOWN BATTLE') : (B.boss && B.boss.temple ? 'RAGNAR\u00d6K TEMPLE' : 'MONSTER BATTLE');
+  const t = MR_DATA.terrains[B.biome]; return k + (t ? ' \u00b7 ' + t.name.toUpperCase() : '');
+}
+/* ---------- weapons ---------- */
+function daggerInk(r, x0, len, col) { ctx.beginPath(); ctx.moveTo(x0, -r * 0.12); ctx.lineTo(x0 + len, 0); ctx.lineTo(x0, r * 0.12); ctx.closePath(); inkFill(col || STEEL, lw(r) * 0.5); ctx.beginPath(); ctx.rect(x0 - r * 0.25, -r * 0.08, r * 0.25, r * 0.16); inkFill(WOOD, lw(r) * 0.4); }
+function drawWeaponInk(m, r) {
+  const tip = r + m.s.reach, dl = m.level - 1, w = Math.max(2, r * 0.3), col = dl >= 4 ? GOLD : STEEL;
+  switch (m.cls) {
+    case 'commander': swordInk(r, tip, w * 1.15, GOLD); return;
+    case 'prince': case 'captain': swordInk(r, tip, w, m.cls === 'prince' && dl >= 4 ? GOLD : STEEL); return;
+    case 'mayor': swordInk(r, tip, w * 0.85, STEEL); return;
+    case 'knight': case 'shield': swordInk(r, tip, w * (m.cls === 'knight' ? 1.1 : 0.9), col); return;
+    case 'longswordsman': swordInk(r, tip, w * 1.05, dl >= 5 ? GOLD : STEEL); return;
+    case 'swordsman': swordInk(r, tip, m.branch === 'B' ? w * 1.2 : w, col); return;
+    case 'skeleton': if (look(m, 'sword')) swordInk(r, tip, w * 0.85, '#c9c9c9'); else { ctx.beginPath(); ctx.rect(r * 0.85, -w * 0.25, Math.max(3, tip - r * 0.85), w * 0.5); inkFill('#ece6d2', lw(r) * 0.5); } return;
+    case 'samurai': {
+      shaftInk(r * 0.7, r * 1.05, w * 0.6);
+      ctx.beginPath(); ctx.moveTo(r * 1.05, -w * 0.3); ctx.quadraticCurveTo((r + tip) / 2, -w * 1.1, tip, -w * 0.6); ctx.quadraticCurveTo((r + tip) / 2, w * 0.1, r * 1.05, w * 0.3); ctx.closePath(); inkFill('#eef3f7', lw(r) * 0.6);
+      ctx.beginPath(); ctx.ellipse(r * 1.05, 0, w * 0.25, w * 0.75, 0, 0, TAU); inkFill(GOLD, lw(r) * 0.4); return; }
+    case 'kingsguard': case 'villager': {
+      const gold = look(m, 'goldHalberd'), glaive = m.cls === 'villager' && look(m, 'glaive');
+      shaftInk(r * 0.35, tip - (m.cls === 'villager' && !glaive ? 0 : r * 0.3), w * 0.45);
+      if (m.cls === 'kingsguard') { axeHeadInk(tip - r * 0.75, r * 0.42, gold ? GOLD : STEEL, false, r); ctx.beginPath(); ctx.moveTo(tip + 4, 0); ctx.lineTo(tip - r * 0.35, -w * 0.4); ctx.lineTo(tip - r * 0.35, w * 0.4); ctx.closePath(); inkFill(gold ? GOLD : STEEL, lw(r) * 0.5); }
+      else if (glaive) { ctx.beginPath(); ctx.moveTo(tip - r * 0.4, -w * 0.3); ctx.quadraticCurveTo(tip + r * 0.2, -w * 0.9, tip + 2, w * 0.2); ctx.lineTo(tip - r * 0.4, w * 0.35); ctx.closePath(); inkFill(STEEL, lw(r) * 0.5); }
+      return; }
+    case 'axeman': { const hs = r * 0.5 + dl * 0.7; shaftInk(r * 0.4, tip - hs * 0.4, w * 0.55); ctx.beginPath(); ctx.rect(tip - hs * 0.9, -hs * 0.75, hs * 0.9, hs * 1.5); inkFill(dl >= 5 ? '#c9a227' : '#8d959e', lw(r) * 0.8); ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(tip - hs * 0.8, -hs * 0.65, hs * 0.2, hs * 1.3); return; }
+    case 'berserker': case 'lumberjack': case 'bandit': case 'banditCaptain': case 'banditKing': {
+      const dbl = m.cls === 'banditKing' || (m.cls === 'berserker' && look(m, 'doubleAxes'));
+      const s = m.cls === 'banditKing' ? r * 0.72 : m.cls === 'banditCaptain' ? r * 0.68 : m.cls === 'lumberjack' ? r * 0.55 : m.cls === 'bandit' && m.branch === 'B' ? r * 0.65 : r * 0.5;
+      shaftInk(r * 0.45, tip - s * 0.2, Math.max(1.6, w * 0.5)); axeHeadInk(tip - s * 0.75, s, m.cls.indexOf('bandit') === 0 ? '#c9c9c9' : col, dbl, r); return; }
+    case 'knifer': daggerInk(r, r * 0.9, tip - r * 0.9, STEEL); return;
+    case 'farmer': { shaftInk(r * 0.3, tip - r * 0.45, w * 0.42); ctx.strokeStyle = INK; ctx.lineWidth = Math.max(2, w * 0.45); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(tip - r * 0.45, -w * 0.8); ctx.lineTo(tip - r * 0.45, w * 0.8); for (const k of [-0.8, 0, 0.8]) { ctx.moveTo(tip - r * 0.45, w * k); ctx.lineTo(tip, w * k); } ctx.stroke();
+      ctx.strokeStyle = '#d7dee6'; ctx.lineWidth = Math.max(1, w * 0.2); ctx.stroke(); ctx.lineCap = 'butt'; return; }
+    case 'crossbowman': { shaftInk(r * 0.5, tip, w * 0.6); ctx.strokeStyle = INK; ctx.lineWidth = lw(r) * 1.4; ctx.beginPath(); ctx.arc(tip - r * 0.95, 0, r * 0.9, -1.0, 1.0); ctx.stroke(); ctx.strokeStyle = WOOD; ctx.lineWidth = lw(r) * 0.7; ctx.stroke();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.9; const ex = tip - r * 0.95 + Math.cos(1) * r * 0.9, ey = Math.sin(1) * r * 0.9; ctx.beginPath(); ctx.moveTo(ex, -ey); ctx.lineTo(tip - r * 0.6, 0); ctx.lineTo(ex, ey); ctx.stroke(); return; }
+    case 'mage': { ctx.beginPath(); ctx.rect(r * 0.5, -w * 0.18, tip - r * 0.5 - 3, w * 0.36); inkFill('#5b3a1e', 1); ctx.save(); ctx.translate(tip, 0); ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU, rr = i % 2 ? r * 0.16 : r * 0.36; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); inkFill(look(m, 'fireball') ? '#ff9f1c' : '#ffe066', 1); ctx.restore(); return; }
+    case 'monk': { const bx = r * 1.05, bw = Math.max(r * 0.7, tip - r * 1.05), bh = r * 0.95; ctx.beginPath(); ctx.rect(bx, -bh / 2, bw, bh); inkFill('#7a3e1d', lw(r) * 0.6); ctx.fillStyle = '#f3e7c9'; ctx.fillRect(bx + bw * 0.12, -bh / 2 + 2, bw * 0.8, bh - 4); ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(bx + bw * 0.52, -bh / 2 + 2); ctx.lineTo(bx + bw * 0.52, bh / 2 - 2); ctx.stroke(); ctx.fillStyle = '#d62839'; ctx.fillRect(bx + bw * 0.6, bh / 2 - 2, 3, r * 0.35); return; }
+    case 'necromancer': case 'ragnaror': { ctx.beginPath(); ctx.rect(r * 0.4, -w * 0.22, tip - r * 0.4 - r * 0.3, w * 0.44); inkFill(m.cls === 'necromancer' ? '#3b2466' : '#4a4a4a', 1);
+      const g = ctx.createRadialGradient(tip - r * 0.3, 0, 0, tip - r * 0.3, 0, r * 0.8); g.addColorStop(0, 'rgba(140,255,140,0.8)'); g.addColorStop(1, 'rgba(140,255,140,0)'); ctx.fillStyle = g; circ(tip - r * 0.3, 0, r * 0.8); ctx.fill();
+      circ(tip - r * 0.3, 0, r * 0.32); inkFill(m.cls === 'necromancer' ? '#ece6d2' : '#7dff9a', 1.2); return; }
+    case 'yokesman': { shaftInk(r * 0.4, tip, w * 0.45); ctx.beginPath(); ctx.rect(tip - 3, -r * 0.95, 6, r * 1.9); inkFill(WOOD, lw(r) * 0.5);
+      for (const sy of [-1, 1]) { ctx.beginPath(); ctx.moveTo(tip - r * 0.32, sy * r * 0.95 - r * 0.25); ctx.lineTo(tip + r * 0.32, sy * r * 0.95 - r * 0.25); ctx.lineTo(tip + r * 0.24, sy * r * 0.95 + r * 0.3); ctx.lineTo(tip - r * 0.24, sy * r * 0.95 + r * 0.3); ctx.closePath(); inkFill('#8fa3b5', lw(r) * 0.5); ctx.fillStyle = '#5fb7e6'; ctx.fillRect(tip - r * 0.26, sy * r * 0.95 - r * 0.22, r * 0.52, r * 0.12); } return; }
+    case 'bard': { shaftInk(r * 0.5, tip - r * 0.6, w * 0.38); ctx.beginPath(); ctx.ellipse(tip - r * 0.35, 0, r * 0.55, r * 0.42, 0, 0, TAU); inkFill('#d98a3a', lw(r) * 0.6); circ(tip - r * 0.4, 0, r * 0.12); inkFill('#3a2412', 0.8);
+      ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 0.7; for (const k of [-0.12, 0, 0.12]) { ctx.beginPath(); ctx.moveTo(r * 0.6, k * r); ctx.lineTo(tip - r * 0.1, k * r); ctx.stroke(); } return; }
+    case 'reaper': { shaftInk(r * 0.3, tip, w * 0.5); ctx.beginPath(); ctx.moveTo(tip, -2); ctx.quadraticCurveTo(tip - r * 0.1, -r * 1.4, tip - r * 1.5, -r * 1.15); ctx.quadraticCurveTo(tip - r * 0.55, -r * 0.85, tip - 3, 3); ctx.closePath(); inkFill('#c9d1d9', lw(r) * 0.6); return; }
+    case 'timekeeper': { ctx.strokeStyle = INK; ctx.lineWidth = 1.4; for (let x = r * 0.9; x < tip - r * 0.35; x += 6) { ctx.beginPath(); ctx.ellipse(x, 0, 3.4, 2, 0, 0, TAU); ctx.stroke(); }
+      circ(tip - r * 0.3, 0, r * 0.38); inkFill(GOLD, 1.4); ctx.strokeStyle = INK; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(tip - r * 0.3, 0); ctx.lineTo(tip - r * 0.3, -r * 0.25); ctx.moveTo(tip - r * 0.3, 0); ctx.lineTo(tip - r * 0.12, 0); ctx.stroke(); return; }
+  }
+  drawWeaponInkCore(aliasOf(m), r);
+}
+function shieldInk(r, col, size, spikes) {
+  ctx.save(); ctx.rotate(Math.PI);
+  ctx.beginPath(); ctx.ellipse(r * 0.98, 0, r * 0.36 * size, r * 0.92 * size, 0, 0, TAU); inkFill(col, lw(r));
+  circ(r * 1.02, 0, r * 0.14 * size); inkFill(shade(col, -0.25), lw(r) * 0.5);
+  if (spikes) for (const k of [-0.55, 0.55]) { ctx.beginPath(); ctx.moveTo(r * 1.25, k * r * size - 2); ctx.lineTo(r * 1.55, k * r * size); ctx.lineTo(r * 1.25, k * r * size + 2); ctx.closePath(); inkFill(col, 1); }
+  ctx.restore();
+}
+function offDagger(r, col) { ctx.save(); ctx.rotate(Math.PI); daggerInk(r, r * 0.9, r * 0.8, col); ctx.restore(); }
+function drawOffGear(m, r) {
+  switch (m.cls) {
+    case 'commander': shieldInk(r, GOLD, 1, true); return;
+    case 'prince': if (look(m, 'goldShield')) shieldInk(r, GOLD, 0.9); return;
+    case 'captain': if (look(m, 'goldShield')) shieldInk(r, GOLD, 1); else if (look(m, 'steelShield')) shieldInk(r, '#b8c2cc', 0.95); else if (look(m, 'woodShield')) shieldInk(r, '#b07a3f', 0.9); return;
+    case 'knight': shieldInk(r, '#c3ccd6', look(m, 'bigShield') ? 1.15 : 1); return;
+    case 'mayor': case 'banditKing': if (look(m, 'goldShield')) shieldInk(r, GOLD, 0.95); return;
+    case 'spearman': if (look(m, 'smallShield')) { ctx.save(); ctx.rotate(Math.PI * 0.62); circ(r * 1.0, 0, r * 0.45); inkFill('#b0bac6', lw(r)); ctx.restore(); } return;
+    case 'shield': {
+      if (m.shieldBroken) { ctx.save(); ctx.rotate(Math.PI); ctx.fillStyle = '#8a5a2b'; ctx.fillRect(r * 0.95, -r * 0.2, r * 0.25, r * 0.15); ctx.fillRect(r * 1.05, r * 0.15, r * 0.2, r * 0.12); ctx.restore(); return; }
+      const a = 1.0 + (look(m, 'wideShield') ? 0.45 : 0) + (look(m, 'widerShield') ? 0.45 : 0);
+      ctx.lineCap = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = r * 0.42 + 3; ctx.beginPath(); ctx.arc(0, 0, r * 1.08, Math.PI - a / 2, Math.PI + a / 2); ctx.stroke();
+      ctx.strokeStyle = m.level - 1 >= 4 ? '#c98b3a' : '#a8682e'; ctx.lineWidth = r * 0.42; ctx.stroke(); ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 1.2;
+      for (let k = -1; k <= 1; k++) { const aa = Math.PI + k * a / 3; ctx.beginPath(); ctx.moveTo(Math.cos(aa) * r * 0.9, Math.sin(aa) * r * 0.9); ctx.lineTo(Math.cos(aa) * r * 1.26, Math.sin(aa) * r * 1.26); ctx.stroke(); }
+      ctx.lineCap = 'butt'; return; }
+    case 'swordsman': if (look(m, 'dagger')) offDagger(r); return;
+    case 'bandit': case 'banditCaptain': if (look(m, 'dagger')) offDagger(r, '#c9c9c9'); return;
+    case 'archer': offDagger(r); return;
+    case 'mage': if (look(m, 'sword')) { ctx.save(); ctx.rotate(Math.PI); swordInk(r, r * 1.9, Math.max(2, r * 0.24), STEEL); ctx.restore(); } return;
+    case 'farmer': if (look(m, 'sickle')) { ctx.save(); ctx.rotate(Math.PI); shaftInk(r * 0.8, r * 1.3, r * 0.14); ctx.strokeStyle = INK; ctx.lineWidth = r * 0.22; ctx.beginPath(); ctx.arc(r * 1.55, -r * 0.05, r * 0.32, -2.2, 1.4); ctx.stroke(); ctx.strokeStyle = STEEL; ctx.lineWidth = r * 0.12; ctx.stroke(); ctx.restore(); } return;
+  }
+}
+/* ---------- headgear (always upright) ---------- */
+function helmetV6(x, y, r, body, metal, o) {
+  o = o || {};
+  if (o.horns) for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x + sd * r * 0.55, y - r * 0.5); ctx.quadraticCurveTo(x + sd * r * 1.35, y - r * 0.75, x + sd * r * 1.1, y - r * 1.5); ctx.quadraticCurveTo(x + sd * r * 0.95, y - r * 0.95, x + sd * r * 0.25, y - r * 0.82); ctx.closePath(); inkFill('#f2ead3', Math.max(1, r * 0.08)); }
+  if (o.spikes) for (const k of [-0.5, 0, 0.5]) { ctx.beginPath(); ctx.moveTo(x + k * r - r * 0.12, y - r * 0.85 + Math.abs(k) * r * 0.25); ctx.lineTo(x + k * r * 1.15, y - r * 1.35 + Math.abs(k) * r * 0.3); ctx.lineTo(x + k * r + r * 0.12, y - r * 0.85 + Math.abs(k) * r * 0.25); ctx.closePath(); inkFill(shade(metal, 0.1), Math.max(1, r * 0.06)); }
+  ctx.save(); circ(x, y, r); ctx.clip();
+  ctx.beginPath(); ctx.arc(x, y + r * 0.08, r * 1.02, Math.PI, TAU); ctx.lineTo(x + r * 1.02, y + r * 0.42); ctx.lineTo(x - r * 1.02, y + r * 0.42); ctx.closePath(); ctx.fillStyle = metal; ctx.fill();
+  ctx.fillStyle = shade(metal, -0.2); ctx.beginPath(); ctx.arc(x, y + r * 0.08, r * 1.02, Math.PI * 1.55, TAU); ctx.lineTo(x + r * 1.02, y + r * 0.42); ctx.lineTo(x + r * 0.3, y + r * 0.42); ctx.closePath(); ctx.fill();
+  if (!o.open) { ctx.beginPath(); ctx.rect(x - r * 0.62, y - r * 0.2, r * 1.24, r * 0.2); ctx.rect(x - r * 0.13, y - r * 0.05, r * 0.26, r * 0.5); ctx.fillStyle = body; ctx.fill(); }
+  else { ctx.fillStyle = body; ctx.fillRect(x - r * 1.1, y - r * 0.05, r * 2.2, r * 0.5); }
+  ctx.restore();
+  ctx.lineJoin = 'round'; ctx.strokeStyle = '#111'; ctx.lineWidth = Math.max(1.2, r * 0.09);
+  ctx.beginPath(); ctx.arc(x, y + r * 0.08, r * 1.02, Math.PI * 1.04, Math.PI * 1.96); ctx.stroke();
+  if (o.open) { ctx.beginPath(); ctx.moveTo(x - r * 0.98, y - r * 0.05); ctx.lineTo(x + r * 0.98, y - r * 0.05); ctx.stroke(); }
+  ctx.fillStyle = 'rgba(255,255,255,0.5)'; ell(x - r * 0.42, y - r * 0.62, r * 0.22, r * 0.09, -0.5); ctx.fill();
+  if (o.plume) { ctx.beginPath(); ctx.moveTo(x - r * 0.1, y - r * 0.95); ctx.quadraticCurveTo(x + r * 0.7, y - r * 1.6, x + r * 1.05, y - r * 0.85); ctx.quadraticCurveTo(x + r * 0.55, y - r * 1.1, x + r * 0.12, y - r * 0.88); ctx.closePath(); inkFill(o.plume, Math.max(1, r * 0.07)); }
+  if (o.crest) { ctx.beginPath(); ctx.moveTo(x - r * 0.75, y - r * 1.45); ctx.quadraticCurveTo(x, y - r * 0.7, x + r * 0.75, y - r * 1.45); ctx.quadraticCurveTo(x, y - r * 1.0, x - r * 0.75, y - r * 1.45); ctx.closePath(); inkFill(GOLD, Math.max(1, r * 0.06)); }
+}
+function brimHat(x, y, r, col, top) { ctx.beginPath(); ctx.ellipse(x, y - r * 0.58, r * 1.2, r * 0.24, 0, 0, TAU); inkFill(col, lw(r) * 0.7); ctx.beginPath(); ctx.moveTo(x - r * 0.55, y - r * 0.62); ctx.lineTo(x - r * 0.45, y - r * (top || 1.25)); ctx.lineTo(x + r * 0.45, y - r * (top || 1.25)); ctx.lineTo(x + r * 0.55, y - r * 0.62); ctx.closePath(); inkFill(col, lw(r) * 0.7); }
+function drawHeadgearInkV5(x, y, r, m, color) {
+  if (m.isCmd) { crownInk(x, y - r * 0.62, r * (look(m, 'bigCrown') ? 0.85 : 0.72)); return; }
+  switch (m.cls) {
+    case 'prince': helmetV6(x, y, r, color, '#e8c04a', {}); return;
+    case 'kingsguard': helmetV6(x, y, r, color, look(m, 'goldHalberd') ? '#d9c27a' : '#b9c0c8', { spikes: true }); return;
+    case 'captain': helmetV6(x, y, r, color, '#b9c0c8', { plume: '#e8262f' }); return;
+    case 'knight': helmetV6(x, y, r, color, '#c7ced6', { plume: m.level - 1 >= 5 ? '#ffd23f' : '#f2f2f2' }); return;
+    case 'berserker': helmetV6(x, y, r, color, '#9aa5b1', { horns: true, open: true }); return;
+    case 'axeman': if (look(m, 'helmet')) helmetV6(x, y, r, color, '#8f9aa6', { open: true }); return;
+    case 'swordsman': if (look(m, 'spikyHelmet')) helmetV6(x, y, r, color, '#c7ced6', { spikes: true }); else if (look(m, 'steelHelmet')) helmetV6(x, y, r, color, '#c7ced6', {}); else if (look(m, 'copperHelmet')) helmetV6(x, y, r, color, '#c27a45', { open: true }); return;
+    case 'spearman': if (look(m, 'helmet')) helmetV6(x, y, r, color, '#b8c2cc', { open: true }); return;
+    case 'longswordsman': helmetV6(x, y, r, color, '#aeb7c1', {}); return;
+    case 'crossbowman': ctx.beginPath(); ctx.ellipse(x, y - r * 0.5, r * 1.15, r * 0.22, 0, 0, TAU); inkFill('#9aa5b1', lw(r) * 0.7); capInk(x, y - r * 0.15, r, '#b8c2cc', 0.62); return;
+    case 'samurai': helmetV6(x, y, r, color, '#3a3a3a', { crest: true, open: true }); return;
+    case 'skeleton': if (look(m, 'helmet')) helmetV6(x, y, r, '#ece6d2', '#8a7a60', { open: true }); return;
+    case 'yokesman': if (look(m, 'bucketHelmet')) { ctx.beginPath(); ctx.moveTo(x - r * 0.7, y - r * 0.35); ctx.lineTo(x - r * 0.55, y - r * 1.15); ctx.lineTo(x + r * 0.55, y - r * 1.15); ctx.lineTo(x + r * 0.7, y - r * 0.35); ctx.closePath(); inkFill('#8fa3b5', lw(r) * 0.7); } else capInk(x, y, r, '#c8a46a', 0.7); return;
+    case 'bard': ctx.beginPath(); ctx.ellipse(x - r * 0.1, y - r * 0.72, r * 0.85, r * 0.32, -0.25, 0, TAU); inkFill('#2e7d5b', lw(r) * 0.7); ctx.beginPath(); ctx.moveTo(x + r * 0.3, y - r * 0.9); ctx.quadraticCurveTo(x + r * 1.1, y - r * 1.6, x + r * 1.2, y - r * 1.0); ctx.closePath(); inkFill('#ffd166', 1); return;
+    case 'monk': ctx.beginPath(); ctx.moveTo(x - r * 1.1, y - r * 0.45); ctx.lineTo(x, y - r * 1.25); ctx.lineTo(x + r * 1.1, y - r * 0.45); ctx.closePath(); inkFill('#d9b36a', lw(r) * 0.7); if (look(m, 'betterHat')) { ctx.beginPath(); ctx.moveTo(x - r * 0.9, y - r * 0.55); ctx.lineTo(x + r * 0.9, y - r * 0.55); ctx.strokeStyle = GOLD; ctx.lineWidth = r * 0.14; ctx.stroke(); circ(x, y - r * 1.25, r * 0.13); inkFill(GOLD, 1); } return;
+    case 'lumberjack': { const big = look(m, 'bearskin'); ctx.beginPath(); ctx.arc(x, y - r * 0.25, r * 0.98, Math.PI * 1.02, Math.PI * 1.98); if (big) ctx.lineTo(x, y - r * 1.55); ctx.closePath(); inkFill(big ? '#3b2a1e' : '#7a5232', lw(r)); for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(x + sd * r * 0.82, y - r * 0.15, r * 0.22, r * 0.38, 0, 0, TAU); inkFill(big ? '#3b2a1e' : '#7a5232', lw(r) * 0.6); } return; }
+    case 'necromancer': ctx.beginPath(); ctx.arc(x, y - r * 0.12, r * 1.0, Math.PI * 1.02, Math.PI * 1.98); ctx.closePath(); inkFill('#ece6d2', lw(r)); ctx.strokeStyle = '#8a7a60'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x - r * 0.2, y - r * 1.05); ctx.lineTo(x - r * 0.05, y - r * 0.8); ctx.lineTo(x - r * 0.18, y - r * 0.6); ctx.stroke(); return;
+    case 'ragnaror': hoodInk(x, y, r, '#4a4a52'); return;
+    case 'mayor': if (look(m, 'helmet')) helmetV6(x, y, r, color, '#e8c04a', { open: true }); else brimHat(x, y, r, '#222', 1.5); return;
+    case 'bandit': if (look(m, 'leatherHelmet')) helmetV6(x, y, r, color, '#7a4a2a', { open: true }); else drawHeadgearInk(x, y, r, m, color); return;
+    case 'knifer': if (look(m, 'hat')) brimHat(x, y, r, '#3a2a1a', 1.1); else drawHeadgearInk(x, y, r, m, color); return;
+    case 'banditKing': ctx.beginPath(); ctx.ellipse(x, y - r * 0.62, r * 1.15, r * 0.24, -0.1, 0, TAU); inkFill('#4a1f0c', lw(r) * 0.7); ctx.save(); ctx.translate(x + r * 0.2, y - r * 0.85); ctx.rotate(0.45); crownInk(0, 0, r * 0.5); ctx.restore(); return;
+  }
+  drawHeadgearInkV5Core(x, y, r, m, color);
+}
+function drawMarble(x, y, r, color, rot, m, flash) { TEST.v6.drawn[m.cls] = 1; drawMarbleV5(x, y, r, color, rot, m, flash); if (m.legend) { ctx.strokeStyle = 'rgba(255,215,90,0.9)'; ctx.lineWidth = Math.max(1.5, r * 0.12); ctx.setLineDash([4, 3]); circ(x, y, r * 1.25); ctx.stroke(); ctx.setLineDash([]); } }
+/* ---------- shots ---------- */
+function drawShots(B) {
+  for (const p of B.shots || []) {
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Math.atan2(p.vy, p.vx));
+    switch (p.kind) {
+      case 'arrow': case 'bolt': { const L = p.kind === 'bolt' ? 12 : 15; ctx.strokeStyle = INK; ctx.lineWidth = p.kind === 'bolt' ? 4 : 3; ctx.beginPath(); ctx.moveTo(-L, 0); ctx.lineTo(4, 0); ctx.stroke(); ctx.strokeStyle = '#f5deb3'; ctx.lineWidth = 1.4; ctx.stroke(); ctx.beginPath(); ctx.moveTo(9, 0); ctx.lineTo(2, -4); ctx.lineTo(2, 4); ctx.closePath(); inkFill(p.color, 1); break; }
+      case 'knife': ctx.rotate(p.rot); daggerInk(8, -6, 12, STEEL); break;
+      case 'missile': case 'fire': { const R = p.kind === 'fire' ? 7 : 5, g = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 2.4); g.addColorStop(0, '#fff'); g.addColorStop(0.4, p.kind === 'fire' ? 'rgba(255,140,30,0.8)' : 'rgba(199,125,255,0.8)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; circ(0, 0, R * 2.4); ctx.fill(); circ(0, 0, R); inkFill(p.kind === 'fire' ? '#ff9f1c' : '#d9a6ff', 1.2); break; }
+      case 'skull': { ctx.fillStyle = 'rgba(125,255,154,0.35)'; ell(-8, 0, 10, 4); ctx.fill(); circ(0, 0, 6); inkFill('#ece6d2', 1.4); ctx.fillStyle = '#8a7a60'; ctx.fillRect(-3, 3, 6, 2); break; }
+      case 'note': { ctx.rotate(-Math.atan2(p.vy, p.vx)); ell(-3, 4, 4.5, 3.4, -0.4); inkFill(p.color, 1.2); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(1, 3); ctx.lineTo(1, -9); ctx.lineTo(7, -6); ctx.stroke(); break; }
+      case 'water': { ell(0, 0, 8, 6); inkFill('#5fb7e6', 1.4); ctx.fillStyle = 'rgba(255,255,255,0.7)'; ell(-2, -2, 3, 1.5); ctx.fill(); break; }
+    }
+    ctx.restore();
+  }
+}
+function drawBattleFx(B) { drawShots(B); drawBattleFxV4(B); }
+/* ---------- terrains ---------- */
+function stoneWallRect(o) {
+  ctx.beginPath(); ctx.rect(o.x, o.y, o.w, o.h); inkFill('#b9b3a4', 3);
+  ctx.save(); ctx.beginPath(); ctx.rect(o.x, o.y, o.w, o.h); ctx.clip(); ctx.strokeStyle = 'rgba(17,17,17,0.35)'; ctx.lineWidth = 1.2;
+  const horiz = o.w > o.h, bs = 12;
+  if (horiz) for (let x = o.x, k = 0; x < o.x + o.w; x += bs * 1.6, k++) { ctx.beginPath(); ctx.moveTo(x, o.y); ctx.lineTo(x, o.y + o.h); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x, o.y + o.h / 2); ctx.lineTo(x + bs * 1.6, o.y + o.h / 2); ctx.stroke(); }
+  else for (let y = o.y, k = 0; y < o.y + o.h; y += bs, k++) { ctx.beginPath(); ctx.moveTo(o.x, y); ctx.lineTo(o.x + o.w, y); ctx.stroke(); ctx.beginPath(); ctx.moveTo(o.x + o.w * (k % 2 ? 0.33 : 0.66), y); ctx.lineTo(o.x + o.w * (k % 2 ? 0.33 : 0.66), y + bs); ctx.stroke(); }
+  ctx.restore();
+}
+function drawObstacles(B) { for (const o of B.obst) if (o.wall) stoneWallRect(o); drawObstaclesV4(B); }
+function terrainLabel(B) { setFont(10, 900); ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.globalAlpha = 0.9; outlinedText((MR_DATA.terrains[B.biome] || {}).name || '', 8, 6, '#ffffff', px(3), '#111'); ctx.globalAlpha = 1; }
+function drawBiomeArena(B, W, H) {
+  const b = B.biome, alias = { town: 'plaza', mountain: 'canyon' };
+  if (b === 'river' || b === 'forest' || alias[b]) { if (alias[b]) B.biome = alias[b]; try { drawBiomeArenaV5(B, W, H); } finally { B.biome = b; } return; }
+  const d = v5Deco(B);
+  if (b === 'castle') {
+    ctx.fillStyle = '#d8ccb0'; ctx.fillRect(0, 0, W, H);
+    const st = Math.max(20, H / 18); ctx.strokeStyle = 'rgba(110,95,70,0.35)'; ctx.lineWidth = 1.3;
+    for (let y = 0, row = 0; y < H; y += st, row++) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); for (let x = (row % 2) * st / 2; x < W; x += st) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + st); ctx.stroke(); } }
+    ctx.beginPath(); ctx.rect(W * 0.38, H * 0.3, W * 0.24, H * 0.4); inkFill('#a3262a', 2.5); ctx.strokeStyle = GOLD; ctx.lineWidth = 3; ctx.strokeRect(W * 0.4, H * 0.33, W * 0.2, H * 0.34);
+    ctx.beginPath(); ctx.rect(W * 0.485, H * 0.4, W * 0.03, H * 0.16); inkFill(GOLD, 2); ctx.beginPath(); ctx.rect(W * 0.475, H * 0.52, W * 0.05, H * 0.06); inkFill(GOLD, 2);
+  } else if (b === 'road') {
+    ctx.fillStyle = '#7cbf4e'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#d9b77a'; ctx.fillRect(0, H * 0.24, W, H * 0.52);
+    ctx.strokeStyle = 'rgba(120,80,40,0.35)'; ctx.lineWidth = 3; for (const fy of [0.38, 0.62]) { ctx.beginPath(); ctx.moveTo(0, H * fy); for (let x = 0; x <= W; x += 40) ctx.lineTo(x, H * fy + Math.sin(x * 0.03) * 3); ctx.stroke(); }
+    ctx.fillStyle = 'rgba(255,255,255,0.18)'; for (const g of d.edge) ell(g.fx * W, H * (0.3 + g.k * 0.4), W * 0.012, W * 0.006); ctx.fill();
+    for (const e of d.edge) { const x = e.fx * W, y = e.top ? H * (0.03 + e.k * 0.08) : H * (0.89 + e.k * 0.08); if (e.k < 0.5) bushInk(x, y, e.s * W * 0.7); else pineV5(x, y, e.s * W, false); }
+  } else {   // FIELD: wide open grass
+    ctx.fillStyle = '#86c45a'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,255,255,0.06)'; for (let x = 0; x < W; x += 60) ctx.fillRect(x, 0, 30, H);
+    for (const e of d.edge) { ctx.fillStyle = e.k < 0.5 ? '#ffe066' : '#ffffff'; circ(e.fx * W, H * (0.1 + e.k * 0.8), 2.5); ctx.fill(); }
+    for (const e of d.edge) if (e.k > 0.7) { const x = e.fx * W, y = e.top ? H * 0.03 : H * 0.97; bushInk(x, y, e.s * W * 0.7); }
+  }
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip(); drawObstacles(B); ctx.restore(); drawArenaTowers(B); terrainLabel(B);
+}
+/* ---------- world map layer ---------- */
+function tentInk(x, y, s) { ctx.beginPath(); ctx.moveTo(x - s, y + s * 0.6); ctx.lineTo(x, y - s * 0.8); ctx.lineTo(x + s, y + s * 0.6); ctx.closePath(); inkFill('#a0703a', Math.max(px(1), s * 0.08)); ctx.beginPath(); ctx.moveTo(x - s * 0.25, y + s * 0.6); ctx.lineTo(x, y - s * 0.1); ctx.lineTo(x + s * 0.25, y + s * 0.6); ctx.closePath(); inkFill('#3b2a1e', 1); }
+function v6MapLayer(mini) {
+  const L = S.landmarks; if (!L) return;
+  for (const r of L.ruins) { for (const k of [-1, 0, 1]) { ctx.beginPath(); ctx.rect(r.x + k * 10 - 4, r.y - 6 + Math.abs(k) * 4, 8, 12 - Math.abs(k) * 4); inkFill('#9a948a', px(1.2)); } if (!mini) { setFont(8.5, 800); ctx.textAlign = 'center'; outlinedText('Ruins', r.x, r.y + 16, '#eee', px(2.4)); } }
+  for (const g of L.graveyards) { ctx.fillStyle = 'rgba(60,60,70,0.25)'; ell(g.x, g.y + 4, g.r * 1.3, g.r * 0.7); ctx.fill(); for (const p of [[-0.6, 0], [0, -0.35], [0.6, 0.05], [-0.2, 0.45], [0.4, 0.5]]) { const sx = g.x + p[0] * g.r, sy = g.y + p[1] * g.r; ctx.beginPath(); ctx.moveTo(sx - 5, sy + 6); ctx.lineTo(sx - 5, sy - 3); ctx.arc(sx, sy - 3, 5, Math.PI, TAU); ctx.lineTo(sx + 5, sy + 6); ctx.closePath(); inkFill('#b8b8c0', px(1.2)); }
+    if (!mini) labelPlate('Graveyard', g.x, g.y + g.r + px(12), '#4a4a5a', 9.5, false); }
+  for (const h of L.hideouts) { tentInk(h.x - 10, h.y, 11 * S.objScale); tentInk(h.x + 12, h.y + 4, 9 * S.objScale); if (!mini) labelPlate('Bandit Hideout', h.x, h.y + 22 * S.objScale + px(8), '#7a5636', 9.5, false); }
+  for (const T of S.temples || []) {
+    const s = T.r; ctx.fillStyle = 'rgba(120,80,200,0.25)'; circ(T.x, T.y, s * 1.7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(T.x - s * 1.1, T.y - s * 0.4); ctx.lineTo(T.x, T.y - s * 1.1); ctx.lineTo(T.x + s * 1.1, T.y - s * 0.4); ctx.closePath(); inkFill('#6b4fa0', px(1.5));
+    for (const k of [-0.75, -0.25, 0.25, 0.75]) { ctx.beginPath(); ctx.rect(T.x + k * s - s * 0.1, T.y - s * 0.4, s * 0.2, s * 1.0); inkFill('#d8d0e8', px(1.2)); }
+    ctx.beginPath(); ctx.rect(T.x - s * 1.1, T.y + s * 0.6, s * 2.2, s * 0.25); inkFill('#8a7ab0', px(1.2));
+    if (!mini) labelPlate('Ragnar\u00f6k Temple (' + T.team.filter(function (m) { return m.hp > 0; }).length + ')', T.x, T.y + s * 1.25 + px(10), '#6b4fa0', 10, false);
+  }
+  if (!mini) for (const c of S.camps) if (c.roam) { setFont(8.5, 800); ctx.textAlign = 'center'; outlinedText('roaming tribe', c.x, c.y + c.r * 1.25 + px(16), '#ffe0b0', px(2.4)); }
+}
+function townSquare(t, mini) {
+  if (!t.metro) return townSquareV4(t, mini);
+  const s = t.r * 1.45, own = t.owner != null ? S.factions[t.owner] : null, col = own ? own.color : SIM_CONFIG.neutralColor;
+  for (const k of [[-0.62, -0.62], [0.62, -0.62], [-0.62, 0.62], [0.62, 0.62]]) { circ(t.x + k[0] * s, t.y + k[1] * s, s * 0.2); inkFill(shade(col, -0.2), Math.max(px(1.2), s * 0.04)); }
+  squareBadge(t.x, t.y, s, col, t.garrison.length, mini);
+  if (!mini) labelPlate('Metropolis', t.x, t.y - s * 0.75 - px(12), col, 10.5, false);
+}
+/* ---------- lottery pin-board ---------- */
+const CARD_ICON_ALIAS = { muster3: 'muster', charisma: 'muster', kingsguards: 'kingsguards', election: 'election', conquer: 'settle', convertTown: 'settle', schoolOfMagic: 'settle', woodNeeded: 'settle', longswording: 'settle', conquest: 'settle',
+  raze: 'raid', ruin: 'plunder', recruit: 'muster', fortifyTowns: 'spawner', metropolis: 'spawner', eatTown: 'giant', reapTown: 'betrayal', pickAFight: 'sharp', blacksmith: 'sharp', biggerWeapons: 'sharp', criticalStrike: 'sharp',
+  vampirism: 'health', plotArmour: 'health', hat: 'health', learnToSpin: 'speed', navigation: 'speed', avoidance: 'speed', lightning: 'lightning', mastery: 'election', upgradeKing: 'election', ascension: 'election', alliances: 'kingsguards' };
+function lotteryIcon(key, x, y, s) {
+  if (LOTR[key] && LOTR[key].spawn) { cardIcon('spawner', x, y, s); return; }
+  const k = CARD_ICON_ALIAS[key] || key;
+  if (['settle', 'raid', 'plunder', 'rest', 'betrayal', 'health', 'sharp', 'regen', 'giant', 'lightning', 'speed', 'spawner', 'muster', 'kingsguards', 'election'].indexOf(k) >= 0) { cardIcon(k, x, y, s); return; }
+  const R = LOTR[key] || {}, col = MR_DATA.lottery.groupColors[R.cat] || '#888';
+  if (R.units) { const cls = Object.keys(R.units)[0], m = makeMarble('N', cls); m.level = 4; recalc(m, true); drawMarble(x, y + s * 0.05, s * 0.55, col, -0.6, m, 0); return; }
+  circ(x, y, s * 0.62); inkFill(col, 2.5); ctx.font = '900 ' + (s * 0.62) + 'px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  outlinedText((R.title || key).split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase(), x, y + s * 0.04, '#ffffff', 3);
+}
+function drawPlinko(R) {
+  const P = S.plinko, C = SIM_CONFIG, W = PLK.W, H = PLK.H, f = S.factions[P.fid], isTown = P.kind === 'town', TR = MR_DATA.lottery.triggers[P.trigger] || { title: 'LOTTERY DRAW' };
+  screenSpace(); ctx.fillStyle = '#1d1a16'; ctx.fillRect(R.x, R.y, R.w, R.h);
+  fitRect(W, H, R, 8);
+  rrect(-6, -6, W + 12, H + 12, 26); const fg = ctx.createLinearGradient(0, 0, W, H); fg.addColorStop(0, '#3a2a5a'); fg.addColorStop(0.5, '#c9a227'); fg.addColorStop(1, '#3a2a5a'); ctx.fillStyle = fg; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+  rrect(8, 8, W - 16, H - 16, 18); const g = ctx.createRadialGradient(W / 2, H * 0.45, 80, W / 2, H / 2, H * 0.7); g.addColorStop(0, '#f8efd9'); g.addColorStop(1, '#d9c79c'); ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 3; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(60, 34); ctx.lineTo(W - 60, 34); ctx.lineTo(W - 40, 58); ctx.lineTo(W - 60, 82); ctx.lineTo(60, 82); ctx.lineTo(40, 58); ctx.closePath(); inkFill(isTown ? '#3a5f8a' : '#5a2a7a', 3);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 ' + (TR.title.length > 22 ? 19 : 23) + 'px Georgia, serif'; outlinedText(TR.title, W / 2, 58, '#fff3c4', 4, '#111');
+  sFontW(15, 900); outlinedText(f.name + (isTown ? ' decides the fate of the town' : ' draws from the lottery board'), W / 2, 104, f.color, 4, '#111');
+  const why = { start: 'Starting reward for the war', periodic: 'A periodic Kingdom Decision', bandits: P.hero ? P.hero + ' destroyed a bandit camp' : 'Reward for destroying the bandits', milestone: 'Granted for winning a milestone battle', boss: 'Reward for beating a monster', town: 'The King decides what happens to the town' }[P.trigger] || '';
+  sFontW(12, 800); ctx.fillStyle = '#111'; ctx.fillText(why + '  \u00b7  the viewer only watches', W / 2, 126);
+  const cw = W / 4;
+  ctx.strokeStyle = INK; ctx.lineWidth = 4; for (let i = 1; i < 4; i++) { ctx.beginPath(); ctx.moveTo(i * cw, PLK.slotTop); ctx.lineTo(i * cw, H - 12); ctx.stroke(); }
+  for (let i = 0; i < 4; i++) {
+    const key = P.opts[i], O = LOTR[key] || { title: key, desc: '', cat: 'other' }, colr = MR_DATA.lottery.groupColors[O.cat] || '#666', x = i * cw + 6, y = PLK.cardTop - 8, w = cw - 12, h = H - 18 - y;
+    const lit = P.landed && P.slot === i;
+    if (lit) { ctx.fillStyle = 'rgba(255,230,100,' + (0.5 + 0.4 * Math.sin(RT * 10)) + ')'; rrect(x - 5, y - 5, w + 10, h + 10, 12); ctx.fill(); }
+    rrect(x, y, w, h, 10); const cg = ctx.createLinearGradient(0, y, 0, y + h); cg.addColorStop(0, shade(colr, 0.2)); cg.addColorStop(1, shade(colr, -0.35)); ctx.fillStyle = cg; ctx.fill(); ctx.lineWidth = lit ? 4 : 2.5; ctx.strokeStyle = INK; ctx.stroke();
+    rrect(x + 5, y + 5, w - 10, h * 0.42, 7); ctx.fillStyle = 'rgba(255,248,230,0.92)'; ctx.fill(); ctx.lineWidth = 1.5; ctx.stroke();
+    lotteryIcon(key, x + w / 2, y + 5 + h * 0.21, Math.min(w, h * 0.42) * 0.34);
+    sFontW(12.5, 900); ctx.textAlign = 'center'; const tl = wrapLines(O.title, w - 8).slice(0, 2); tl.forEach(function (ln, k) { outlinedText(ln, x + w / 2, y + h * 0.53 + k * 14, '#ffffff', 3.5, '#111'); });
+    sFontW(9.5, 700); wrapLines(O.desc || '', w - 10).slice(0, 3).forEach(function (ln, k) { outlinedText(ln, x + w / 2, y + h * 0.53 + tl.length * 14 + 4 + k * 12, '#ffffff', 2.4, '#111'); });
+  }
+  for (const p of P.pegs) { const r = C.plinko.pegR, pg = ctx.createRadialGradient(p.x - r * 0.35, p.y - r * 0.4, r * 0.1, p.x, p.y, r); pg.addColorStop(0, '#ffffff'); pg.addColorStop(0.35, '#c7ced6'); pg.addColorStop(1, '#5f6a75'); circ(p.x, p.y, r); inkFill(pg, 2.5); }
+  // the path the marble took
+  if (P.trail && P.trail.length > 1) { ctx.setLineDash([6, 6]); ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,190,40,0.9)'; ctx.beginPath(); P.trail.forEach(function (q, k) { if (k) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y); }); ctx.stroke(); ctx.setLineDash([]); }
+  const b = P.ball;
+  drawMarble(b.x, b.y, C.plinko.ballR, colorOf(P.marble), b.rot, P.marble, 0);
+  setFont(11, 900); ctx.textAlign = 'center'; outlinedText(displayName(P.marble), b.x, b.y - C.plinko.ballR - 14, P.marble.isCmd ? '#ffd23f' : '#ffffff', 3);
+  if (P.applied) {
+    const O = LOTR[P.result] || { title: P.result };
+    rrect(40, PLK.slotTop - 84, W - 80, 60, 12); ctx.fillStyle = 'rgba(20,14,6,0.88)'; ctx.fill();
+    sFontW(21, 900); ctx.textAlign = 'center'; outlinedText(f.name + ': ' + O.title + '!', W / 2, PLK.slotTop - 54, '#ffe066', 4, '#111');
+  }
+}
+
 /* ===================== UI, SOUND, PLAYBACK LOOP ===================== */
 // Playback controls ONLY change how fast/if the simulation is shown - never what happens.
 const PLAY = { speed: 1, paused: false, started: false, sound: true, modalPause: false };
@@ -4083,7 +5408,7 @@ function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&
 function updateHud(force) {
   if (!S) return;
   $('roundLbl').textContent = S.phase === 'result' ? 'Final \u00b7 ' + S.completed + ' rounds' : 'Round ' + S.round;
-  const ph = { map: 'MAP', battle: 'BATTLE', pinboard: 'PIN-BOARD', plinko: 'PLINKO', result: 'RESULT' }[S.phase] || '';
+  const ph = { map: 'MAP', battle: 'BATTLE', pinboard: 'PIN-BOARD', plinko: 'LOTTERY', result: 'RESULT' }[S.phase] || '';
   $('phaseLbl').textContent = (PLAY.paused ? '\u23f8 PAUSED \u00b7 ' : '') + ph;
   $('phaseLbl').className = 'phase ' + S.phase;
   const nb = S.factions.filter(function (f) { return f.alive; }).length;
@@ -4135,7 +5460,7 @@ function fmtTime(s) { s = Math.max(0, Math.round(s)); const m = Math.floor(s / 6
 function pct(a, b) { return b ? Math.round(100 * a / b) + '%' : '-'; }
 function statsHtml(r) {
   const st = S.stats, w = r.winner;
-  let html = '<p class="sum">' + S.n + ' kingdoms &middot; ' + st.battles + ' battles &middot; ' + fmtTime(S.simTime) + ' of war &middot; ' + st.townsSettled + ' towns settled &middot; ' + st.alliancesFormed + ' alliances, ' + st.betrayals + ' betrayals &middot; ' + st.bossesDefeated + (st.bossesDefeated === 1 ? ' boss' : ' bosses') + ' defeated</p>';
+  let html = '<p class="sum">' + S.n + ' kingdoms &middot; ' + st.battles + ' battles &middot; ' + fmtTime(S.simTime) + ' of war &middot; ' + st.townsSettled + ' towns settled &middot; ' + st.alliancesFormed + ' alliances, ' + st.betrayals + ' betrayals &middot; ' + st.bossesDefeated + (st.bossesDefeated === 1 ? ' boss' : ' bosses') + ' beaten</p>';
   const rows = [];
   for (const f of S.factions) {
     const all = S.registry.filter(function (m) { return m.fid === f.id; });
@@ -4232,6 +5557,41 @@ window.MR_TEST = {
   clearToasts: function () { $('toasts').innerHTML = ''; }
 };
 initUI();
+
+/* ===== v6 UI: Simulation Result wording + developer test hooks ===== */
+Hooks.onResult = function (r) {
+  const w = r.winner;
+  $('resTitle').textContent = w ? w.name + ' is the last kingdom standing' : 'Every kingdom fell';
+  $('resTitle').style.color = w ? w.color : '#fff';
+  $('resBody').innerHTML = statsHtml(r) + v6StatsHtml();
+  setTimeout(function () { if (S && S.phase === 'result') { $('toasts').innerHTML = ''; showModal('result', true); } }, 900);
+};
+function v6StatsHtml() {
+  const st = S.stats, L = st.lottery || {}, T = st.terrain || {};
+  const lot = Object.keys(L).map(function (k) { return k + ' ' + L[k]; }).join(', ') || 'none';
+  const ter = Object.keys(T).map(function (k) { return ((MR_DATA.terrains[k] || {}).name || k) + ' ' + T[k]; }).join(', ') || 'none';
+  const heroes = (st.campHeroes || []).slice(-6).map(function (h) { return esc(h.name) + ' (' + esc(h.got) + ')'; }).join(', ') || 'none';
+  return '<p class="sum">Lottery draws: ' + lot + ' &middot; Battle terrains: ' + ter + ' &middot; Bandit camp heroes: ' + heroes + '</p>';
+}
+Object.assign(window.MR_TEST, {
+  v6: TEST.v6, data: MR_DATA,
+  skipOpening: function () { let g = 0; while (S.phase === 'plinko' && S.plinko && g++ < 80) { const P = S.plinko; P.landed = true; if (P.slot < 0) P.slot = randi(0, 3); if (!P.applied) { P.applied = true; applyPlinko(P); } S.plinko = null; startNextPlinko(); } return S.phase; },
+  forceBiome: function (b) { S._forceBiome = b || null; },
+  forceLottery: function (trigger, fid) { const f = S.factions[fid == null ? this.firstArmy() : fid]; if (!f) return false; const t = S.towns.find(function (x) { return x.owner == null; }) || S.towns[0];
+    if (trigger === 'town') S.plinkoQ.push({ kind: 'town', trigger: 'town', fid: f.id, town: t, prevOwner: null }); else S.plinkoQ.push({ kind: 'upgrade', trigger: trigger, fid: f.id, why: trigger, hero: trigger === 'bandits' ? 'Test Hero' : null });
+    if (S.phase !== 'plinko') startNextPlinko(); return S.phase; },
+  applyResult: function (fid, key) { const f = S.factions[fid]; if (LOTR[key] && LOTR[key].cat === 'town') { const t = S.towns.find(function (x) { return x.owner == null; }) || S.towns[0]; applyTownDecision(f, t, key, null); } else applyLottery(f, key, null); return true; },
+  rosterShowcase: function () {
+    if (S.phase !== 'map') return false;
+    const al = S.factions.filter(function (x) { return x.alive; }); if (al.length < 2) return false;
+    const a = al[0], b = al[1], cls = Object.keys(MR_DATA.units), half = Math.ceil(cls.length / 2);
+    const mk = function (f, list) { return list.map(function (c, i) { const m = c === 'commander' ? (f.roster.find(function (x) { return x.isCmd; }) || makeMarble(f.id, 'prince')) : makeMarble(f.id, c); if (c !== 'commander') setLevel(m, 1 + (i % 6)); return m; }); };
+    a.roster = mk(a, cls.slice(0, half)); b.roster = mk(b, cls.slice(half).concat(['commander']));
+    S._forceBiome = 'field'; startBattle('army', a.id, b.id); S._forceBiome = null; return S.phase;
+  },
+  setLevel: function (m, lv) { setLevel(m, lv); return m.level - 1; },
+  kingReach: function (lv) { const m = makeMarble(0, 'commander', true, 'Test King'); setLevel(m, lv); return m.s.reach; }
+});
 
 </script>
 </body>
