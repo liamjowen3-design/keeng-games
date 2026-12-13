@@ -504,8 +504,9 @@ const MR_DATA = {
   // v7: BATTLE LAYOUT
   // ===================================================================
   arenaLayout: {
-    vertical: true,             // true = one side starts at the bottom, the other at the top (castles at the top)
-    aspect: 0.75                // arena width compared to its height (0.75 = a bit taller than wide on screen)
+    vertical: false,            // false = left vs right, like v5/v6 (sieges: castle on the right, attackers from the left). true = bottom vs top (castles at the top)
+    aspectHorizontal: 0.62,     // left-right arena height = 0.62 x width (the v6 size, ~1.6 : 1)
+    aspectVertical: 0.75        // up-down arena: its on-screen width compared to its height (0.75 = a bit taller than wide)
   },
 
   // ===================================================================
@@ -1006,7 +1007,8 @@ const SIM_CONFIG = {
   C.bosses.speed *= D.bossRules.speedMult;
   C.bosses.necroRaiseEverySec = 1e9;   // old timer-based raising is replaced by skull bolts + staff touches
   C.bosses.kinds = Object.keys(D.bossRules.kindWeights);
-  C.arena.sizeAspect = D.arenaLayout.aspect; C.siege.aspect = D.arenaLayout.aspect;
+  const asp = D.arenaLayout.vertical ? D.arenaLayout.aspectVertical : D.arenaLayout.aspectHorizontal;
+  C.arena.sizeAspect = asp; C.siege.aspect = asp;
 })(SIM_CONFIG, MR_DATA);
 
 'use strict';
@@ -6295,7 +6297,9 @@ Object.assign(window.MR_TEST, {
     T.toMap();
     if (T.forceTown() && S.battle && S.battle.kind === 'town') {
       const B = S.battle, town = B.town || S.towns.find(function (t) { return t.garrison.some(function (m) { return B.ents.some(function (x) { return x.m === m; }); }); });
-      const v = B.ents.find(function (x) { return x.side === 1 && x.m.cls === 'villager' && x.alive; }), g = B.ents.find(function (x) { return x.side === 1 && x.m.fid === 'N' && x.m.cls !== 'villager' && x.alive; });
+      let v = B.ents.find(function (x) { return x.side === 1 && x.m.cls === 'villager' && x.alive; });
+      if (!v) { const vm = makeMarble('N', 'villager'); if (town) town.garrison.push(vm); spawnSide(B, [vm], 1); v = B.ents.find(function (x) { return x.m === vm; }); }   // make sure a Villager defends this town
+      const g = B.ents.find(function (x) { return x.side === 1 && x.m.fid === 'N' && x.m.cls !== 'villager' && x.alive; });
       const ms = [];
       if (v) { pump(B, v); ms.push(['villager', v.m, v.m.level - 1, v.startLv]); }
       if (g) { pump(B, g); ms.push(['grey', g.m, g.m.level - 1, g.startLv]); }
@@ -6307,7 +6311,7 @@ Object.assign(window.MR_TEST, {
   },
   toMap: function () { const T = this; T.skipOpening(); for (let i = 0; i < 200 && S.phase !== 'map'; i++) { T.skipOpening(); if (S.phase !== 'map') T.advance(30, function (s) { return s.phase === 'map'; }); } return S.phase; },
   killKing: function (fid) {
-    const f = S.factions[fid == null ? S.factions.findIndex(function (x) { return x.alive && !x.castleLost; }) : fid]; if (!f) return null;
+    const f = S.factions[fid == null ? S.factions.findIndex(function (x) { return x.alive && !x.castleLost && !x.crusade && courtOf(x).some(function (m) { return m.isCmd; }); }) : fid]; if (!f) return null;   // a King who is at home (not away on a Crusade)
     if (!f.roster.concat(courtOf(f)).some(function (m) { return m.cls === 'prince' && !m.isCmd; })) f.roster.push(makeMarble(f.id, 'prince'));
     if (!townsOf(f).length) { const t = S.towns.find(function (x) { return x.owner == null; }) || S.towns[0]; if (t) { t.owner = f.id; t.garrison = [makeMarble(f.id, 'spearman'), makeMarble(f.id, 'archer'), makeMarble(f.id, 'swordsman')]; S.territoryDirty = true; } }
     const k = kingMarble(f), before = f.commanderName, home = courtOf(f).indexOf(k) >= 0, falls = TEST.v7.castleFalls, crowned = TEST.v7.crowned;
