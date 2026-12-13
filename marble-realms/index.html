@@ -101,13 +101,13 @@ ol.elim{font-size:13px;color:#4a3a22}
     <h2>&#128065; Welcome to Marble Realms</h2>
     <p class="big">This is a hands-off simulation. Nobody controls the marbles: you just watch the kingdoms fight it out!</p>
     <ul>
-      <li><b>Kingdoms:</b> 2 to 12 color kingdoms, each with a <b>City</b> (big square castle) ruled by a named <b>King</b> with a gold crown, gold shield and short royal sword. More kingdoms make a bigger map. If a kingdom's city falls, that kingdom is out and its marbles vanish.</li>
+      <li><b>Kingdoms:</b> 2 to 12 color kingdoms. Each named <b>King</b> (gold crown, gold shield, short royal sword) stays home in his <b>castle</b> with his Kingsguards and only fights when the castle is attacked (or rides out on a rare <b>Crusade</b>). If the King falls, the castle falls with him and its marble production is gone, but the kingdom fights on with its towns and armies. A Prince anywhere is crowned and moves into the biggest town as the new castle. A kingdom is out only when it has no castle, no towns and no armies left.</li>
       <li><b>Armies:</b> each army is a bouncing ball with its King's (or best marble's) name under it. Enemy balls that bump start a battle.</li>
       <li><b>Map places:</b> Towns (one unit type each), Metropolises (merged towns), Ragnar&ouml;k Temples (special events), Forests, Roads, Rivers, Mountains, Bandit Hideouts and Graveyards. Where a fight happens picks its <b>terrain</b>: Castle, Village, Forest, Field, Road, River Crossing or Mountain Pass.</li>
       <li><b>Battles:</b> faceless marbles with 31 unit types (Archers, Footmen, Monks, Mages, Samurai, Bards and more) spawn on their side, roll toward the enemy and fight. A marble that slips past everyone hits the enemy outpost and damages their city.</li>
       <li><b>Levels:</b> marbles earn EXP from damage and knockouts. The level shows inside the marble. At Level 2 or 3 a marble gets its own name. A King's sword grows at Level 4. If the King falls, the Prince takes the crown.</li>
       <li><b>Lottery board:</b> a marble drops through pins onto 4 cards at the start of the war, for periodic Kingdom Decisions, after conquering a town, and after beating bandits or monsters. The gold dotted line shows the path it took.</li>
-      <li><b>Bandits &amp; monsters:</b> bandit camps pop up at hideouts (some roam!). The marble that destroys a camp wins a prize. Reapers rise from graveyards; the Necromancer raises skeletons.</li>
+      <li><b>Bandits &amp; monsters:</b> bandit camps pop up at hideouts (some roam!). The marble that destroys a camp wins a prize. Monsters (Reaper, Necromancer, Timekeeper) are strong, level up, capture bandit camps to make minions, and raid towns and castles. The Necromancer's skull bolts and staff turn fallen marbles into Skeletons, and fallen marbles leave little dots on the map that Necromancer armies collect.</li>
       <li><b>No time limit:</b> the war goes on until one kingdom is left. Then you get the <b>Simulation Result</b> with full stats.</li>
     </ul>
     <p class="muted">Pause, speed (0.5x / 1x / 2x / 4x) and sound only change how you watch. They never change what happens.</p>
@@ -267,7 +267,7 @@ const MR_DATA = {
     bandit:        [{ lv: 2, look: 'leatherHelmet', armorAdd: 0.04, text: 'Leather helmet' }, { lv: 3, look: 'dagger', text: 'Dagger' }],
     knifer:        [{ lv: 2, look: 'twoDaggers', text: 'Second dagger' }, { lv: 4, look: 'hat', text: 'Hat + knife volleys' }],
     reaper:        [],
-    skeleton:      [{ lv: 2, look: 'sword', reachAdd: 11, dmgMult: 1.6, text: 'Picks up a sword' }, { lv: 4, look: 'helmet', armorAdd: 0.05, text: 'Helmet' }],
+    skeleton:      [{ lv: 1, look: 'sword', reachAdd: 11, dmgMult: 1.6, text: 'Picks up a sword' }, { lv: 4, look: 'helmet', armorAdd: 0.05, text: 'Helmet' }],
     villager:      [{ lv: 3, look: 'glaive', reachAdd: 5, dmgMult: 1.2, text: 'Stick becomes a glaive' }],
     samurai:       [{ lv: 3, look: 'twoBlades', text: 'Second blade' }, { lv: 4, look: 'rapidSpin', text: 'Rapid spin' }],
     ragnaror:      [],
@@ -442,9 +442,81 @@ const MR_DATA = {
       ascension:    { cat: 'other', w: 0.6, title: 'Ascension', desc: 'No more level cap' },
       alliances:    { cat: 'other', w: 1, title: 'Alliances', desc: 'Make an alliance with a neighbor' },
       ragnarok:     { cat: 'other', w: 0.4, title: 'Ragnarok', desc: 'A Ragnarök Temple rises somewhere' },
-      valhalla:     { cat: 'other', w: 0.5, title: 'Valhalla', desc: 'Every fallen hero returns' }
+      valhalla:     { cat: 'other', w: 0.5, title: 'Valhalla', desc: 'Every fallen hero returns' },
+      crusade:      { cat: 'other', w: 0.5, title: 'Crusade', desc: 'The King rides out of the castle to lead the army' }
     },
     groupColors: { production: '#8b5a2b', summons: '#6b3fd1', empower: '#d9480f', recruit: '#2052f0', army: '#1e8f3e', town: '#3a5f8a', other: '#b88600' }
+  },
+
+  // ===================================================================
+  // v7: MONSTERS (Necromancer, Reaper, Timekeeper and friends)
+  // ===================================================================
+  bossRules: {
+    hpMult: 1.7,                // monsters have this many times more health than normal marbles
+    dmgMult: 1.35,              // ...and hit this many times harder
+    kindWeights: { reaper: 3, necromancer: 1.1, timekeeper: 1 }, // how often each monster appears (Necromancers are rare!)
+    minions: { reaper: 2, necromancer: 3, timekeeper: 2 },       // skeletons that start with each monster
+    necroWithReaperChance: 0.3, // a Reaper sometimes brings a Necromancer along (the undead side)
+    necroAtGraveyardChance: 0.75, // Necromancers usually rise at a graveyard
+    teamMax: 14,                // the most marbles one monster group can have
+    speedMult: 1.25,            // monsters walk this much faster on the map than in v6
+    huntEverySec: 3,            // how often a monster looks around for something to attack
+    huntChance: 0.55,           // chance it turns toward the closest camp, town or castle
+    raidCooldownSec: 12,        // rest time after a monster fight before it can attack again
+    xpMult: 1,                  // monsters earn EXP just like heroes (1 = same speed)
+    winXp: 4,                   // bonus EXP for every monster in a group that wins a fight
+    maxLevel: 11,               // highest level for monsters (11 = Level X)
+    campMinionEverySec: 9,      // a captured bandit camp makes a new minion this often
+    campMinionClass: 'skeleton',// what kind of minion a captured camp makes
+    campHoldMax: 6              // most minions a captured camp keeps inside when its monster is full
+  },
+
+  // ===================================================================
+  // v7: NECROMANCY (how Necromancers make Skeletons)
+  // ===================================================================
+  necromancy: {
+    boltKillMakesSkeleton: true, // a skull-bolt knockout raises a Skeleton right away (the body stays on the ground)
+    staffTouchRange: 16,        // how close the staff tip must get to a body to turn it into a Skeleton
+    convertXp: 0.6,             // EXP a Necromancer gets for every body it converts
+    maxRaisedPerBattle: 10,     // most Skeletons one Necromancer can raise in one battle
+    mapDotsMax: 70,             // most fallen-marble dots on the world map at once (keeps it fast)
+    dotsPerBattleMax: 10,       // most dots one battle leaves behind
+    dotLifeSec: 260,            // dots fade away after this many seconds
+    dotSpread: 55               // how far around the battle spot the dots land
+  },
+
+  // ===================================================================
+  // v7: KINGS, CASTLES AND WHEN A KINGDOM IS OUT
+  // ===================================================================
+  kingRules: {
+    kingStaysHome: true,        // the King and his Kingsguards stay inside the castle
+    refoundAtLargestTown: true, // a newly crowned King moves into his biggest town, which becomes the new castle
+    refoundHpFrac: 0.6,         // a re-founded castle starts with this much of its health
+    kinglessSpawnSlow: 2,       // towns of a kingdom with no King make marbles this many times slower
+    kinglessRevoltSec: 45,      // ...and every this many seconds one of its towns rebels and turns grey
+    kinglessDesertSec: 20,      // a kingless army loses some marbles this often (they go home)
+    kinglessDesertFrac: 0.08,   // ...this part of the army leaves each time (more if it has no towns)
+    crusadeArmy: 4,             // castle marbles that ride out with the King on a Crusade
+    crusadeMinSec: 25           // a Crusade lasts at least this long before the King can go home
+  },
+
+  // ===================================================================
+  // v7: BATTLE LAYOUT
+  // ===================================================================
+  arenaLayout: {
+    vertical: true,             // true = one side starts at the bottom, the other at the top (castles at the top)
+    aspect: 0.75                // arena width compared to its height (0.75 = a bit taller than wide on screen)
+  },
+
+  // ===================================================================
+  // v7: LATE WAR (makes sure every war reaches a Simulation Result)
+  // ===================================================================
+  lateWar: {
+    startSec: 600,              // after this many seconds of war, the late war begins
+    huntEverySec: 4,            // armies look for the closest enemy castle or town this often...
+    huntTurn: 0.8,              // ...and turn toward it by up to this much (in radians)
+    castleDamageGrowPerMin: 0.75, // castle damage grows by this much every minute of late war (0.75 = +75%)
+    castleDamageMax: 6          // but never more than this many times normal
   }
 };
 
@@ -927,6 +999,14 @@ const SIM_CONFIG = {
   C.rulerNames = D.kingNames.slice(); C.rulerTitles = ['King'];
   C.bandits.kingAtCount = D.bandits.kingAtCount;
   C.biomes = Object.keys(D.terrains);
+})(SIM_CONFIG, MR_DATA);
+
+/* v7: copy the new MR_DATA monster settings into the engine */
+(function (C, D) {
+  C.bosses.speed *= D.bossRules.speedMult;
+  C.bosses.necroRaiseEverySec = 1e9;   // old timer-based raising is replaced by skull bolts + staff touches
+  C.bosses.kinds = Object.keys(D.bossRules.kindWeights);
+  C.arena.sizeAspect = D.arenaLayout.aspect; C.siege.aspect = D.arenaLayout.aspect;
 })(SIM_CONFIG, MR_DATA);
 
 'use strict';
@@ -1525,7 +1605,7 @@ function tryAttackCore(B, a, b, d, slack, body) {
   }
   Hooks.sfx('hit');
 }
-function damageTower(B, owner, T, amt) {
+function damageTowerCore(B, owner, T, amt) {
   if (T.ref.hp <= 0) return;
   B.noHit = 0;
   T.ref.hp = Math.max(0, T.ref.hp - amt); T.flash = 0.15;
@@ -2206,7 +2286,7 @@ function tickAlliances(dt) {
 }
 
 /* ---------- map spawners: castles + settled towns every castleSpawnIntervalSec ---------- */
-function tickCastles(dt) {
+function tickCastlesV4(dt) {
   const C = SIM_CONFIG;
   for (const f of S.factions) {
     if (!f.alive) continue;
@@ -2269,7 +2349,7 @@ function takeHalf(f, list, x, y, ringR) {
   Hooks.sfx('chime'); updateLeaders(false);
   return take;
 }
-function ownCastleBounce(f) { if (bounceCircle(f, f.base.x, f.base.y, S.baseR)) takeHalf(f, f.garrison, f.base.x, f.base.y, S.baseR); }
+function ownCastleBounceV4(f) { if (bounceCircle(f, f.base.x, f.base.y, S.baseR)) takeHalf(f, f.garrison, f.base.x, f.base.y, S.baseR); }
 function cantFight(a, b, x, y) {
   const key = Math.min(a, b) + ':' + Math.max(a, b);
   S.stats.cantFight++; TEST.cantFight++;
@@ -2347,7 +2427,7 @@ function updateMapV4(dt) {
   for (const bo of S.bosses) {
     renorm(bo, C.bosses.speed); bo.x += bo.vx * dt; bo.y += bo.vy * dt;
     bounceInBox(bo, bo.r, S.W, S.H, C.bosses.speed, 12, 0.25);
-    for (const f of S.factions) { const d = hyp(bo.x - f.base.x, bo.y - f.base.y), md = bo.r + S.baseR; if (d < md) { const nx = (bo.x - f.base.x) / (d || 1), ny = (bo.y - f.base.y) / (d || 1); bo.x = f.base.x + nx * md; bo.y = f.base.y + ny * md; const dot = bo.vx * nx + bo.vy * ny; if (dot < 0) { bo.vx -= 2 * dot * nx; bo.vy -= 2 * dot * ny; } } }
+    for (const f of S.factions) { if (f.castleLost) continue; const d = hyp(bo.x - f.base.x, bo.y - f.base.y), md = bo.r + S.baseR; if (d < md) { const nx = (bo.x - f.base.x) / (d || 1), ny = (bo.y - f.base.y) / (d || 1); bo.x = f.base.x + nx * md; bo.y = f.base.y + ny * md; const dot = bo.vx * nx + bo.vy * ny; if (dot < 0) { bo.vx -= 2 * dot * nx; bo.vy -= 2 * dot * ny; } } }
     updateSpin(bo, dt);
   }
   // ball vs ball: enemies fight, allies bounce off ("CAN'T FIGHT")
@@ -2370,6 +2450,7 @@ function updateMapV4(dt) {
     const b = f.ball;
     for (const g of S.factions) {
       if (g === f) continue;
+      if (g.castleLost) continue;
       if (hyp(b.x - g.base.x, b.y - g.base.y) >= b.r + S.baseR) continue;
       if (!g.alive || allied(f.id, g.id) || b.immune > 0) { if (bounceCircle(f, g.base.x, g.base.y, S.baseR) && g.alive && allied(f.id, g.id)) cantFight(f.id, g.id, g.base.x, g.base.y - S.baseR * 1.3); continue; }
       startBattle('siege', f.id, g.id); return;
@@ -2416,7 +2497,8 @@ function startBattleV4(kind, fa, other) {
   else if (kind === 'siege') { def = S.factions[other].garrison.filter(function (m) { return m.hp > 0; }); loc = S.factions[other].base; }
   else if (kind === 'camp') {
     const camp = other; loc = camp;
-    for (let i = 0; i < camp.count; i++) { const cls = i === 0 && camp.count >= 4 ? 'banditCaptain' : (i % 3 === 2 ? 'knifer' : 'bandit'); def.push(makeMarble('B', cls)); npcStat('Bandits', C.bandits.color).units++; }
+    if (camp.team && camp.team.some(function (m) { return m.hp > 0; })) def = camp.team.filter(function (m) { return m.hp > 0; });   // v7: surviving bandits keep their levels
+    else { for (let i = 0; i < camp.count; i++) { const cls = i === 0 && camp.count >= 4 ? 'banditCaptain' : (i % 3 === 2 ? 'knifer' : 'bandit'); def.push(makeMarble('B', cls)); npcStat('Bandits', C.bandits.color).units++; } camp.team = def; }
   } else if (kind === 'town') { def = other.garrison.filter(function (m) { return m.hp > 0; }); loc = other; }
   else if (kind === 'boss') { def = other.team.filter(function (m) { return m.hp > 0; }); loc = other; }
   B.biome = pickBiome(kind, loc.x, loc.y); S.stats.biomes[B.biome] = (S.stats.biomes[B.biome] || 0) + 1;
@@ -2514,7 +2596,7 @@ function dealDamageV4(B, a, t, amt) {
   if (a.m.cls === 'reaper' && a.alive) { const h = eff * SIM_CONFIG.bosses.reaperLifesteal; a.m.hp = Math.min(a.m.s.maxHp, a.m.hp + h); addFx(B, { type: 'heal', x: a.x, y: a.y - a.m.s.radius, v: Math.round(h), life: 0.8 }); }
   if (t.m.hp <= 0) {
     t.alive = false; t.m.hp = 0; t.m.died = S.simTime;
-    B.corpses.push({ x: t.x, y: t.y });
+    B.corpses.push({ x: t.x, y: t.y, m: t.m, skel: t.m.cls === 'skeleton' });
     a.m.kills++; S.stats.kills++;
     const heroVictim = !!(t.m.name && (t.m.hero || t.m.isCmd));
     if (heroVictim) a.m.heroKills++;
@@ -3048,6 +3130,7 @@ function recalc(m, full) {
   for (const p of P) if (p.lv <= dl) { hpM *= p.hpMult || 1; dmgM *= p.dmgMult || 1; reach += p.reachAdd || 0; armor += p.armorAdd || 0; cdM *= p.cdMult || 1; }
   if (m.cls === 'commander' && dl >= MR_DATA.kingSwordGrowAtLevel) reach += MR_DATA.kingSwordGrowth;
   for (const k of m.perks || []) { const R = MR_DATA.bandits.heroRewards[k]; if (!R) continue; hpM *= R.hpMult || 1; dmgM *= R.dmgMult || 1; reach += R.reachAdd || 0; armor += R.armorAdd || 0; cdM *= R.cdMult || 1; }
+  if (m.fid === 'X') { hpM *= MR_DATA.bossRules.hpMult; dmgM *= MR_DATA.bossRules.dmgMult; }
   if (m.legendGiant) { hpM *= 1 + m.legendGiant; size *= 1 + m.legendGiant; }
   const f = facOf(m);
   if (f && f.boons) {
@@ -3074,7 +3157,7 @@ function entSpeed(e) { return entSpeedCore(e) * (e.boostT > 0 ? 1.35 : 1); }
 function ballSpeedOf(f) { return ballSpeedOfV4(f) * (1 + 0.2 * ((f.boons && f.boons.navigation) || 0)); }
 
 /* ---------- XP, levels, names at Lv.2/3, Ascension ---------- */
-function gainXp(m, amt) {
+function gainXpV6(m, amt) {
   if (isNpc(m.fid) || m.temp || m.hp <= 0) return;
   const L = SIM_CONFIG.leveling, f = S.factions[m.fid];
   amt *= 1 + 0.5 * bn(m, 'extraExp') + 0.25 * bn(m, 'sharedExp');
@@ -3115,7 +3198,7 @@ function setLevel(m, displayLv) {
 }
 
 /* ---------- new war: landmarks, every town makes one unit type, opening lottery ---------- */
-function newSimulation(baseCount) {
+function newSimulationV6(baseCount) {
   newSimulationV4(baseCount);
   const M = MR_DATA.map, n = S.factions.length;
   S.landmarks = { graveyards: [], hideouts: [], ruins: [] };
@@ -3138,7 +3221,7 @@ function newSimulation(baseCount) {
   startNextPlinko();
   return S;
 }
-function spawnBoss(kind) {
+function spawnBossV6(kind) {
   const bo = spawnBossV4(kind);
   if (bo && bo.kind === 'reaper' && S.landmarks && S.landmarks.graveyards.length) {
     const g = pick(S.landmarks.graveyards); bo.x = clamp(g.x + rand(-10, 10), bo.r + 20, S.W - bo.r - 20); bo.y = clamp(g.y + rand(-10, 10), bo.r + 20, S.H - bo.r - 20);
@@ -3183,7 +3266,7 @@ function spawnTemple(x, y, team) {
   Hooks.toast({ kind: 'info', title: '\u26a1 Ragnar\u00f6k Temple!', body: 'Beat its guardians to receive an upgrade.', color: '#b9b3ff' });
   return T;
 }
-function updateMap(dt) {
+function updateMapV6(dt) {
   const E = MR_DATA.events;
   for (const c of S.camps) if (c.roam) {
     c.x += c.vx * dt; c.y += c.vy * dt;
@@ -3282,7 +3365,7 @@ function placeTowers(B) {
 }
 
 /* ---------- battles ---------- */
-function startBattle(kind, fa, other) {
+function startBattleV6(kind, fa, other) {
   S._bctx = { kind: kind, other: other };
   startBattleV5(kind, fa, other);
   S._bctx = null;
@@ -3292,7 +3375,7 @@ function startBattle(kind, fa, other) {
   if (B.boss && B.boss.title) { B.sides[1].name = B.boss.title; B.title = B.sides[0].name + ' vs ' + B.boss.title; }
   if (kind === 'camp') {
     const up = Math.floor(S.completed / MR_DATA.difficulty.banditLevelPerRounds);
-    for (const e of B.ents) if (e.side === 1) { e.m.level = Math.min(7, 1 + up + (Math.random() < 0.45 ? 1 : 0) + (e.m.cls === 'banditKing' ? 1 : 0)); recalc(e.m, true); }
+    for (const e of B.ents) if (e.side === 1) { e.m.level = Math.max(e.m.level, Math.min(7, 1 + up + (Math.random() < 0.45 ? 1 : 0) + (e.m.cls === 'banditKing' ? 1 : 0))); recalc(e.m, true); }
   }
   for (const e of B.ents) initEnt(B, e);
 }
@@ -3394,7 +3477,7 @@ function v6Extras(B, dt) {
     if (SA && dl >= SA.from) { ab.spinT -= dt; if (ab.spinT <= 0) { ab.spinT = SA.every; e.spin = (e.spin < 0 ? -1 : 1) * SA.to * (m.s.spinMult || 1); } }
     if (m.cls === 'lumberjack') { ab.lj -= dt; if (ab.lj <= 0) { ab.lj = rand(1.2, 2.4); e.spin = -e.spin * rand(1, 1.8); const t = nearestEnemy(B, e, 260, false); if (t) { e.boostT = 0.6; steer(e, t.x, t.y, 45); } } }
     if (m.cls === 'mage') { ab.push -= dt; if (ab.push <= 0) { ab.push = 4; let any = false; for (const o of B.ents) if (o.alive && o.side !== e.side && hyp(o.x - e.x, o.y - e.y) < 75) { setDir(o, Math.atan2(o.y - e.y, o.x - e.x), entSpeed(o)); o.nudged = true; any = true; } if (any) addFx(B, { type: 'ring', x: e.x, y: e.y, r: 75, color: '#c77dff', life: 0.4 }); } }
-    if ((m.cls === 'necromancer' && m.fid !== 'X') || m.cls === 'ragnaror') {
+    if (m.cls === 'ragnaror') {
       ab.raise -= dt; const maxR = m.cls === 'necromancer' ? 8 : 3;
       if (ab.raise <= 0) { ab.raise = m.cls === 'ragnaror' ? 7 : (dl >= 3 ? 3 : 4); if (B.corpses.length && ab.raised < maxR) raiseSkeleton(B, e); }
     }
@@ -3419,7 +3502,7 @@ function v6Extras(B, dt) {
 }
 function kingOf(B, side) { return B.ents.find(function (o) { return o.alive && o.side === side && o.m.isCmd; }); }
 function raiseSkeleton(B, e) {
-  const c = B.corpses.pop(), fid = e.m.fid, s = makeMarble(fid, 'skeleton');
+  const ci = B.corpses.findIndex(function (q) { return !q.skel; }); if (ci < 0) return; const c = B.corpses.splice(ci, 1)[0], fid = e.m.fid, s = makeMarble(fid, 'skeleton');
   if (typeof fid === 'number') { const f = S.factions[fid]; if (f.roster.length < SIM_CONFIG.armyMax) f.roster.push(s); else return; }
   else if (fid === 'X' && B.boss) { s.bossKind = 'necromancer'; B.boss.team.push(s); }
   else if (fid === 'N' && B.town) B.town.garrison.push(s);
@@ -3484,14 +3567,14 @@ function updateShots(B, dt) {
   }
   B.shots = B.shots.filter(function (p) { return !p.dead; });
 }
-function impactShot(B, p, o) {
+function impactShotV6(B, p, o) {
   p.dead = true; TEST.v6.shotHits++;
   if (p.aoe) {
     addFx(B, { type: 'ring', x: p.x, y: p.y, r: p.aoe, color: p.kind === 'water' ? '#5fb7e6' : '#ff9f1c', life: 0.45 });
     for (const e of B.ents) if (e.alive && e.side !== p.side && hyp(e.x - p.x, e.y - p.y) < p.aoe + e.m.s.radius) dealDamage(B, p.owner, e, p.dmg);
   } else if (o) dealDamage(B, p.owner, o, p.dmg);
 }
-function updateBattle(dt) {
+function updateBattleV6(dt) {
   const B = S.battle;
   if (B && !B.over) v6Extras(B, dt);
   updateBattleV4(dt);
@@ -3518,7 +3601,7 @@ function campCleared(B, T) {
   Hooks.toast({ kind: 'info', title: '\u2694 ' + (hero ? hero.name : F.name) + ' destroyed the bandit camp!', body: 'Reward: ' + reward, color: F.color });
   Hooks.sfx('camp');
 }
-function finishBattle() {
+function finishBattleV6() {
   const B = S.battle;
   finishBattleV4();
   if (B && B.boss && B.boss.temple) {
@@ -3529,7 +3612,7 @@ function finishBattle() {
 
 /* ---------- LOTTERY DRAWS (pin-board) ---------- */
 function triggerOfWhy(why) { return why === 'start' || why === 'periodic' || why === 'bandits' || why === 'milestone' ? why : why === 'plunder' ? 'milestone' : 'boss'; }
-function lotteryValid(f, key) {
+function lotteryValidV6(f, key) {
   const R = LOTR[key];
   if (!R) return false;
   if (key === 'upgradeKing') return f.commanderAlive;
@@ -3557,7 +3640,7 @@ function startNextPlinko() {
     const q = S.plinkoQ.shift(), f = S.factions[q.fid];
     if (!f || !f.alive) continue;
     const trigger = q.trigger || (q.kind === 'town' ? 'town' : triggerOfWhy(q.why));
-    const marble = f.roster.find(function (m) { return m.isCmd; }) || f.leader || f.roster[0] || f.garrison[0] || makeMarble(f.id, 'swordsman');
+    const marble = kingMarble(f) || f.leader || f.roster[0] || f.garrison[0] || makeMarble(f.id, 'swordsman');
     S.plinko = { kind: trigger === 'town' ? 'town' : 'upgrade', trigger: trigger, fid: f.id, town: q.town || null, prevOwner: q.prevOwner, why: q.why, hero: q.hero || null,
       opts: lotteryOptions(trigger, f), pegs: genPegs(), marble: marble, trail: [],
       ball: { x: PLK.W / 2 + rand(-140, 140), y: 40, vx: rand(-70, 70), vy: 0, rot: 0 }, t: 0, landed: false, slot: -1, landT: 0, applied: false, result: '' };
@@ -3616,7 +3699,7 @@ function freeSpot(pad) {
   for (let a = 0; a < 150; a++) { const x = rand(90, S.W - 90), y = rand(90, S.H - 90); if (farFromAll(x, y, pois, pad)) return { x: x, y: y }; }
   return null;
 }
-function applyLottery(f, key, P) {
+function applyLotteryV6(f, key, P) {
   const C = SIM_CONFIG, R = LOTR[key] || { title: key, cat: 'empower' };
   S.stats.boons[key] = (S.stats.boons[key] || 0) + 1; TEST.boons[key] = (TEST.boons[key] || 0) + 1;
   S.stats.lotteryResults[key] = (S.stats.lotteryResults[key] || 0) + 1; TEST.v6.results[key] = (TEST.v6.results[key] || 0) + 1;
@@ -3632,7 +3715,7 @@ function applyLottery(f, key, P) {
     if (key === 'shields' || key === 'plotArmour') for (const m of f.roster) m.shieldHp = Math.max(m.shieldHp || 0, 25);
   } else switch (key) {
     case 'muster3': for (let i = 0; i < 3; i++) for (let k = 0; k < 5; k++) addUnits(f, pickReinforcement(), 1); break;
-    case 'upgradeKing': { const k = f.roster.concat(f.garrison).find(function (m) { return m.isCmd; }); if (k) setLevel(k, k.level - 1 + 2); break; }
+    case 'upgradeKing': { const k = kingMarble(f); if (k) setLevel(k, k.level - 1 + 2); break; }
     case 'mastery': for (const m of f.roster) setLevel(m, m.level); break;
     case 'summonHero': { const alive = new Set(); for (const g of S.factions) for (const m of g.roster.concat(g.garrison)) if (m.legend) alive.add(m.name); const L = MR_DATA.legends.filter(function (x) { return !alive.has(x.name); }); if (L.length) summonLegend(f, pick(L)); break; }
     case 'summonGrimbold': summonLegend(f, MR_DATA.grandLegend, MR_DATA.grandLegend.giant); break;
@@ -3653,7 +3736,7 @@ function applyLottery(f, key, P) {
     case 'election': {
       const pool = f.roster.length ? f.roster : f.garrison, L = strongest(pool.filter(function (m) { return !m.isCmd; }));
       if (L && !f.commanderAlive) crownMarble(f, L, 'Election!');
-      else { const k = pool.find(function (m) { return m.isCmd; }); if (k) setLevel(k, k.level); simp('King alive: the King is re-elected (+1 level) instead of replaced'); }
+      else { const k = kingMarble(f); if (k) setLevel(k, k.level); simp('King alive: the King is re-elected (+1 level) instead of replaced'); }
       addUnits(f, 'kingsguard', 2); break; }
     case 'succeeding': if (!splitFaction(f)) { simp('no Prince/space: a new Prince joins instead'); addUnits(f, 'prince', 1); } break;
     case 'alliances': { const c = S.factions.filter(function (g) { return g !== f && g.alive && !allied(f.id, g.id); }); if (c.length) formAlliance(f.id, pick(c).id, false); break; }
@@ -3664,7 +3747,7 @@ function applyLottery(f, key, P) {
   }
   updateLeaders(false);
 }
-function splitFaction(f) {
+function splitFactionV6(f) {
   const C = SIM_CONFIG;
   if (S.factions.length >= MR_DATA.bases.max) return false;
   const pool = f.roster.concat(f.garrison), pr = pool.find(function (m) { return m.cls === 'prince' && !m.isCmd && m.hp > 0; });
@@ -3727,6 +3810,466 @@ function applyTownDecision(f, t, key, prevOwner) {
       if (e) { setDir(f.ball, Math.atan2(e.ball.y - f.ball.y, e.ball.x - f.ball.x), ballSpeedOf(f)); f.ball.immune = 0; } nameIt('charging at ' + (e ? e.name : 'nobody') + '!'); break; }
     case 'eatTown': drop(); for (const m of f.roster) m.hp = Math.max(m.hp, m.s.maxHp); f.boons.giant++; applyRoyal(f); nameIt('the army eats the town and grows GIANT!'); break;
     default: resetNeutralTown(t, 3);
+  }
+}
+
+/* =====================================================================
+   MARBLE REALMS v7 SIMULATION
+   - Kings stay home in the castle with their Kingsguards (Crusade lottery is the exception)
+   - King falls = castle falls + castle production gone, but the kingdom fights on with towns & armies;
+     a Prince anywhere is crowned and re-founds the castle in the biggest town
+   - A kingdom is out only when it has no castle, no towns and no armies
+   - Monsters are stronger, level up, capture bandit camps and raid towns & castles
+   - Necromancer rework: skull-bolt kills raise Skeletons, the staff converts bodies (+EXP),
+     Skeletons start unarmed, fallen marbles leave map dots that Necromancer armies absorb
+   ===================================================================== */
+TEST.v7 = { bossCamps: 0, campMinions: 0, bossRaids: { town: 0, castle: 0 }, bossRaidWins: 0, townsRazed: 0, bossLevels: 0, bossLevelMax: 0,
+  boltSkeletons: 0, converts: 0, convertXp: 0, skelReviveBlocked: 0, dotsMade: 0, dotsAbsorbed: 0, castleFalls: 0, kingFalls: 0, crowned: 0, refounds: 0,
+  npcTop: {}, elims: [], revolts: 0, deserts: 0, crusades: 0, kingHomeViolations: 0 };
+function courtOf(f) { return f.court || (f.court = []); }
+function kingMarble(f) { return courtOf(f).concat(f.roster, f.garrison).find(function (m) { return m.isCmd && m.hp > 0; }) || null; }
+function hasNecro(list) { return list.some(function (m) { return m.cls === 'necromancer' && m.hp > 0; }); }
+
+/* ---------- XP: monsters level up too ---------- */
+function gainXp(m, amt) {
+  if (m && isNpc(m.fid)) { bossXp(m, amt); return; }   // bandits, grey marbles, villagers and monsters level up too
+  gainXpV6(m, amt);
+}
+function bossXp(m, amt) {
+  const BR = MR_DATA.bossRules;
+  if (m.hp <= 0) return;
+  m.xp += amt * BR.xpMult;
+  while (m.level < BR.maxLevel && m.xp >= xpNeed(m.level + 1)) {
+    m.level++; recalc(m, false);
+    const key = m.fid === 'X' ? 'monster' : m.cls === 'villager' ? 'villager' : m.fid === 'B' ? 'bandit' : 'grey';
+    TEST.v7.npcTop[key] = Math.max(TEST.v7.npcTop[key] || 0, m.level - 1);
+    if (m.fid === 'X') { TEST.v7.bossLevels++; TEST.v7.bossLevelMax = Math.max(TEST.v7.bossLevelMax, m.level - 1); }
+    const B = S.battle, e = B && B.ents.find(function (x) { return x.m === m; });
+    if (e) addFx(B, { type: 'lvl', x: e.x, y: e.y - 20, life: 1.1, text: 'LEVEL ' + (m.level - 1) + '!' });
+    if (['necromancer', 'reaper', 'timekeeper', 'ragnaror'].indexOf(m.cls) >= 0) logEvent('\u2620 The ' + displayName(m) + ' reached Lv.' + (m.level - 1) + '!', '#b9b3ff');
+  }
+}
+
+/* ---------- new war: Kings move into their castles ---------- */
+function newSimulation(baseCount) {
+  newSimulationV6(baseCount);
+  S.corpseDots = [];
+  S.stats.castlesLost = 0; S.stats.refounds = 0; S.stats.raids = 0; S.stats.campsTaken = 0; S.stats.dotsAbsorbed = 0; S.stats.revolts = 0;
+  for (const f of S.factions) { courtOf(f); f.castleLost = false; f.commanderAlive = true; homeKing(f, true); }
+  S.v7ready = true;
+  updateLeaders(false);
+  return S;
+}
+// King (and Kingsguards) go home to the castle unless the castle is gone or he is on a Crusade
+function homeKing(f, guards) {
+  if (!f.alive || f.castleLost || f.crusade || !MR_DATA.kingRules.kingStaysHome) return;
+  const court = courtOf(f), k = f.roster.find(function (m) { return m.isCmd; }) || f.garrison.find(function (m) { return m.isCmd; });
+  const move = function (m) { const i = f.roster.indexOf(m); if (i >= 0) f.roster.splice(i, 1); const j = f.garrison.indexOf(m); if (j >= 0) f.garrison.splice(j, 1); if (court.indexOf(m) < 0) court.push(m); };
+  if (k) move(k);
+  if (guards || k) for (const m of f.roster.concat(f.garrison)) if (m.cls === 'kingsguard') move(m);
+}
+
+/* ---------- monsters: stronger, rarer Necromancers, graveyards ---------- */
+function spawnBoss(kind) {
+  const BR = MR_DATA.bossRules;
+  kind = kind || weightedPick(BR.kindWeights);
+  const bo = spawnBossV6(kind); if (!bo) return null;
+  const G = S.landmarks && S.landmarks.graveyards;
+  if (bo.kind === 'necromancer' && G && G.length && Math.random() < BR.necroAtGraveyardChance) {
+    const g = pick(G); bo.x = clamp(g.x + rand(-10, 10), bo.r + 20, S.W - bo.r - 20); bo.y = clamp(g.y + rand(-10, 10), bo.r + 20, S.H - bo.r - 20);
+    logEvent('A Necromancer crawled out of the graveyard!', '#b9b3ff');
+  }
+  const have = bo.team.filter(function (m) { return m.cls === 'skeleton'; }).length;
+  for (let i = have; i < (BR.minions[bo.kind] || 0); i++) { const s = makeMarble('X', 'skeleton'); s.bossKind = bo.kind; bo.team.push(s); }
+  if (bo.kind === 'reaper' && Math.random() < BR.necroWithReaperChance) { const n = makeMarble('X', 'necromancer'); n.bossKind = 'reaper'; n.name = 'Necromancer'; bo.team.push(n); logEvent('A Necromancer marches with the Reaper!', '#b9b3ff'); }
+  for (const m of bo.team) recalc(m, true);
+  bo.raidCd = 6; bo.huntT = rand(1, BR.huntEverySec);
+  return bo;
+}
+function bossLabel(bo) {
+  const lead = bo.team[0], n = bo.team.filter(function (m) { return m.hp > 0; }).length;
+  return SIM_CONFIG.units[bo.kind].name + (lead && lead.level > 1 ? ' Lv.' + (lead.level - 1) : '') + ' (' + n + ')';
+}
+function captureCamp(bo, c) {
+  c.heldBy = bo; c.heldKind = bo.kind; c.roam = false; c.minions = []; c.minT = 0;
+  for (let i = 0; i < 2; i++) { const s = makeMarble('X', MR_DATA.bossRules.campMinionClass); s.bossKind = bo.kind; c.minions.push(s); }
+  if (bo.team[0]) gainXp(bo.team[0], 3);
+  S.stats.campsTaken++; TEST.v7.bossCamps++;
+  logEvent('\u2620 The ' + SIM_CONFIG.units[bo.kind].name + ' captured a bandit camp! It now makes minions for the monsters.', '#b9b3ff');
+  Hooks.toast({ kind: 'info', title: '\u2620 Camp captured!', body: 'The ' + SIM_CONFIG.units[bo.kind].name + ' took over a bandit camp.', color: '#b9b3ff' });
+  mapPop('ring', c.x, c.y, '#8a5cd6', '', 0.9, c.r * 1.4);
+}
+function tickHeldCamps(dt) {
+  const BR = MR_DATA.bossRules;
+  for (const c of S.camps) {
+    if (!c.heldBy) continue;
+    c.minT = (c.minT || 0) + dt;
+    if (c.minT < BR.campMinionEverySec) continue;
+    c.minT = 0;
+    const bo = c.heldBy, live = S.bosses.indexOf(bo) >= 0, s = makeMarble('X', BR.campMinionClass); s.bossKind = c.heldKind;
+    if (live && bo.team.filter(function (m) { return m.hp > 0; }).length < BR.teamMax) { bo.team.push(s); TEST.v7.campMinions++; mapPop('take', c.x, c.y - c.r - 8, '#b9b3ff', '+1 minion', 1.1); }
+    else if (c.minions.length < BR.campHoldMax) { c.minions.push(s); TEST.v7.campMinions++; mapPop('take', c.x, c.y - c.r - 8, '#b9b3ff', '+1', 0.9); }
+  }
+}
+// a monster group attacks a town or a castle: the defenders fight on the matching terrain
+function bossRaid(bo, what, target) {
+  const f = what === 'town' ? S.factions[target.owner] : target;
+  if (!f || !f.alive) return false;
+  const defenders = (what === 'town' ? target.garrison : courtOf(f).concat(f.garrison)).filter(function (m) { return m.hp > 0; });
+  bo.raidCd = MR_DATA.bossRules.raidCooldownSec;
+  if (!defenders.length) {
+    if (what === 'town') { razeTown(bo, target); return true; }
+    eliminateFaction(f.id, 'X'); updateLeaders(true); return true;
+  }
+  const saved = f.roster;
+  f.roster = defenders;
+  S._forceBiome = what === 'town' ? (target.metro ? 'castle' : 'town') : 'castle';
+  try { startBattle('boss', f.id, bo); } finally { S._forceBiome = null; f.roster = saved; }
+  const B = S.battle; if (!B) return false;
+  B.raid = { what: what, target: target, fid: f.id };
+  B.sides[0].name = f.name + (what === 'town' ? (target.metro ? ' metropolis' : ' town') : ' castle');
+  B.title = SIM_CONFIG.units[bo.kind].name + ' raids ' + B.sides[0].name;
+  S.stats.raids++; TEST.v7.bossRaids[what]++;
+  logEvent('\u2620 The ' + SIM_CONFIG.units[bo.kind].name + ' attacks the ' + B.sides[0].name + '!', '#b9b3ff');
+  return true;
+}
+function razeTown(bo, t) {
+  const old = t.owner, f = old != null ? S.factions[old] : null;
+  t.owner = null; t.metro = false; t.garrison = []; resetNeutralTown(t, 2); S.territoryDirty = true; TEST.v7.townsRazed++;
+  logEvent('\u2620 The ' + SIM_CONFIG.units[bo.kind].name + ' razed ' + (f ? 'a ' + f.name + ' town' : 'a town') + '! It is grey again.', '#b9b3ff');
+}
+
+/* ---------- castles, Kings, Princes ---------- */
+function eliminateFaction(fid, byFid) {     // v7: called when a castle keep is destroyed - the castle falls, not the kingdom
+  const f = S.factions[fid]; if (!f || !f.alive || f.castleLost) return;
+  for (const m of courtOf(f)) if (m.hp > 0) { m.hp = 0; if (m.died == null) m.died = S.simTime; }
+  loseCastle(f, byFid);
+}
+function loseCastle(f, by) {
+  if (f.castleLost) return;
+  f.castleLost = true; f.base.hp = 0; f.crusade = false;
+  S.stats.castlesLost++; TEST.v7.castleFalls++; S.territoryDirty = true;
+  S.landmarks.ruins.push({ x: f.base.x, y: f.base.y, castle: true });
+  // survivors of the castle (Kingsguards, garrison) flee and join the army
+  const wasEmpty = !f.roster.length, flee = courtOf(f).concat(f.garrison).filter(function (m) { return m.hp > 0 && !m.isCmd; });
+  for (const m of flee) if (f.roster.length < SIM_CONFIG.armyMax) f.roster.push(m);
+  const k = courtOf(f).find(function (m) { return m.isCmd && m.hp > 0; });
+  f.court = []; f.garrison = [];
+  if (k) f.roster.push(k);
+  if (wasEmpty && f.roster.length) launchBall(f, 1.5);
+  const byTxt = typeof by === 'number' && S.factions[by] ? ' to ' + S.factions[by].name : by === 'X' ? ' to the monsters' : '';
+  logEvent('\ud83c\udff0 ' + f.name + "'s castle fell" + byTxt + '! Its main production is gone, but ' + f.name + ' fights on with its towns and armies.', f.color);
+  Hooks.sfx('elim');
+}
+function kingFell(f, log) {
+  const name = f.commanderName;
+  f.commanderAlive = false; TEST.v7.kingFalls++;
+  const castleWas = !f.castleLost;
+  if (castleWas) loseCastle(f, f.lastHitBy);
+  logEvent('\ud83d\udc80 ' + f.title + ' ' + name + ' has fallen!' + (castleWas ? ' Castle lost!' : ''), f.color);
+  Hooks.toast({ kind: 'elim', title: '\ud83d\udc80 ' + f.title + ' ' + name + ' has fallen! Castle lost', body: f.name + ' is not out: its towns and armies fight on.', color: f.color });
+  const pool = courtOf(f).concat(f.roster, f.garrison); for (const t of townsOf(f)) pool.push.apply(pool, t.garrison);
+  const pr = pool.find(function (m) { return m.cls === 'prince' && m.hp > 0 && !m.isCmd; });
+  if (pr) {
+    const old = displayName(pr).replace(/^Prince\s*/, ''), who = old ? 'Prince ' + old : 'The Prince of ' + f.name;
+    crownMarble(f, pr, who + ' is crowned!');
+    S.stats.princeCrowned++; S.stats.successions++; TEST.v7.crowned++; TEST.v6.successions++;
+    Hooks.toast({ kind: 'cmd', title: '\ud83d\udc51 ' + who + ' is crowned', body: 'Now ' + f.title + ' ' + pr.name + ' of ' + f.name + '.', color: f.color });
+    refoundCastle(f);
+  } else logEvent(f.name + ' has no Prince left. Without a King its towns slowly rebel.', f.color);
+}
+function refoundCastle(f) {
+  if (!f.castleLost || !f.commanderAlive || !MR_DATA.kingRules.refoundAtLargestTown) return false;
+  const towns = townsOf(f); if (!towns.length) return false;
+  const t = towns.slice().sort(function (a, b) { return (b.garrison.length + (b.metro ? 10 : 0)) - (a.garrison.length + (a.metro ? 10 : 0)); })[0];
+  const k = kingMarble(f) || (function () { for (const x of towns) { const m = x.garrison.find(function (q) { return q.isCmd; }); if (m) { x.garrison.splice(x.garrison.indexOf(m), 1); return m; } } return null; })();
+  S.towns.splice(S.towns.indexOf(t), 1);
+  f.base.x = t.x; f.base.y = t.y; f.base.maxHp = SIM_CONFIG.rounds.baseHp; f.base.hp = Math.round(f.base.maxHp * MR_DATA.kingRules.refoundHpFrac);
+  f.castleLost = false; f.garrison = t.garrison.filter(function (m) { return m.hp > 0 && !m.isCmd; }); f.spawnT = 0;
+  f.court = [];
+  if (k) { const i = f.roster.indexOf(k); if (i >= 0) f.roster.splice(i, 1); const j = f.garrison.indexOf(k); if (j >= 0) f.garrison.splice(j, 1); f.court.push(k); }
+  homeKing(f, true);
+  S.stats.refounds++; TEST.v7.refounds++; S.territoryDirty = true;
+  logEvent('\ud83c\udff0 ' + f.title + ' ' + f.commanderName + ' re-founds the ' + f.name + ' castle in its biggest town!', f.color);
+  mapPop('ring', t.x, t.y, f.color, '', 1.2, S.baseR * 1.6);
+  return true;
+}
+function updateLeaders(log) {
+  for (const f of S.factions) {
+    if (!f.alive) { f.leader = null; f.leaderName = '\u2014'; continue; }
+    if (f.court) f.court = f.court.filter(function (m) { return m.hp > 0; });
+    if (S.v7ready && !kingMarble(f) && f.commanderAlive) {
+      let inTown = false; for (const t of townsOf(f)) if (t.garrison.some(function (m) { return m.isCmd && m.hp > 0; })) inTown = true;
+      if (!inTown) kingFell(f, log);
+    }
+    if (f.commanderAlive && !f.castleLost) homeKing(f, false);
+    const L = f.roster.find(function (m) { return m.isCmd && m.hp > 0; }) || strongest(f.roster.filter(function (m) { return m.hp > 0; }));
+    f.leader = L; f.leaderName = L ? displayName(L) : '\u2014'; f.leaderIsCmd = !!(L && L.isCmd);
+  }
+}
+function checkElim(f) {
+  if (!f.alive || !f.castleLost) return false;
+  if (townsOf(f).length || f.roster.some(function (m) { return m.hp > 0; }) || f.garrison.length || courtOf(f).length) return false;
+  f.alive = false; f.elimRound = S.round; f.base.hp = 0;
+  TEST.v7.elims.push({ fid: f.id, castleLost: f.castleLost, towns: townsOf(f).length, army: f.roster.length });
+  f.roster = []; f.garrison = []; f.court = [];
+  for (const x of S.alliances.slice()) if (x.a === f.id || x.b === f.id) S.alliances.splice(S.alliances.indexOf(x), 1);
+  S.stats.elimOrder.push({ fid: f.id, round: S.round, by: null }); S.territoryDirty = true;
+  logEvent('\u274c ' + f.name + ' has no castle, no towns and no armies left. ' + f.name + ' is out!', f.color);
+  Hooks.toast({ kind: 'elim', title: f.name + ' is out!', body: 'No castle, no towns and no armies left.', color: f.color });
+  Hooks.sfx('elim');
+  return true;
+}
+// spawns: lost castles make nothing; towns of kingless kingdoms make marbles slower
+function tickCastles(dt) {
+  const KR = MR_DATA.kingRules;
+  for (const f of S.factions) if (f.castleLost) f.spawnT = 0;
+  for (const t of S.towns) if (t.owner != null) { const f = S.factions[t.owner]; if (f && !f.commanderAlive) t.spawnT -= dt * (1 - 1 / KR.kinglessSpawnSlow); }
+  tickCastlesV4(dt);
+}
+function ownCastleBounce(f) { if (!f.castleLost) ownCastleBounceV4(f); }
+// a kingdom with no army left rolls a new one out of its biggest town
+function launchFromTown(f) {
+  const t = townsOf(f).filter(function (x) { return x.garrison.length; }).sort(function (a, b) { return b.garrison.length - a.garrison.length; })[0];
+  if (!t) return false;
+  const take = Math.max(1, Math.ceil(t.garrison.length * SIM_CONFIG.ownCastlePickupFrac));
+  f.roster.push.apply(f.roster, t.garrison.splice(0, take));
+  const b = f.ball, a = rand(0, TAU); b.r = ballRadius(f);
+  b.x = clamp(t.x + Math.cos(a) * (t.r + b.r + 6), b.r, S.W - b.r); b.y = clamp(t.y + Math.sin(a) * (t.r + b.r + 6), b.r, S.H - b.r);
+  setDir(b, a, mapBallSpeed()); b.immune = 1.5;
+  logEvent(f.name + ' rolls a new army out of one of its towns (+' + take + ').', f.color);
+  updateLeaders(false);
+  return true;
+}
+
+/* ---------- map tick ---------- */
+function updateMap(dt) {
+  const BR = MR_DATA.bossRules, NR = MR_DATA.necromancy, KR = MR_DATA.kingRules;
+  // kingdoms: home Kings, re-founding, rebuilding armies, kingless decline, elimination
+  for (const f of S.factions) {
+    if (!f.alive) continue;
+    if (f.castleLost && f.commanderAlive) refoundCastle(f);
+    if (f.crusade && S.simTime > f.crusadeT + KR.crusadeMinSec && f.roster.length && hyp(f.ball.x - f.base.x, f.ball.y - f.base.y) < f.ball.r + S.baseR + 6) { f.crusade = false; homeKing(f, true); logEvent('\ud83d\udc51 ' + f.commanderName + ' returns to the castle after the Crusade.', f.color); updateLeaders(false); }
+    if (!f.castleLost && !f.crusade && f.roster.some(function (m) { return m.isCmd; })) { TEST.v7.kingHomeViolations++; homeKing(f, true); }
+    if (f.castleLost && f.garrison.length) { const tw = townsOf(f)[0], g = f.garrison.splice(0); if (tw) tw.garrison.push.apply(tw.garrison, g); else for (const m of g) if (f.roster.length < SIM_CONFIG.armyMax) f.roster.push(m); if (!f.ball.r || f.roster.length === g.length) launchBall(f, 1.5); }
+    if (!f.roster.length && f.castleLost) launchFromTown(f);
+    if (!f.commanderAlive) {
+      f.nextDecisionT = Math.max(f.nextDecisionT || 0, S.simTime + 5);   // no King, no Kingdom Decisions
+      f.revoltT = (f.revoltT || 0) + dt;
+      if (f.revoltT >= KR.kinglessRevoltSec) {
+        f.revoltT = 0;
+        const t = townsOf(f).sort(function (a, b) { return a.garrison.length - b.garrison.length; })[0];
+        if (t) { t.owner = null; t.metro = false; t.garrison = []; resetNeutralTown(t, 2); S.territoryDirty = true; S.stats.revolts++; TEST.v7.revolts++; logEvent('A town of ' + f.name + ' rebels without a King and turns grey!', f.color); }
+      }
+      if (f.roster.length > (townsOf(f).length ? 1 : 0)) {
+        f.desertT = (f.desertT || 0) + dt;
+        if (f.desertT >= KR.kinglessDesertSec) {
+          f.desertT = 0;
+          const n = Math.max(1, Math.ceil(f.roster.length * KR.kinglessDesertFrac * lateWarMult()) + (townsOf(f).length ? 0 : 1));
+          const weak = f.roster.slice().sort(function (a, b) { return a.level - b.level; }).slice(0, Math.min(n, f.roster.length - (townsOf(f).length ? 1 : 0)));
+          for (const m of weak) { f.roster.splice(f.roster.indexOf(m), 1); m.died = S.simTime; TEST.v7.deserts++; }
+          f.ball.r = ballRadius(f); updateLeaders(false);
+        }
+      }
+    }
+    if (checkElim(f)) { if (checkEnd()) return; }
+  }
+  // fallen-marble dots: fade, and Necromancer armies soak them up
+  const D = S.corpseDots || (S.corpseDots = []);
+  if (D.length) {
+    for (let i = D.length - 1; i >= 0; i--) if (S.simTime - D[i].t > NR.dotLifeSec) D.splice(i, 1);
+    for (const f of S.factions) {
+      if (!f.alive || !f.roster.length || f.roster.length >= SIM_CONFIG.armyMax || !hasNecro(f.roster)) continue;
+      const b = f.ball;
+      for (let i = D.length - 1; i >= 0; i--) if (hyp(D[i].x - b.x, D[i].y - b.y) < b.r + 5) {
+        D.splice(i, 1); f.roster.push(makeMarble(f.id, 'skeleton')); S.stats.dotsAbsorbed++; TEST.v7.dotsAbsorbed++; S.stats.skeletons++;
+        mapPop('take', b.x, b.y - b.r - 8, '#e9e4d4', '+1 Skeleton', 1.1); b.r = ballRadius(f);
+        if (f.roster.length >= SIM_CONFIG.armyMax) break;
+      }
+    }
+    for (const bo of S.bosses) {
+      if (!hasNecro(bo.team)) continue;
+      for (let i = D.length - 1; i >= 0; i--) if (bo.team.length < BR.teamMax && hyp(D[i].x - bo.x, D[i].y - bo.y) < bo.r + 5) {
+        D.splice(i, 1); const s = makeMarble('X', 'skeleton'); s.bossKind = bo.kind; bo.team.push(s); S.stats.dotsAbsorbed++; TEST.v7.dotsAbsorbed++;
+        mapPop('take', bo.x, bo.y - bo.r - 8, '#e9e4d4', '+1 Skeleton', 1.1);
+      }
+    }
+  }
+  tickHeldCamps(dt);
+  // monsters hunt camps, towns and castles
+  for (const bo of S.bosses) {
+    bo.raidCd = Math.max(0, (bo.raidCd || 0) - dt);
+    bo.huntT = (bo.huntT == null ? BR.huntEverySec : bo.huntT) - dt;
+    if (bo.huntT <= 0) {
+      bo.huntT = BR.huntEverySec;
+      if (Math.random() < BR.huntChance) {
+        const cand = [];
+        for (const c of S.camps) if (!c.heldBy) cand.push(c);
+        for (const t of S.towns) if (t.owner != null) cand.push(t);
+        for (const f of S.factions) if (f.alive && !f.castleLost) cand.push(f.base);
+        let best = null, bd = 1e9; for (const c of cand) { const d = hyp(c.x - bo.x, c.y - bo.y); if (d < bd) { bd = d; best = c; } }
+        if (best) setDir(bo, Math.atan2(best.y - bo.y, best.x - bo.x) + rand(-0.25, 0.25), SIM_CONFIG.bosses.speed);
+      }
+    }
+    if (bo.raidCd > 0) continue;
+    for (const c of S.camps) if (!c.heldBy && hyp(c.x - bo.x, c.y - bo.y) < bo.r + c.r) { captureCamp(bo, c); bo.raidCd = 4; break; }
+    if (bo.raidCd > 0) continue;
+    for (const t of S.towns) if (t.owner != null && hyp(t.x - bo.x, t.y - bo.y) < bo.r + t.r) { if (bossRaid(bo, 'town', t)) return; }
+    for (const f of S.factions) if (f.alive && !f.castleLost && hyp(f.base.x - bo.x, f.base.y - bo.y) < bo.r + S.baseR) { if (bossRaid(bo, 'castle', f)) return; }
+  }
+  if (S.phase !== 'map') return;
+  lateWarHunt(dt);
+  updateMapV6(dt);
+}
+
+/* ---------- battles ---------- */
+function startBattle(kind, fa, other) {
+  // an army that hits a monster-held camp fights the monsters inside
+  if (kind === 'camp' && other && other.heldBy) {
+    const c = other; if (!c.minions.length) { const s = makeMarble('X', MR_DATA.bossRules.campMinionClass); s.bossKind = c.heldKind; c.minions.push(s); }
+    const pseudo = { kind: c.heldKind || 'necromancer', x: c.x, y: c.y, r: c.r, rot: 0, spin: 0, baseSpin: 0, vx: 0, vy: 0, team: c.minions, heldCamp: c };
+    S._forceBiome = 'field';
+    try { startBattle('boss', fa, pseudo); } finally { S._forceBiome = null; }
+    if (S.battle) { S.battle.sides[1].name = 'Monster Camp'; S.battle.title = S.battle.sides[0].name + ' vs Monster Camp'; }
+    return;
+  }
+  const G = kind === 'siege' ? S.factions[other] : null, saved = G ? G.garrison : null;
+  if (G) G.garrison = courtOf(G).concat(G.garrison);   // the King and Kingsguards defend their castle
+  try { startBattleV6(kind, fa, other); } finally { if (G) G.garrison = saved; }
+  const B = S.battle; if (!B) return;
+  const F = S.factions[fa];
+  const loc = kind === 'army' ? { x: F.ball.x, y: F.ball.y } : kind === 'siege' ? G.base : (other && other.x != null ? other : F.ball);
+  B.mapX = loc.x; B.mapY = loc.y;
+  // a kingdom whose castle fell fights from a field camp instead of its old outpost
+  for (const T of B.towers) if (T.ref && T.ref.hp <= 0 && typeof T.fid === 'number' && S.factions[T.fid].castleLost) { T.ref = { hp: 300, maxHp: 300, fieldCamp: true }; T.label = S.factions[T.fid].name + ' Field Camp'; }
+}
+function spawnSkeletonFor(B, e, x, y) {
+  const fid = e.m.fid, s = makeMarble(fid, 'skeleton');
+  if (typeof fid === 'number') { const f = S.factions[fid]; if (!f || f.roster.length >= SIM_CONFIG.armyMax) return null; f.roster.push(s); }
+  else if (fid === 'X' && B.boss) { if (B.boss.team.length >= MR_DATA.bossRules.teamMax + 6) return null; s.bossKind = B.boss.kind; B.boss.team.push(s); }
+  else return null;
+  spawnSide(B, [s], e.side); const ne = B.ents[B.ents.length - 1]; initEnt(B, ne);
+  ne.x = clamp(x, 14, B.aw - 14); ne.y = clamp(y, 14, B.ah - 14); ne.px = ne.x; ne.py = ne.y; s.battles++;
+  S.stats.skeletons++; TEST.skeletons++; TEST.v6.raised++;
+  addFx(B, { type: 'ring', x: ne.x, y: ne.y, r: 34, color: '#b9b3ff', life: 0.6 });
+  return ne;
+}
+// staff tip touches a body: the body becomes a Skeleton (bodies of Skeletons can't be raised again)
+function necroTouch(B, e) {
+  const NR = MR_DATA.necromancy, m = e.m;
+  if (!e.ab) initEnt(B, e);
+  if ((e.ab.v7raised || 0) >= NR.maxRaisedPerBattle) return 0;
+  const L = m.s.radius + m.s.reach, tx = e.x + Math.cos(e.rot) * L, ty = e.y + Math.sin(e.rot) * L;
+  let n = 0;
+  for (let i = B.corpses.length - 1; i >= 0; i--) {
+    const c = B.corpses[i];
+    if (hyp(c.x - tx, c.y - ty) > NR.staffTouchRange) continue;
+    if (c.skel) { if (!c.blockNoted) { c.blockNoted = true; TEST.v7.skelReviveBlocked++; } continue; }
+    const ne = spawnSkeletonFor(B, e, c.x, c.y); if (!ne) break;
+    B.corpses.splice(i, 1);
+    const x0 = m.xp; gainXp(m, NR.convertXp);
+    TEST.v7.converts++; TEST.v7.convertXp += Math.max(0, m.xp - x0) + (m.xp < x0 ? NR.convertXp : 0);
+    e.ab.v7raised = (e.ab.v7raised || 0) + 1; n++;
+    addFx(B, { type: 'lvl', x: ne.x, y: ne.y - 16, life: 1, text: 'RAISED! +' + NR.convertXp + 'xp' });
+  }
+  return n;
+}
+function updateBattle(dt) {
+  const B = S.battle;
+  if (B && !B.over) for (const e of B.ents) if (e.alive && e.m.cls === 'necromancer') necroTouch(B, e);
+  updateBattleV6(dt);
+}
+// a skull bolt that knocks a marble out raises a Skeleton on the spot; the body stays on the ground
+function impactShot(B, p, o) {
+  const necro = p.kind === 'skull' && p.owner && p.owner.m.cls === 'necromancer' && MR_DATA.necromancy.boltKillMakesSkeleton;
+  const pre = necro ? (o ? [o] : B.ents.filter(function (e) { return e.alive && e.side !== p.side && hyp(e.x - p.x, e.y - p.y) < (p.aoe || 0) + 40; })) : null;
+  impactShotV6(B, p, o);
+  if (necro) for (const e of pre) if (!e.alive && e.m.cls !== 'skeleton') {
+    const ne = spawnSkeletonFor(B, p.owner, e.x + rand(-6, 6), e.y + rand(-6, 6));
+    if (ne) { TEST.v7.boltSkeletons++; addFx(B, { type: 'lvl', x: ne.x, y: ne.y - 16, life: 1, text: 'BOLT RAISED!' }); }
+  }
+}
+function finishBattle() {
+  const B = S.battle, NR = MR_DATA.necromancy, BR = MR_DATA.bossRules;
+  // remember who hit each castle last (for the log)
+  if (B) for (const T of B.towers) if (T.ref && T.ref.hp <= 0 && typeof T.fid === 'number') S.factions[T.fid].lastHitBy = B.sides[1 - T.side].fid;
+  // fallen marbles leave dots on the map
+  if (B && B.mapX != null) {
+    const dead = B.ents.filter(function (e) { return e.m.hp <= 0 && e.m.cls !== 'skeleton'; }).length, n = Math.min(dead, NR.dotsPerBattleMax), D = S.corpseDots || (S.corpseDots = []);
+    for (let i = 0; i < n; i++) { const a = rand(0, TAU), r = rand(8, NR.dotSpread) * S.objScale; D.push({ x: clamp(B.mapX + Math.cos(a) * r, 8, S.W - 8), y: clamp(B.mapY + Math.sin(a) * r, 8, S.H - 8), t: S.simTime }); }
+    while (D.length > NR.mapDotsMax) D.shift();
+    TEST.v7.dotsMade += n;
+  }
+  const raid = B && B.raid, held = B && B.boss && B.boss.heldCamp;
+  finishBattleV6();
+  if (B && B.kind === 'camp' && B.camp && S.camps.indexOf(B.camp) >= 0 && B.camp.team) { B.camp.team = B.camp.team.filter(function (m) { return m.hp > 0; }); for (const m of B.camp.team) m.hp = Math.max(m.hp, m.s.maxHp); }
+  if (raid) {
+    const f = S.factions[raid.fid], bo = B.boss;
+    if (raid.what === 'town') { const t = raid.target; t.garrison = t.garrison.filter(function (m) { return m.hp > 0; }); for (const m of t.garrison) m.hp = Math.max(m.hp, m.s.maxHp); }
+    else { f.court = courtOf(f).filter(function (m) { return m.hp > 0; }); f.garrison = f.garrison.filter(function (m) { return m.hp > 0; }); for (const m of f.court.concat(f.garrison)) m.hp = Math.max(m.hp, m.s.maxHp); }
+    if (B.winSide === 1) {
+      TEST.v7.bossRaidWins++;
+      for (const m of bo.team) if (m.hp > 0) gainXp(m, BR.winXp);
+      if (raid.what === 'town' && S.towns.indexOf(raid.target) >= 0 && raid.target.owner === f.id) razeTown(bo, raid.target);
+      if (raid.what === 'castle' && !f.castleLost) { f.lastHitBy = 'X'; if (!courtOf(f).length && !f.garrison.length) eliminateFaction(f.id, 'X'); }
+    }
+    updateLeaders(true);
+    if (S.phase !== 'result') checkEnd();
+  }
+  if (held) {
+    const c = held;
+    if (B.winSide === 0) { S.camps = S.camps.filter(function (x) { return x !== c; }); S.stats.campsCleared++; logEvent(B.sides[0].name + ' freed the monster camp!', B.sides[0].color); }
+    else c.minions = c.minions.filter(function (m) { return m.hp > 0; });
+  }
+  if (B && B.boss && B.winSide === 1 && !raid) for (const m of B.boss.team) if (m.hp > 0) gainXp(m, BR.winXp * 0.5);
+}
+
+/* ---------- lottery: Crusade + King-aware checks ---------- */
+function lotteryValid(f, key) {
+  if (key === 'crusade') return f.commanderAlive && !f.castleLost && !f.crusade && !!courtOf(f).find(function (m) { return m.isCmd; });
+  return lotteryValidV6(f, key);
+}
+function applyLottery(f, key, P) {
+  if (key === 'crusade') {
+    if (!lotteryValid(f, 'crusade')) { applyLotteryV6(f, 'muster3', P); return; }
+    const court = courtOf(f), wasEmpty = !f.roster.length;
+    f.roster.push.apply(f.roster, court.splice(0));
+    f.roster.push.apply(f.roster, f.garrison.splice(0, MR_DATA.kingRules.crusadeArmy));
+    f.crusade = true; f.crusadeT = S.simTime; TEST.v7.crusades++;
+    if (wasEmpty) launchBall(f, 1.5);
+    logEvent('\u2694 Crusade! ' + f.title + ' ' + f.commanderName + ' rides out of the castle to lead the ' + f.name + ' army!', f.color);
+    updateLeaders(false);
+    return;
+  }
+  applyLotteryV6(f, key, P);
+  homeKing(f, false);
+}
+function splitFaction(f) {
+  const r = splitFactionV6(f);
+  const g = S.factions[S.factions.length - 1];
+  if (g && g !== f && !g.court) { g.court = []; g.castleLost = false; homeKing(g, true); }
+  return r;
+}
+
+/* ---------- late war: armies hunt enemy castles/towns, castle damage grows ---------- */
+function lateWarMult() { const L = MR_DATA.lateWar, k = (S.simTime - L.startSec) / 60; return k > 0 ? Math.min(L.castleDamageMax, 1 + L.castleDamageGrowPerMin * k) : 1; }
+function damageTower(B, owner, T, amt) {
+  const isBase = T.ref && typeof T.fid === 'number' && S.factions[T.fid] && T.ref === S.factions[T.fid].base;
+  damageTowerCore(B, owner, T, isBase ? amt * lateWarMult() : amt);
+}
+function lateWarHunt(dt) {
+  const L = MR_DATA.lateWar; if (S.simTime < L.startSec) return;
+  for (const f of S.factions) {
+    if (!f.alive || !f.roster.length) continue;
+    f.huntT = (f.huntT || 0) - dt; if (f.huntT > 0) continue; f.huntT = L.huntEverySec;
+    const b = f.ball; let best = null, bd = 1e9;
+    for (const g of S.factions) if (g !== f && g.alive && !allied(f.id, g.id)) {
+      if (!g.castleLost) { const d = hyp(g.base.x - b.x, g.base.y - b.y); if (d < bd) { bd = d; best = g.base; } }
+      for (const t of townsOf(g)) { const d = hyp(t.x - b.x, t.y - b.y) * 0.9; if (d < bd) { bd = d; best = t; } }
+    }
+    if (!best) continue;
+    const a = Math.atan2(b.vy, b.vx), d = wrapAng(Math.atan2(best.y - b.y, best.x - b.x) - a);
+    setDir(b, a + clamp(d, -L.huntTurn, L.huntTurn), ballSpeedOf(f));
   }
 }
 
@@ -4280,7 +4823,7 @@ function drawBattleFxCore(B) {
   }
 }
 function parchStrip(x, y, w, h) { rrect(x, y, w, h, 8); ctx.fillStyle = 'rgba(246,236,210,0.96)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke(); }
-function drawBattle(R) {
+function drawBattleH(R) {
   const B = S.battle, top = 52, bottom = 46;
   fitRect(B.viewW, B.viewH, R, 8, top, bottom);
   const ox = (B.viewW - B.aw) / 2, oy = (B.viewH - B.ah) / 2;
@@ -4601,7 +5144,7 @@ function clipLabeled(poly, f, lab) {
 }
 function territorySites() {
   const sites = [];
-  for (const f of S.factions) sites.push({ x: f.base.x, y: f.base.y, owner: f.alive ? f.id : null });
+  for (const f of S.factions) sites.push({ x: f.base.x, y: f.base.y, owner: f.alive && !f.castleLost ? f.id : null });
   for (const t of S.towns) sites.push({ x: t.x, y: t.y, owner: t.owner });
   return sites;
 }
@@ -4677,7 +5220,7 @@ function squareBadge(x, y, s, fill, count, mini, border) {
   ctx.strokeStyle = border || 'rgba(255,255,255,0.45)'; ctx.lineWidth = s * 0.06; ctx.strokeRect(x - s * 0.36, y - s * 0.36, s * 0.72, s * 0.72);
   if (count != null) { ctx.font = '900 ' + (s * 0.55) + 'px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; outlinedText(String(count), x, y + s * 0.03, '#ffffff', s * 0.1); }
 }
-function castleSquare(f, mini) {
+function castleSquareV4(f, mini) {
   const b = f.base, s = S.baseR * 1.45;
   if (!f.alive) { castleInk(b.x, b.y, S.baseR, f.color, false, 0); return; }
   for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.rect(b.x - s / 2 + i * s * 0.29, b.y - s / 2 - s * 0.14, s * 0.15, s * 0.16); inkFill(f.color, Math.max(px(1.2), s * 0.04)); }
@@ -4716,7 +5259,7 @@ function drawWorld(R, mini) {
     const a = S.factions[x.a].base, b = S.factions[x.b].base;
     ctx.setLineDash([px(8), px(6)]); ctx.lineWidth = px(3); ctx.strokeStyle = 'rgba(255,215,90,0.9)'; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]);
   }
-  for (const c of S.camps) { campInk(c.x, c.y, c.r * 1.1); if (!mini) labelPlate('Bandits', c.x, c.y - c.r * 1.25 - px(8), '#7a5636', 10, false); }
+  for (const c of S.camps) { campInk(c.x, c.y, c.r * 1.1); if (!mini) labelPlate(c.heldBy ? 'Monster Camp' : 'Bandits', c.x, c.y - c.r * 1.25 - px(8), c.heldBy ? '#5a3a8a' : '#7a5636', 10, false); }
   v6MapLayer(mini);
   for (const tv of S.taverns) tavernIcon(tv, mini);
   for (const t of S.towns) townSquare(t, mini);
@@ -4728,7 +5271,7 @@ function drawWorld(R, mini) {
     const lead = bo.team[0]; if (!lead) continue;
     ctx.fillStyle = 'rgba(80,40,140,0.25)'; circ(bo.x, bo.y, bo.r * 1.5); ctx.fill();
     drawMarble(bo.x, bo.y, bo.r, colorOf(lead), bo.rot, lead, 0);
-    if (!mini) labelPlate(SIM_CONFIG.units[bo.kind].name, bo.x, bo.y + bo.r + px(16), SIM_CONFIG.bosses.colors[bo.kind], 10, false);
+    if (!mini) labelPlate(bossLabel(bo), bo.x, bo.y + bo.r + px(16), SIM_CONFIG.bosses.colors[bo.kind], 10, false);
   }
   for (const f of S.factions) if (f.alive && f.roster.length) drawArmyBall(f, mini, B && involved.indexOf(f.id) >= 0);
   for (const p of S.mapFx) {
@@ -5109,7 +5652,7 @@ function drawWeaponInk(m, r) {
     case 'knight': case 'shield': swordInk(r, tip, w * (m.cls === 'knight' ? 1.1 : 0.9), col); return;
     case 'longswordsman': swordInk(r, tip, w * 1.05, dl >= 5 ? GOLD : STEEL); return;
     case 'swordsman': swordInk(r, tip, m.branch === 'B' ? w * 1.2 : w, col); return;
-    case 'skeleton': if (look(m, 'sword')) swordInk(r, tip, w * 0.85, '#c9c9c9'); else { ctx.beginPath(); ctx.rect(r * 0.85, -w * 0.25, Math.max(3, tip - r * 0.85), w * 0.5); inkFill('#ece6d2', lw(r) * 0.5); } return;
+    case 'skeleton': if (look(m, 'sword')) swordInk(r, tip, w * 0.85, '#c9c9c9'); return;   // unarmed until it levels up: body slams only
     case 'samurai': {
       shaftInk(r * 0.7, r * 1.05, w * 0.6);
       ctx.beginPath(); ctx.moveTo(r * 1.05, -w * 0.3); ctx.quadraticCurveTo((r + tip) / 2, -w * 1.1, tip, -w * 0.6); ctx.quadraticCurveTo((r + tip) / 2, w * 0.1, r * 1.05, w * 0.3); ctx.closePath(); inkFill('#eef3f7', lw(r) * 0.6);
@@ -5277,7 +5820,7 @@ function drawBiomeArena(B, W, H) {
 }
 /* ---------- world map layer ---------- */
 function tentInk(x, y, s) { ctx.beginPath(); ctx.moveTo(x - s, y + s * 0.6); ctx.lineTo(x, y - s * 0.8); ctx.lineTo(x + s, y + s * 0.6); ctx.closePath(); inkFill('#a0703a', Math.max(px(1), s * 0.08)); ctx.beginPath(); ctx.moveTo(x - s * 0.25, y + s * 0.6); ctx.lineTo(x, y - s * 0.1); ctx.lineTo(x + s * 0.25, y + s * 0.6); ctx.closePath(); inkFill('#3b2a1e', 1); }
-function v6MapLayer(mini) {
+function v6MapLayerV6(mini) {
   const L = S.landmarks; if (!L) return;
   for (const r of L.ruins) { for (const k of [-1, 0, 1]) { ctx.beginPath(); ctx.rect(r.x + k * 10 - 4, r.y - 6 + Math.abs(k) * 4, 8, 12 - Math.abs(k) * 4); inkFill('#9a948a', px(1.2)); } if (!mini) { setFont(8.5, 800); ctx.textAlign = 'center'; outlinedText('Ruins', r.x, r.y + 16, '#eee', px(2.4)); } }
   for (const g of L.graveyards) { ctx.fillStyle = 'rgba(60,60,70,0.25)'; ell(g.x, g.y + 4, g.r * 1.3, g.r * 0.7); ctx.fill(); for (const p of [[-0.6, 0], [0, -0.35], [0.6, 0.05], [-0.2, 0.45], [0.4, 0.5]]) { const sx = g.x + p[0] * g.r, sy = g.y + p[1] * g.r; ctx.beginPath(); ctx.moveTo(sx - 5, sy + 6); ctx.lineTo(sx - 5, sy - 3); ctx.arc(sx, sy - 3, 5, Math.PI, TAU); ctx.lineTo(sx + 5, sy + 6); ctx.closePath(); inkFill('#b8b8c0', px(1.2)); }
@@ -5346,6 +5889,127 @@ function drawPlinko(R) {
     rrect(40, PLK.slotTop - 84, W - 80, 60, 12); ctx.fillStyle = 'rgba(20,14,6,0.88)'; ctx.fill();
     sFontW(21, 900); ctx.textAlign = 'center'; outlinedText(f.name + ': ' + O.title + '!', W / 2, PLK.slotTop - 54, '#ffe066', 4, '#111');
   }
+}
+
+/* =====================================================================
+   v7 RENDERING: fallen castles, fallen-marble dots, monster-held camps
+   ===================================================================== */
+function castleSquare(f, mini) {
+  if (f.alive && f.castleLost) {
+    const b = f.base; castleInk(b.x, b.y, S.baseR, f.color, false, 0);
+    if (!mini) labelPlate('Fallen castle of ' + f.name, b.x, b.y - S.baseR * 1.1 - px(12), f.color, 10, false);
+    return;
+  }
+  castleSquareV4(f, mini);
+  if (f.alive && !mini && courtOf(f).length) { setFont(9, 900); ctx.textAlign = 'center'; outlinedText('\ud83d\udee1 ' + courtOf(f).length + ' at court', f.base.x, f.base.y + S.baseR * 1.25 + px(10), '#fff3c4', px(2.6)); }
+}
+function v6MapLayer(mini) {
+  v6MapLayerV6(mini);
+  const D = S.corpseDots || [], life = MR_DATA.necromancy.dotLifeSec, rr = Math.max(px(2.2), 3.2 * S.objScale);
+  for (const d of D) {
+    const a = clamp(1 - (S.simTime - d.t) / life, 0.25, 1);
+    ctx.globalAlpha = a; circ(d.x, d.y, rr); ctx.fillStyle = '#3a3846'; ctx.fill(); ctx.lineWidth = px(1); ctx.strokeStyle = '#d8d2c0'; ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  for (const c of S.camps) if (c.heldBy) {
+    ctx.fillStyle = 'rgba(110,60,190,0.33)'; circ(c.x, c.y, c.r * 1.55); ctx.fill();
+    ctx.strokeStyle = 'rgba(185,179,255,' + (0.5 + 0.4 * Math.sin(RT * 4)) + ')'; ctx.lineWidth = px(2.5); circ(c.x, c.y, c.r * 1.55); ctx.stroke();
+    const s = c.r * 0.45, y = c.y - c.r * 0.15;
+    ctx.beginPath(); ctx.arc(c.x, y, s, Math.PI * 0.95, Math.PI * 2.05); ctx.lineTo(c.x + s * 0.6, y + s * 0.7); ctx.lineTo(c.x - s * 0.6, y + s * 0.7); ctx.closePath(); inkFill('#ece6d2', px(1.3));
+    if (!mini) { setFont(8.5, 800); ctx.textAlign = 'center'; outlinedText('held by the ' + SIM_CONFIG.units[c.heldKind].name + ' \u00b7 ' + c.minions.length + ' inside', c.x, c.y + c.r * 1.55 + px(10), '#e3dcff', px(2.4)); }
+  }
+}
+
+/* =====================================================================
+   v7: VERTICAL BATTLES. The simulation still runs left-to-right inside,
+   but the arena is drawn turned a quarter turn: side 1 (defenders, castle
+   walls, gate, throne) at the TOP and side 0 (attackers) coming from the
+   BOTTOM. Text, hats, trees and labels are turned back so they stay upright.
+   ===================================================================== */
+let ROT90 = false;
+function uprightAt(fn, ix, iy) {
+  return function () {
+    if (!ROT90) return fn.apply(null, arguments);
+    const a = Array.prototype.slice.call(arguments), x = a[ix], y = a[iy];
+    a[ix] = 0; a[iy] = 0;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 2); ROT90 = false;
+    try { return fn.apply(null, a); } finally { ROT90 = true; ctx.restore(); }
+  };
+}
+outlinedText = uprightAt(outlinedText, 1, 2);
+labelPlate = uprightAt(labelPlate, 1, 2);
+marbleLabels = uprightAt(marbleLabels, 0, 1);
+drawHeadgearInkV5 = uprightAt(drawHeadgearInkV5, 0, 1);
+bushInk = uprightAt(bushInk, 0, 1); pineV5 = uprightAt(pineV5, 0, 1); rockV5 = uprightAt(rockV5, 0, 1); mesaV5 = uprightAt(mesaV5, 0, 1);
+crateV5 = uprightAt(crateV5, 0, 1); snowPine = uprightAt(snowPine, 0, 1); treeCanopy = uprightAt(treeCanopy, 0, 1); ruinInk = uprightAt(ruinInk, 0, 1);
+function drawBattle(R) {
+  if (!MR_DATA.arenaLayout.vertical) return drawBattleH(R);
+  const B = S.battle, top = 52, bottom = 46;
+  fitRect(B.viewH, B.viewW, R, 8, top, bottom);
+  ctx.translate(0, B.viewW); ctx.rotate(-Math.PI / 2);      // world x (side 0 -> side 1) now runs bottom -> top
+  ROT90 = true;
+  try {
+    const ox = (B.viewW - B.aw) / 2, oy = (B.viewH - B.ah) / 2;
+    ctx.fillStyle = '#5b4a33'; ctx.fillRect(0, 0, B.viewW, B.viewH);
+    ctx.fillStyle = 'rgba(0,0,0,0.12)'; for (let y = 0; y < B.viewH; y += 30) ctx.fillRect(0, y, B.viewW, 2);
+    ctx.translate(ox, oy);
+    const W = B.aw, H = B.ah;
+    if (B.kind === 'siege') drawSiegeArena(B, W, H); else drawBiomeArena(B, W, H);
+    ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.strokeRect(-3.5, -3.5, W + 7, H + 7);
+    ctx.strokeStyle = '#8a7444'; ctx.lineWidth = 3; ctx.strokeRect(-3.5, -3.5, W + 7, H + 7);
+    for (const e of B.ents) if (e.alive) drawMarble(e.x, e.y, e.m.s.radius, colorOf(e.m), e.rot, e.m, e.flash);
+    for (const p of B.proj) {
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Math.atan2(p.vy, p.vx));
+      ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(6, 0); ctx.stroke();
+      ctx.strokeStyle = '#f5deb3'; ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(4, -4); ctx.lineTo(4, 4); ctx.closePath(); inkFill(p.color, 1);
+      ctx.restore();
+    }
+    for (const e of B.ents) if (e.alive) marbleLabels(e.x, e.y, e.m.s.radius, e.m);
+    drawBattleFx(B);
+    setFont(11, 900); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const T of B.towers) {
+      // labels sit just inside the bottom (side 0) or top (side 1) edge - that is where base damage happens
+      const lx = B.kind === 'siege' ? T.x - T.r - px(16) : (T.side === 0 ? T.x + T.r + px(16) : T.x - T.r - px(16));
+      outlinedText(T.label + '  ' + Math.ceil(T.ref.hp) + '/' + T.ref.maxHp, lx, T.y, '#ffffff', px(3));
+    }
+  } finally { ROT90 = false; }
+  screenSpace();
+  parchStrip(R.x + 6, R.y + 4, R.w - 12, top - 8);
+  const small = R.w < 560;
+  sFont(small ? 10 : 12, 900); ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillStyle = '#9b2f22';
+  ctx.fillText('ROUND ' + B.roundNo + ' \u00b7 ' + battleKindText(B), R.x + 16, R.y + 16);
+  ctx.textAlign = 'right'; ctx.fillStyle = '#5b4a33';
+  if (!small) ctx.fillText('Arena ' + Math.round(B.ah) + '\u00d7' + Math.round(B.aw) + (B.aw < B.maxW - 2 ? ' \u25bc shrinking' : '') + (frenzyMult(B) > 1.05 ? '  \u00b7  \ud83d\udd25 Frenzy x' + frenzyMult(B).toFixed(1) : ''), R.x + R.w - 16, R.y + 16);
+  sFont(small ? 12 : 15, 900); ctx.textAlign = 'left';
+  const t1 = '\u25b2 ' + B.sides[1].name + ' (' + B.cnt[1] + ')', t0 = '\u25bc ' + B.sides[0].name + ' (' + B.cnt[0] + ')', vs = '  vs  ';
+  const w0 = ctx.measureText(t1).width, wv = ctx.measureText(vs).width, w1 = ctx.measureText(t0).width;
+  const sx = R.x + R.w / 2 - (w0 + wv + w1) / 2;
+  outlinedText(t1, sx, R.y + 34, B.sides[1].color, 3); ctx.fillStyle = INK; ctx.fillText(vs, sx + w0, R.y + 34); outlinedText(t0, sx + w0 + wv, R.y + 34, B.sides[0].color, 3);
+  parchStrip(R.x + 6, R.y + R.h - bottom + 4, R.w - 12, bottom - 8);
+  sFont(small ? 10 : 12, 800); ctx.textAlign = 'left';
+  const tk = B.ticker.slice(0, 2);
+  if (!tk.length) { ctx.fillStyle = '#5b4a33'; ctx.fillText('\u2694 Top side vs bottom side - marbles roll toward each other and hit on contact...', R.x + 16, R.y + R.h - bottom / 2); }
+  tk.forEach(function (t, i) { ctx.fillStyle = i === 0 ? INK : 'rgba(43,29,16,0.6)'; ctx.fillText('\u2620 ' + t.text, R.x + 16, R.y + R.h - bottom + 15 + i * 15); });
+  if (B.overrunAt !== null && !B.over) { sFont(14, 900); ctx.textAlign = 'center'; outlinedText('OVERRUN! ' + B.sides[B.overrunSide].name + ' bounces into the enemy outpost!', R.x + R.w / 2, R.y + top + 18, '#ffb347', 4); }
+  if (B.over) {
+    ctx.fillStyle = 'rgba(30,20,8,0.5)'; ctx.fillRect(R.x, R.y + R.h / 2 - 32, R.w, 64);
+    sFont(small ? 15 : 22, 900); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    outlinedText(B.resultText, R.x + R.w / 2, R.y + R.h / 2, B.winSide != null ? B.sides[B.winSide].color : '#ffffff', 5);
+  }
+}
+function renderFrame() {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#1d1a16'; ctx.fillRect(0, 0, cv.width, cv.height);
+  if (!S) return;
+  ROT90 = false;
+  const full = { x: 0, y: 0, w: VW, h: VH }, vert = MR_DATA.arenaLayout.vertical;
+  if (S.phase === 'battle' && S.battle) {
+    if (VW >= 900 && VW >= VH) { const lw0 = Math.round(VW * (vert ? 0.64 : 0.72)); drawBattle({ x: 0, y: 0, w: lw0, h: VH }); drawSidePanel({ x: lw0, y: 0, w: VW - lw0, h: VH }); }
+    else { const ah = Math.round(vert ? VH * 0.72 : Math.min(VH * 0.62, VW * 0.62 + 120)); drawBattle({ x: 0, y: 0, w: VW, h: ah }); drawSidePanel({ x: 0, y: ah, w: VW, h: VH - ah }); }
+  } else if (S.phase === 'plinko' && S.plinko) {
+    if (VW >= 900) { drawPlinko({ x: 0, y: 0, w: VW * 0.62, h: VH }); drawSidePanel({ x: VW * 0.62, y: 0, w: VW * 0.38, h: VH }); }
+    else { const ah = Math.round(VH * 0.68); drawPlinko({ x: 0, y: 0, w: VW, h: ah }); drawSidePanel({ x: 0, y: ah, w: VW, h: VH - ah }); }
+  } else drawMapScreen(full);
 }
 
 /* ===================== UI, SOUND, PLAYBACK LOOP ===================== */
@@ -5585,12 +6249,128 @@ Object.assign(window.MR_TEST, {
     if (S.phase !== 'map') return false;
     const al = S.factions.filter(function (x) { return x.alive; }); if (al.length < 2) return false;
     const a = al[0], b = al[1], cls = Object.keys(MR_DATA.units), half = Math.ceil(cls.length / 2);
-    const mk = function (f, list) { return list.map(function (c, i) { const m = c === 'commander' ? (f.roster.find(function (x) { return x.isCmd; }) || makeMarble(f.id, 'prince')) : makeMarble(f.id, c); if (c !== 'commander') setLevel(m, 1 + (i % 6)); return m; }); };
+    const mk = function (f, list) { return list.map(function (c, i) { const m = c === 'commander' ? ((function () { const k = kingMarble(f); if (k) { const i = courtOf(f).indexOf(k); if (i >= 0) courtOf(f).splice(i, 1); } return k; })() || makeMarble(f.id, 'prince')) : makeMarble(f.id, c); if (c !== 'commander') setLevel(m, 1 + (i % 6)); return m; }); };
     a.roster = mk(a, cls.slice(0, half)); b.roster = mk(b, cls.slice(half).concat(['commander']));
     S._forceBiome = 'field'; startBattle('army', a.id, b.id); S._forceBiome = null; return S.phase;
   },
   setLevel: function (m, lv) { setLevel(m, lv); return m.level - 1; },
   kingReach: function (lv) { const m = makeMarble(0, 'commander', true, 'Test King'); setLevel(m, lv); return m.s.reach; }
+});
+
+/* ===== v7 UI: result stats + test hooks ===== */
+Hooks.onResult = function (r) {
+  const w = r.winner;
+  $('resTitle').textContent = w ? w.name + ' is the last kingdom standing' : 'Every kingdom fell';
+  $('resTitle').style.color = w ? w.color : '#fff';
+  const st = S.stats;
+  $('resBody').innerHTML = statsHtml(r) + v6StatsHtml() + '<p class="sum">Castles fallen: ' + (st.castlesLost || 0) + ' &middot; Princes crowned: ' + (st.princeCrowned || 0) + ' &middot; Castles re-founded: ' + (st.refounds || 0) +
+    ' &middot; Towns that rebelled: ' + (st.revolts || 0) + ' &middot; Monster raids: ' + (st.raids || 0) + ' &middot; Camps taken by monsters: ' + (st.campsTaken || 0) + ' &middot; Skeletons from map dots: ' + (st.dotsAbsorbed || 0) +
+    '</p><p class="sum">A kingdom is out only when it has no castle, no towns and no armies left. Order out: ' + st.elimOrder.map(function (x) { return esc(S.factions[x.fid].name); }).join(', ') + '</p>';
+  setTimeout(function () { if (S && S.phase === 'result') { $('toasts').innerHTML = ''; showModal('result', true); } }, 900);
+};
+Object.assign(window.MR_TEST, {
+  v7: TEST.v7,
+  // every marble levels: a bandit, a Villager and a grey neutral earn XP by hitting, then the survivors keep their level
+  npcLevelTest: function () {
+    const T = this, out = {};
+    function pump(B, e) {
+      const goal = Math.max(3, e.m.level + 1); e.startLv = e.m.level - 1;
+      for (let i = 0; i < 900 && e.m.level < goal; i++) {
+        const t = B.ents.find(function (x) { return x.alive && x.side !== e.side; }); if (!t) break;
+        t.m.hp = t.m.s.maxHp; dealDamage(B, e, t, 6);
+      }
+    }
+    function weakenAndFinish(B) {
+      for (let k = 0; k < 1600 && S.phase === 'battle' && S.battle === B; k++) {
+        for (const x of B.ents) if (x.side === 0 && x.alive) { x.m.hp = Math.min(x.m.hp, 1); x.m.s.dmg = 0.01; }
+        T.advance(0.25, function (s) { return s.phase !== 'battle'; });
+      }
+    }
+    T.toMap();
+    if (T.forceCamp() && S.battle && S.battle.kind === 'camp') {
+      const B = S.battle, camp = B.camp, e = B.ents.find(function (x) { return x.side === 1 && x.m.fid === 'B' && x.alive; });
+      if (e) { const m = e.m; pump(B, e); const lv = m.level - 1; weakenAndFinish(B);
+        out.bandit = { cls: m.cls, from: e.startLv, level: lv, why: [S.camps.indexOf(camp) >= 0, (camp.team || []).length, (camp.team || []).indexOf(m), Math.round(m.hp), S.phase], kept: S.camps.indexOf(camp) >= 0 && (camp.team || []).indexOf(m) >= 0 && m.level - 1 >= lv }; }
+    }
+    T.toMap();
+    if (T.forceTown() && S.battle && S.battle.kind === 'town') {
+      const B = S.battle, town = B.town || S.towns.find(function (t) { return t.garrison.some(function (m) { return B.ents.some(function (x) { return x.m === m; }); }); });
+      const v = B.ents.find(function (x) { return x.side === 1 && x.m.cls === 'villager' && x.alive; }), g = B.ents.find(function (x) { return x.side === 1 && x.m.fid === 'N' && x.m.cls !== 'villager' && x.alive; });
+      const ms = [];
+      if (v) { pump(B, v); ms.push(['villager', v.m, v.m.level - 1, v.startLv]); }
+      if (g) { pump(B, g); ms.push(['grey', g.m, g.m.level - 1, g.startLv]); }
+      weakenAndFinish(B);
+      for (const x of ms) out[x[0]] = { cls: x[1].cls, from: x[3], level: x[2], kept: !!town && town.garrison.indexOf(x[1]) >= 0 && x[1].level - 1 >= x[2] };
+    }
+    out.top = Object.assign({}, TEST.v7.npcTop);
+    return out;
+  },
+  toMap: function () { const T = this; T.skipOpening(); for (let i = 0; i < 200 && S.phase !== 'map'; i++) { T.skipOpening(); if (S.phase !== 'map') T.advance(30, function (s) { return s.phase === 'map'; }); } return S.phase; },
+  killKing: function (fid) {
+    const f = S.factions[fid == null ? S.factions.findIndex(function (x) { return x.alive && !x.castleLost; }) : fid]; if (!f) return null;
+    if (!f.roster.concat(courtOf(f)).some(function (m) { return m.cls === 'prince' && !m.isCmd; })) f.roster.push(makeMarble(f.id, 'prince'));
+    if (!townsOf(f).length) { const t = S.towns.find(function (x) { return x.owner == null; }) || S.towns[0]; if (t) { t.owner = f.id; t.garrison = [makeMarble(f.id, 'spearman'), makeMarble(f.id, 'archer'), makeMarble(f.id, 'swordsman')]; S.territoryDirty = true; } }
+    const k = kingMarble(f), before = f.commanderName, home = courtOf(f).indexOf(k) >= 0, falls = TEST.v7.castleFalls, crowned = TEST.v7.crowned;
+    k.hp = 0; k.died = S.simTime; updateLeaders(true);
+    return { before: before, kingWasHome: home, after: f.commanderName, castleFell: TEST.v7.castleFalls > falls, crowned: TEST.v7.crowned > crowned, alive: f.alive,
+      refounded: !f.castleLost, towns: townsOf(f).length, army: f.roster.length, newKingHome: !!courtOf(f).find(function (m) { return m.isCmd; }) || f.castleLost };
+  },
+  forceRaid: function (what) {
+    if (S.phase !== 'map') this.toMap();
+    if (S.phase !== 'map') return 'not map: ' + S.phase;
+    const bo = S.bosses[0] || spawnBoss('reaper'); if (!bo) return 'no boss';
+    let target = null;
+    if (what === 'town') { target = S.towns.find(function (t) { return t.owner != null && t.garrison.length; }); if (!target) { const f = S.factions.find(function (x) { return x.alive; }); target = S.towns.find(function (t) { return t.owner == null; }); target.owner = f.id; target.garrison = [makeMarble(f.id, 'spearman'), makeMarble(f.id, 'farmer')]; } }
+    else target = S.factions.find(function (x) { return x.alive && !x.castleLost; });
+    bossRaid(bo, what, target); return S.phase;
+  },
+  campCapture: function () {
+    if (S.phase !== 'map') return 'not map';
+    const c = maybeSpawnCamp(true) || S.camps.find(function (x) { return !x.heldBy; }), bo = S.bosses[0] || spawnBoss('necromancer') || spawnBoss('reaper'); if (!c || !bo) return 'none: camp ' + !!c + ' boss ' + !!bo;
+    c.roam = false; bo.raidCd = 0; bo.x = c.x; bo.y = c.y; bo.vx = 0; bo.vy = 0;
+    this.advance(STEP);
+    const ok = c.heldBy === bo, m0 = TEST.v7.campMinions;
+    if (ok) { c.minT = 1e3; tickHeldCamps(STEP); }
+    return { captured: ok, minionMade: TEST.v7.campMinions > m0, minions: c.minions.length, team: bo.team.length };
+  },
+  necroBattle: function () {
+    if (S.phase !== 'map') return false;
+    const f = S.factions.find(function (x) { return x.alive && x.roster.length; }); const bo = spawnBoss('necromancer'); if (!bo || !f) return false;
+    while (f.roster.length < 10) f.roster.push(makeMarble(f.id, pick(['swordsman', 'spearman', 'archer', 'farmer'])));
+    startBattle('boss', f.id, bo); return S.phase;
+  },
+  necroTests: function () {
+    const B = S.battle; if (!B) return null;
+    const e = B.ents.find(function (x) { return x.alive && x.m.cls === 'necromancer'; }); if (!e) return null;
+    const L = e.m.s.radius + e.m.s.reach, tx = e.x + Math.cos(e.rot) * L, ty = e.y + Math.sin(e.rot) * L;
+    const out = {};
+    // a dead Skeleton's body can't be raised
+    const b0 = TEST.v7.skelReviveBlocked, sc = { x: tx, y: ty, m: makeMarble('N', 'skeleton'), skel: true };
+    B.corpses.push(sc); const n0 = necroTouch(B, e);
+    out.skelBlocked = n0 === 0 && TEST.v7.skelReviveBlocked > b0 && B.corpses.indexOf(sc) >= 0; B.corpses.splice(B.corpses.indexOf(sc), 1);
+    // a normal body touched by the staff becomes a Skeleton + XP
+    const xp0 = e.m.xp, c0 = TEST.v7.converts, ents0 = B.ents.length, body = { x: tx, y: ty, m: makeMarble('N', 'villager'), skel: false };
+    function room() { e.ab.v7raised = 0; if (B.boss) B.boss.team = B.boss.team.filter(function (m) { return m.hp > 0; }); }
+    room(); B.corpses.push(body); const n1 = necroTouch(B, e), ne = B.ents[B.ents.length - 1];
+    out.converted = n1 === 1 && TEST.v7.converts > c0 && B.ents.length === ents0 + 1 && B.corpses.indexOf(body) < 0;
+    out.xpGain = +(e.m.xp - xp0).toFixed(2) || (e.m.level > 1 ? MR_DATA.necromancy.convertXp : 0);
+    out.newSkeleton = { cls: ne.m.cls, side: ne.side === e.side, level: ne.m.level - 1, armed: look(ne.m, 'sword') };
+    const sk = makeMarble('N', 'skeleton'); setLevel(sk, 1); out.levelledSkeletonArmed = look(sk, 'sword');
+    // a skull bolt knockout raises a Skeleton and leaves the body on the ground
+    const t = B.ents.find(function (x) { return x.alive && x.side !== e.side && x.m.cls !== 'skeleton'; });
+    if (t) { room(); t.m.hp = 1; t.m.shieldHp = 0; if (t.fsh) t.fsh = 0; const b1 = TEST.v7.boltSkeletons, corp0 = B.corpses.length;
+      for (let k = 0; k < 5 && t.alive; k++) impactShot(B, { kind: 'skull', owner: e, side: e.side, dmg: 9999, aoe: 0, x: t.x, y: t.y }, t);
+      out.boltKill = { raised: TEST.v7.boltSkeletons > b1, bodyStays: B.corpses.length > corp0 && B.corpses.some(function (c) { return c.m === t.m; }) }; }
+    return out;
+  },
+  dotTest: function () {
+    if (S.phase !== 'map') return 'not map';
+    const f = S.factions.find(function (x) { return x.alive && x.roster.length && x.roster.length < SIM_CONFIG.armyMax - 2; }); if (!f) return 'no army';
+    if (!hasNecro(f.roster)) f.roster.push(makeMarble(f.id, 'necromancer'));
+    const a0 = TEST.v7.dotsAbsorbed, n0 = f.roster.length; S.corpseDots.push({ x: f.ball.x, y: f.ball.y, t: S.simTime });
+    this.advance(STEP);
+    return { absorbed: TEST.v7.dotsAbsorbed > a0, skeletonJoined: f.roster.length > n0 && f.roster.some(function (m) { return m.cls === 'skeleton'; }) };
+  }
 });
 
 </script>
