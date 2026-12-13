@@ -473,6 +473,118 @@ const SIM_CONFIG = {
   C.biomes = ['river', 'forest', 'snow', 'canyon', 'plaza', 'castle'];
 })(SIM_CONFIG);
 
+/* =====================================================================
+   MARBLE REALMS v5 - stats copied from the Marble Kingdoms Fandom wiki
+   (marble-kingdoms.fandom.com, read Dec 12 2026 via api.php).
+   WIKI  = number printed on the wiki.
+   INTERP = the wiki does not publish a number; value chosen to match the
+            wiki's description (e.g. "less health than a standard marble").
+   ===================================================================== */
+(function (C) {
+  // --- Damage page: "Starting from MK 16, the values of damage and health have been
+  //     multiplied by 100 ... the health of a regular soldier was 1"  => standard marble = 100 HP (WIKI)
+  const STD_HP = 100;
+  C.wiki = {
+    standardHp: STD_HP,
+    dmgLevelExp: 1.15,       // WIKI Damage: D0 = (b * e^lv + f)(1 + m), e = 1.15 for MK 43+
+    speedRatioCap: 1.5,      // WIKI Damage: final damage x (v/v0)^2 if v/v0 <= 1, else x min(v/v0, 1.5)
+    regenHps: 10,            // WIKI Power Ups / HP Regen: "10 HP/S regeneration during active combat"
+    healthBoon: 200,         // WIKI Power Ups: "Increases Max HP by 200"
+    giantSize: 0.10,         // WIKI Power Ups: "+10% physical size ... decreases spin speed"
+    speedMove: 0.25, speedSpinDeg: 120, speedCdCut: 0.1667,  // WIKI Power Ups: Speed "+0.25 movement, +120 spin, -16.67% ability cooldowns"
+    sharpThreshold: 0.5,     // WIKI Power Ups: Sharp "marked damage threshold reduced by 50%"
+    reaperLifesteal: 0.20,   // WIKI Changelog: "Reaper - reduced base damage and increased lifesteal to 20%" (of the target's current HP)
+    monkConvertBase: 50, monkConvertPerLevel: 10, // WIKI Changelog: Monk converts when enemy HP < 50 + 10 per level
+    restHealFrac: 0.5,       // WIKI MK 49: "Rest - Heals 50% and gain EXP"
+    maxLevel: 10             // WIKI Power Ups: "Level 10 (X) cap"
+  };
+
+  // ---------- UNITS: hp = max health, dmg = weapon base damage b (WIKI Damage table) ----------
+  const U = C.units;
+  const set = function (k, o) { U[k] = Object.assign(U[k] || {}, o); };
+  //                      HP (source)               base damage (source)
+  set('commander',  { hp: STD_HP,  dmg: 90,  armor: 0.25 });   // HP WIKI std; dmg INTERP (= royal sword of Prince/Captain, 90)
+  set('prince',     { hp: STD_HP,  dmg: 90,  armor: 0.15 });   // HP WIKI std; dmg WIKI "Sword - Prince - 90"
+  set('kingsguard', { hp: STD_HP,  dmg: 95,  armor: 0.15 });   // HP WIKI std; dmg INTERP (halberd ~ spear 95)
+  set('captain',    { hp: STD_HP,  dmg: 90,  armor: 0.15 });   // HP WIKI std; dmg WIKI "Sword - Captain (any level) - 90"
+  set('swordsman',  { hp: STD_HP,  dmg: 85,  armor: 0 });      // Fighter. HP WIKI std; dmg WIKI "Sword - Fighter - 85"
+  set('shield',     { hp: STD_HP,  dmg: 80,  armor: 0.35 });   // Footman. dmg WIKI "Sword - Footman - 80"; big shield = armor INTERP
+  set('knight',     { hp: STD_HP,  dmg: 80,  armor: 0.25 });   // dmg WIKI "Sword - Knight - 80"
+  set('berserker',  { hp: STD_HP,  dmg: 80,  armor: 0 });      // dmg WIKI "Axe - Berserker - 80 (after MK 44)"
+  set('spearman',   { hp: STD_HP,  dmg: 95,  armor: 0 });      // dmg WIKI "Spear - Spearman - 95"
+  set('archer',     { hp: STD_HP,  dmg: 60,  armor: 0 });      // dmg WIKI "Knife - Archer - 60"
+  set('mage',       { hp: STD_HP,  dmg: 70,  armor: 0 });      // dmg INTERP (staff, = Necromancer staff 70)
+  set('monk',       { hp: STD_HP,  dmg: 60,  armor: 0 });      // dmg INTERP (books "deal scaling damage like all other weapons")
+  set('axeman',     { hp: 150,     dmg: 110, armor: 0.05, radius: 16 }); // Hammerman. HP INTERP ("increased base health since MK 34"); dmg WIKI "Hammer - 110 (MK 38+)"
+  set('farmer',     { hp: STD_HP,  dmg: 45,  armor: 0 });      // dmg INTERP (pitchfork bleeds 1 dmg very frequently)
+  set('lumberjack', { name: 'Lumberjack', hp: STD_HP, dmg: 75, cd: 0.9, speed: 155, range: 0, reach: 20, armor: 0, radius: 13, spin: 2.2,
+    trait: 'Long double-bladed axe; periodically charges to strike.' });                 // dmg WIKI "Axe - Lumberjack - 75 (Level 3+)"
+  set('villager',   { name: 'Villager', hp: STD_HP, dmg: 50, cd: 0.8, speed: 160, range: 0, reach: 14, armor: 0, radius: 11.5, spin: 2.6,
+    trait: 'Stick-wielding townsfolk summoned by a Mayor.' });                          // dmg WIKI "Stick - Villager - 50"
+  set('mayor',      { name: 'Mayor', hp: STD_HP, dmg: 90, cd: 0.8, speed: 140, range: 0, reach: 15, armor: 0.1, radius: 13, spin: 2.2,
+    trait: 'Leads neutral villages and periodically summons Villagers.' });             // dmg INTERP ("Shortsword (same as King)")
+  set('bandit',     { hp: STD_HP,  dmg: 110, armor: 0 });      // dmg WIKI "Axe - Bandit - 110 (MK 45)"
+  set('knifer',     { hp: 75,      dmg: 80,  armor: 0, radius: 10 }); // HP INTERP ("less health than a standard sized marble"); dmg WIKI "Knife - Knifer - 80"
+  set('banditCaptain', { hp: 175,  dmg: 80,  armor: 0.1, radius: 18 }); // HP INTERP (bigger than Hammerman); dmg WIKI "Axe - Bandit captain - 80 (MK 27+)"
+  set('banditKing', { name: 'Bandit King', hp: 250, dmg: 95, cd: 0.75, speed: 140, range: 0, reach: 20, armor: 0.15, radius: 20, spin: 2.6,
+    trait: 'Highest-ranking bandit: double-bladed axe, golden shield at Lv.2.' });       // HP INTERP (largest unit); dmg WIKI "Axe - Bandit king - 95"
+  set('skeleton',   { hp: STD_HP,  dmg: 30,  reach: 3, armor: 0 }); // HP WIKI std; unarmed contact damage INTERP (wiki: Skeletons deal only unarmed damage since MK 49)
+  set('necromancer',{ hp: 900,     dmg: 70,  armor: 0.1 });    // dmg WIKI "Staff - Necromancer - 70"; HP INTERP (roaming map boss)
+  set('reaper',     { hp: 850,     dmg: 50,  armor: 0.05 });   // dmg WIKI "Scythe - Reaper - 50"; +20% lifesteal WIKI; HP INTERP (map boss)
+  set('timekeeper', { hp: 880,     dmg: 25,  cd: 0.25, armor: 0.1 }); // WIKI "deals low damage in very fast rate"; numbers INTERP
+  U.berserker.armor = 0;
+  C.branches.lumberjack = { A: { name: 'Charged Chop', dmgMult: 1.2 }, B: { name: 'Fur Hat', hpMult: 1.15 } };
+  C.branches.banditKing = { A: { name: 'Golden Shield', armorAdd: 0.1, hpMult: 1.1 }, B: { name: 'Great Axe', dmgMult: 1.2, reachAdd: 3 } };
+  C.branches.mayor = { A: { name: 'Golden Shield', armorAdd: 0.1 }, B: { name: 'Golden Helmet', hpMult: 1.15 } };
+
+  // ---------- LEVELS ----------
+  C.leveling.perLevel.dmg = 0;          // replaced by the WIKI exponential: damage x 1.15^level
+  C.leveling.perLevel.hp = 0.12;        // INTERP: the wiki publishes no HP-per-level number
+  C.leveling.xpForLevel = [0, 0, 3.5, 9, 17, 28, 42, 60, 82, 110, 145, 190]; // up to Level X (WIKI cap); thresholds INTERP
+  C.leveling.xpPerDamage = 0.025; C.leveling.xpPerKill = 1.5;
+  C.leveling.maxReach = 46;
+
+  // ---------- POWER UPS (kingdom-wide boons) ----------
+  C.boons.health.hp = C.wiki.healthBoon;
+  C.boons.health.desc = 'Increases Max HP by 200';
+  C.boons.regen.hps = C.wiki.regenHps;
+  C.boons.regen.desc = '10 HP/s regeneration during combat';
+  C.boons.giant.size = C.wiki.giantSize; C.boons.giant.hpMult = 0.10; C.boons.giant.spinMult = 0.9; // HP% and spin cut INTERP ("a certain percentage")
+  C.boons.giant.desc = '+10% size and more max HP';
+  C.boons.speed.move = C.wiki.speedMove; C.boons.speed.spinAdd = C.wiki.speedSpinDeg * Math.PI / 180; C.boons.speed.cdCut = C.wiki.speedCdCut;
+  C.boons.speed.spin = 0;  // replaced by the additive WIKI spin bonus
+  C.bosses.reaperLifesteal = 0;
+  C.boons.speed.desc = '+0.25 move speed, +120 spin, -16.67% cooldowns';
+  C.boons.sharp.desc = 'Marked damage threshold -50%';
+  C.decisions.rest.desc = 'Heal 50% and gain EXP.';
+
+  // ---------- DAMAGE vs SPEED (WIKI formula; v0 = target speed in pixels/s is INTERP) ----------
+  C.impact = { threshold: 470, minMult: 0, maxMult: C.wiki.speedRatioCap, floor: 0.12 }; // floor INTERP so a touch is never 0
+  C.arena.damageScale = 1.0;                // no hidden multiplier: wiki base damage x speed factor
+  C.arena.rallyMult = 1.1;
+
+  // ---------- castles / gates / camps rescaled to the 100-HP world (INTERP) ----------
+  C.rounds.baseHp = 3700; C.siege.gateHp = 420;
+  C.bandits.campHp = 260; C.bandits.campHpPerRound = 10;
+
+  // ---------- special traits ----------
+  C.knightShield = { everySec: 8, base: 25, perLevel: 10 }; // WIKI: "periodically restore temporary HP, which increases as the Knight levels up" (amounts INTERP)
+  C.monkHeal = { everySec: 3, radius: 70, amount: 15, minLevel: 1 }; // WIKI: "monks gain an area heal ability at level 1" (amount INTERP)
+  C.mayorSummon = { everySec: 5, max: 4 };     // WIKI: "Mayors will periodically spawn Villagers"
+
+  // ---------- who spawns where ----------
+  C.towns.neutralClasses = ['villager', 'villager', 'villager', 'farmer', 'archer', 'spearman'];
+  C.towns.neutralLeader = 'mayor';           // WIKI: neutral villages are led by a Mayor
+  C.towns.spawnerClasses.push('lumberjack');
+  C.taverns.recruits.lumberjack = 2;
+  C.bandits.kingAtCount = 6;                 // big bandit groups bring a Bandit King
+
+  // ---------- HORIZONTAL ARENAS (all battle kinds, incl. Castle Siege) ----------
+  C.arena.sizeAspect = 0.62;                 // height = 0.62 x width (~1.6 : 1)
+  C.siege.aspect = 0.62;
+  C.siege.wallX = 0.56; C.siege.wallT = 0.045; C.siege.moatW = 0.04; C.siege.gateH = 0.24; C.siege.towerR = 0.085; C.siege.keepR = 0.16;
+})(SIM_CONFIG);
+
 'use strict';
 /* ===================== SIMULATION CORE (rules only, no drawing) ===================== */
 var STEP = 1 / 60;
@@ -1482,7 +1594,7 @@ function makeMarble(fid, cls, isCmd, name) {
   if (isCmd && S && S.registry) S.registry.push(m);
   return m;
 }
-function recalc(m, full) {
+function recalcV4(m, full) {
   const C = SIM_CONFIG, u = C.units[m.cls], L = C.leveling, lv = m.level - 1;
   let hpM = 1 + L.perLevel.hp * lv, dmgM = 1 + L.perLevel.dmg * lv, cdM = Math.pow(L.perLevel.cdMult, lv);
   let reach = u.reach + L.perLevel.reach * lv, rangeM = 1, armor = u.armor, speedM = 1, hpFlat = 0, sizeM = 1, spinM = 1, regen = 0, zap = 0, sharp = 0;
@@ -1950,7 +2062,7 @@ function pickBiome(kind, x, y) {
   for (const fr of d.forests) for (const t of fr) if (hyp(t.x - x, t.y - y) < 150 * S.objScale) return 'forest';
   return ['river', 'forest', 'river', 'canyon', 'forest', 'snow'][Math.abs(Math.floor(x / 260) * 7 + Math.floor(y / 260) * 3) % 6];
 }
-function startBattle(kind, fa, other) {
+function startBattleV4(kind, fa, other) {
   const C = SIM_CONFIG, A = C.arena, F = S.factions[fa];
   const B = { kind: kind, t: 0, ents: [], towers: [], proj: [], fx: [], over: false, endT: 0, winSide: null, reason: '', resultText: '', ticker: [],
     overrunAt: null, overrunSide: null, noHit: 0, nudgeT: 0, sides: [{ fid: fa, name: F.name, color: F.color }], camp: null, town: null, boss: null, roundNo: S.round, cnt: [0, 0],
@@ -2010,7 +2122,7 @@ function startBattle(kind, fa, other) {
   Hooks.sfx('battle');
 }
 // field obstacles per biome (scaled with the shrinking arena), siege walls as before
-function placeTowers(B) {
+function placeTowersV4(B) {
   if (B.kind === 'siege') {
     siegeGeom(B);
     for (const T of B.towers) { T.x = B.aw / 2; T.y = B.ah; T.r = Math.max(40, B.aw * SIM_CONFIG.siege.keepR); }
@@ -2046,7 +2158,7 @@ function calcDmg(B, a) {
   if (!m.isCmd && !isNpc(m.fid) && B.ents.some(function (o) { return o.alive && o.side === a.side && (o.m.isCmd || o.m.cls === 'captain'); })) d *= A.rallyMult;
   return d;
 }
-function dealDamage(B, a, t, amt) {
+function dealDamageV4(B, a, t, amt) {
   if (!t.alive) return;
   B.noHit = 0;
   const L = SIM_CONFIG.leveling;
@@ -2314,7 +2426,7 @@ function applyPlinko(P) {
   else applyBoon(f, key);
   P.result = key;
 }
-function applyDecision(f, t, key, prevOwner) {
+function applyDecisionV4(f, t, key, prevOwner) {
   const C = SIM_CONFIG;
   S.stats.decisions[key] = (S.stats.decisions[key] || 0) + 1; TEST.decisions[key] = (TEST.decisions[key] || 0) + 1;
   const wasEnemy = prevOwner != null;
@@ -2375,13 +2487,194 @@ function simUpdate(dt) {
   else if (S.phase === 'plinko') updatePlinko(dt);
 }
 
+/* =====================================================================
+   MARBLE REALMS v5 SIMULATION: wiki damage formula + traits, horizontal
+   arenas (incl. a left-to-right Castle Siege). Replaces earlier versions
+   of the same functions.
+   ===================================================================== */
+function recalc(m, full) {
+  recalcV4(m, full);
+  const W = SIM_CONFIG.wiki, fac = (typeof m.fid === 'number' && S && S.factions) ? S.factions[m.fid] : null;
+  m.s.dmg *= Math.pow(W.dmgLevelExp, m.level - 1);          // WIKI: b x 1.15^level
+  m.s.spinAdd = 0;
+  if (fac && fac.boons) {
+    const Bn = fac.boons, BC = SIM_CONFIG.boons;
+    m.s.cd *= Math.pow(1 - BC.speed.cdCut, Bn.speed);         // WIKI: -16.67% cooldowns per Speed
+    m.s.spinAdd = BC.speed.spinAdd * Bn.speed;                // WIKI: +120 deg/s spin per Speed
+    m.s.spinMult *= Math.pow(BC.giant.spinMult, Bn.giant);    // WIKI: Giant decreases spin speed
+  }
+}
+// WIKI Damage: D = (b * 1.15^lv)(1 + m) * speedFactor, speedFactor = (v/v0)^2 if v/v0 <= 1 else min(v/v0, 1.5)
+function impactMult(a) {
+  const I = SIM_CONFIG.impact, m = a.m, tip = Math.abs(a.spin || 0) * (m.s.radius + m.s.reach) + hyp(a.vx || 0, a.vy || 0);
+  const v0 = I.threshold * Math.pow(SIM_CONFIG.wiki.sharpThreshold, m.s.sharp || 0);
+  const k = tip / v0;
+  return Math.max(I.floor, k <= 1 ? k * k : Math.min(k, I.maxMult));
+}
+function dealDamage(B, a, t, amt) {
+  // WIKI Reaper lifesteal: an extra instance equal to 20% of the target's CURRENT HP, healing the Reaper by the same amount
+  if (a.m.cls === 'reaper' && a.alive && t.alive && t.m.hp > 1) {
+    const L = t.m.hp * SIM_CONFIG.wiki.reaperLifesteal;
+    t.m.hp -= L; a.m.hp = Math.min(a.m.s.maxHp, a.m.hp + L);
+    addFx(B, { type: 'heal', x: a.x, y: a.y - a.m.s.radius, v: Math.round(L), life: 0.8 });
+  }
+  dealDamageV4(B, a, t, amt);
+}
+function tryAttack(B, a, b, d, slack, body) {
+  const cd0 = a.cd;
+  tryAttackCore(B, a, b, d, slack, body);
+  if (!(cd0 <= 0 && a.cd > 0)) return;
+  const BC = SIM_CONFIG.boons, W = SIM_CONFIG.wiki;
+  if (a.m.s.zap > 0 && a.alive) {
+    const tg = B.ents.filter(function (e) { return e.alive && e !== b && e.side !== a.side && hyp(e.x - b.x, e.y - b.y) < BC.lightning.range; })
+      .sort(function (p, q) { return hyp(p.x - b.x, p.y - b.y) - hyp(q.x - b.x, q.y - b.y); }).slice(0, BC.lightning.targets * a.m.s.zap);
+    let from = b; const base = calcDmg(B, a) * BC.lightning.frac;
+    tg.forEach(function (e, i) { addFx(B, { type: 'zap', x: from.x, y: from.y, x2: e.x, y2: e.y, life: 0.35, seed: Math.random() * 1000 }); dealDamage(B, a, e, base / (i + 1)); from = e; S.stats.zaps++; TEST.zaps++; });
+  }
+  // WIKI Monk: always converts an enemy whose HP is below 50 + 10 x level (never Kings or Princes)
+  if (a.m.cls === 'monk' && b.alive && !b.m.isCmd && b.m.cls !== 'prince' && !isNpc(a.m.fid) && b.m.fid !== 'X' &&
+      b.m.hp < W.monkConvertBase + W.monkConvertPerLevel * displayLevel(a.m)) {
+    const oldFid = b.m.fid; b.m.fid = a.m.fid; b.side = a.side; b.m.convertedFrom = oldFid; recalc(b.m, false);
+    addFx(B, { type: 'lvl', x: b.x, y: b.y - 18, life: 1.1, text: 'CONVERTED!' });
+    S.stats.conversions++; TEST.conversions++;
+    logEvent(displayName(a.m) + ' converted ' + displayName(b.m) + ' to ' + facName(a.m.fid) + '!', colorOf(a.m));
+  }
+}
+function v4BattleExtras(B, dt) {
+  const C = SIM_CONFIG, Bo = C.bosses;
+  for (const e of B.ents.slice()) {
+    if (!e.alive) continue;
+    const m = e.m;
+    if (m.hp > m.s.maxHp) m.hp = Math.max(m.s.maxHp, m.hp - m.s.maxHp * C.leveling.overflowDecayPerSec * dt);
+    if (m.s.regen > 0 && m.hp < m.s.maxHp) {
+      const h = Math.min(m.s.maxHp - m.hp, m.s.regen * dt); m.hp += h; e.regenAcc = (e.regenAcc || 0) + h; S.stats.regenHealed += h; TEST.regenHealed += h;
+      if (e.regenAcc >= 5) { addFx(B, { type: 'heal', x: e.x + rand(-6, 6), y: e.y - m.s.radius - 4, v: Math.round(e.regenAcc), life: 0.8 }); e.regenAcc = 0; }
+    }
+    if (m.cls === 'knight' && displayLevel(m) >= 1) {   // WIKI: Knight temp health-shield from LVL 1, grows with level
+      e.kT -= dt; if (e.kT <= 0) { e.kT = C.knightShield.everySec; m.shieldHp = C.knightShield.base + C.knightShield.perLevel * displayLevel(m); TEST.knightShields = (TEST.knightShields || 0) + 1; }
+    }
+    if (m.cls === 'monk' && displayLevel(m) >= C.monkHeal.minLevel) {
+      e.monkT = (e.monkT || rand(1, 3)) - dt;
+      if (e.monkT <= 0) { e.monkT = C.monkHeal.everySec; addFx(B, { type: 'ring', x: e.x, y: e.y, r: C.monkHeal.radius, color: '#7dff9a', life: 0.5 });
+        for (const o of B.ents) if (o.alive && o.side === e.side && o !== e && hyp(o.x - e.x, o.y - e.y) < C.monkHeal.radius && o.m.hp < o.m.s.maxHp) { const h = Math.min(o.m.s.maxHp - o.m.hp, C.monkHeal.amount); o.m.hp += h; addFx(B, { type: 'heal', x: o.x, y: o.y - o.m.s.radius, v: Math.round(h), life: 0.8 }); } }
+    }
+    if (m.cls === 'mayor') {   // WIKI: Mayors periodically spawn Villagers
+      e.mayT = (e.mayT == null ? 2 : e.mayT) - dt; e.summoned = e.summoned || 0;
+      if (e.mayT <= 0 && e.summoned < C.mayorSummon.max) {
+        e.mayT = C.mayorSummon.everySec; e.summoned++;
+        const v = makeMarble(m.fid, 'villager');
+        if (displayLevel(m) >= 6) { v.level = 2; recalc(v, true); }
+        if (B.town && e.side === 1) B.town.garrison.push(v); else if (typeof m.fid === 'number') S.factions[m.fid].roster.push(v);
+        spawnSide(B, [v], e.side); const ne = B.ents[B.ents.length - 1];
+        const a = rand(0, TAU); ne.x = clamp(e.x + Math.cos(a) * (m.s.radius + 16), 14, B.aw - 14); ne.y = clamp(e.y + Math.sin(a) * (m.s.radius + 16), 14, B.ah - 14); ne.px = ne.x; ne.py = ne.y; v.battles++;
+        addFx(B, { type: 'ring', x: ne.x, y: ne.y, r: 26, color: '#ffffff', life: 0.5 });
+        gainXp(m, 0.3); TEST.villagers = (TEST.villagers || 0) + 1;
+      }
+    }
+  }
+  if (B.kind === 'boss') {
+    const lead = B.ents.find(function (e) { return e.alive && (e.m.cls === 'necromancer' || e.m.cls === 'timekeeper'); });
+    if (lead && lead.m.cls === 'necromancer') {
+      B.necroT += dt;
+      const skel = B.ents.filter(function (e) { return e.alive && e.m.cls === 'skeleton'; }).length;
+      if (B.necroT >= Bo.necroRaiseEverySec && skel < Bo.necroMaxSkeletons) {
+        B.necroT = 0;
+        const c = B.corpses.length ? B.corpses.pop() : { x: lead.x, y: lead.y };
+        const s = makeMarble('X', 'skeleton'); s.bossKind = 'necromancer'; B.boss.team.push(s);
+        spawnSide(B, [s], 1); const e = B.ents[B.ents.length - 1]; e.x = clamp(c.x, 20, B.aw - 20); e.y = clamp(c.y, 20, B.ah - 20); e.px = e.x; e.py = e.y; e.m.battles++;
+        addFx(B, { type: 'ring', x: e.x, y: e.y, r: 40, color: '#b9b3ff', life: 0.7 }); addFx(B, { type: 'lvl', x: e.x, y: e.y - 16, life: 1, text: 'RAISED!' });
+        S.stats.skeletons++; TEST.skeletons++;
+      }
+    } else if (lead && lead.m.cls === 'timekeeper') {
+      B.tkT += dt;
+      if (B.tkT >= Bo.timekeeperRewindEverySec) { B.tkT = 0; const h = lead.m.s.maxHp * Bo.timekeeperRewindFrac; lead.m.hp = Math.min(lead.m.s.maxHp, lead.m.hp + h); addFx(B, { type: 'ring', x: lead.x, y: lead.y, r: 60, color: '#ffd166', life: 0.8 }); addFx(B, { type: 'heal', x: lead.x, y: lead.y - lead.m.s.radius, v: Math.round(h), life: 0.9 }); }
+    }
+  }
+}
+function applyDecision(f, t, key, prevOwner) {
+  if (key !== 'rest') return applyDecisionV4(f, t, key, prevOwner);
+  S.stats.decisions.rest = (S.stats.decisions.rest || 0) + 1; TEST.decisions.rest = (TEST.decisions.rest || 0) + 1;
+  for (const x of f.roster) { x.hp = Math.min(Math.max(x.hp, x.s.maxHp), x.hp + x.s.maxHp * SIM_CONFIG.wiki.restHealFrac); gainXp(x, 2); }  // WIKI: heal 50% + EXP
+  logEvent(f.name + ' rests: the army heals 50% and gains experience.', f.color);
+  resetNeutralTown(t, 3); S.territoryDirty = true;
+}
+function resetNeutralTown(town, count) {
+  const T = SIM_CONFIG.towns;
+  town.owner = null; town.garrison = [];
+  for (let i = 0; i < count; i++) {
+    const m = makeMarble('N', i === 0 && T.neutralLeader ? T.neutralLeader : pick(T.neutralClasses));
+    town.garrison.push(m); npcStat('Grey', SIM_CONFIG.neutralColor).units++;
+  }
+}
+function startBattle(kind, fa, other) {
+  startBattleV4(kind, fa, other);
+  const B = S.battle; if (!B) return;
+  for (const e of B.ents) { const add = e.m.s.spinAdd || 0; if (add) { e.baseSpin += add; e.spin += Math.sign(e.spin || 1) * add; } }
+  if (kind === 'camp') {
+    const bandits = B.ents.filter(function (e) { return e.side === 1; });
+    if (bandits.length >= SIM_CONFIG.bandits.kingAtCount) { const e = bandits[0]; e.m.cls = 'banditKing'; recalc(e.m, true); TEST.banditKings = (TEST.banditKings || 0) + 1; }
+  }
+}
+
+/* ---------- HORIZONTAL CASTLE SIEGE: attackers LEFT, moat + vertical wall + gate + 2 towers center-right, courtyard + keep RIGHT ---------- */
+function siegeGeom(B) {
+  const SG = SIM_CONFIG.siege, W = B.aw, H = B.ah;
+  const wx = W * SG.wallX, wt = Math.max(22, W * SG.wallT), gh = Math.max(80, H * SG.gateH), tr = Math.max(24, H * SG.towerR);
+  const g = { wx: wx, wt: wt, left: wx - wt / 2, right: wx + wt / 2, gy0: H / 2 - gh / 2, gy1: H / 2 + gh / 2, tr: tr,
+    ty: [H / 2 - gh / 2 - tr * 0.55, H / 2 + gh / 2 + tr * 0.55], moatLeft: wx - wt / 2 - W * SG.moatW,
+    cx: wx, wy: H / 2, top: H / 2 };   // cx/wy/top = the gate centre (gate fx + anti-stall aim)
+  B.geo = g;
+  B.obst = [
+    { t: 'rect', x: g.left, y: -20, w: wt, h: g.gy0 + 20 },
+    { t: 'rect', x: g.left, y: g.gy1, w: wt, h: H - g.gy1 + 20 },
+    { t: 'circ', x: wx, y: g.ty[0], r: tr },
+    { t: 'circ', x: wx, y: g.ty[1], r: tr }
+  ];
+  if (!B.gate.broken) B.obst.push({ t: 'rect', x: g.left, y: g.gy0, w: wt, h: g.gy1 - g.gy0, gate: true });
+}
+function placeTowers(B) {
+  if (B.kind === 'siege') {
+    siegeGeom(B);
+    for (const T of B.towers) { T.x = B.aw; T.y = B.ah / 2; T.r = Math.max(40, B.ah * SIM_CONFIG.siege.keepR); }
+    return;
+  }
+  placeTowersV4(B);
+}
+function spawnSide(B, list, side) {
+  const A = SIM_CONFIG.arena, W = B.aw, H = B.ah, g = B.geo;
+  for (const m of list) {
+    if (m.hp <= 0) continue;
+    const u = SIM_CONFIG.units[m.cls];
+    const e = { m: m, side: side, x: 0, y: 0, vx: 0, vy: 0, px: 0, py: 0, cd: rand(0, 0.35), alive: true, flash: 0, charged: false, col: false,
+      rot: rand(0, TAU), baseSpin: u.spin || 2, spin: (Math.random() < 0.5 ? -1 : 1) * (u.spin || 2), kT: rand(2, 6) };
+    const r = m.s.radius;
+    for (let tries = 0; tries < 60; tries++) {
+      if (B.kind === 'siege') {
+        e.x = side === 0 ? rand(r + 8, Math.max(r + 9, g.moatLeft - r - 4)) : rand(g.right + r + 6, Math.max(g.right + r + 7, W - B.towers[0].r - r - 6));
+        e.y = rand(r + 8, H - r - 8);
+      } else {
+        const depth = rand(r + 8, W * A.spawnDepth);
+        e.x = side === 0 ? depth : W - depth; e.y = rand(r + 8, H - r - 8);
+      }
+      const clash = B.ents.some(function (o) { return hyp(o.x - e.x, o.y - e.y) < o.m.s.radius + r + 4; }) ||
+        B.towers.some(function (T) { return hyp(T.x - e.x, T.y - e.y) < T.r + r + 4; }) ||
+        (B.obst || []).some(function (o) { return o.t === 'circ' ? hyp(o.x - e.x, o.y - e.y) < o.r + r : pointRectDist(e.x, e.y, o) < r; });
+      if (!clash) break;
+    }
+    // everybody launches horizontally: team 0 to the right, team 1 to the left
+    setDir(e, (side === 0 ? 0 : Math.PI) + (Math.random() * 2 - 1) * A.launchSpreadDeg * Math.PI / 180, entSpeed(e));
+    e.px = e.x; e.py = e.y;
+    B.ents.push(e);
+  }
+}
+
 /* ===================== RENDERING v2: hand-inked medieval look (Canvas 2D, plain faceless marbles) ===================== */
 const cv = document.getElementById('cv');
 const ctx = cv.getContext('2d');
 let VW = 800, VH = 600, DPR = 1;
 const VIEW = { s: 1, ox: 0, oy: 0 };
 let RT = 0; // render clock (real seconds) for flags / fire flicker only
-const INK = '#2b1d10', PARCH = '#e8d8b5', PARCH2 = '#dcc89e';
+const INK = '#111111', PARCH = '#e8d8b5', PARCH2 = '#dcc89e';
 const RGB = {};
 function hexRgb(h) { if (RGB[h]) return RGB[h]; const n = parseInt(h.slice(1), 16); return (RGB[h] = { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 }); }
 function shade(h, t) { const c = hexRgb(h), T = t > 0 ? 255 : 0, k = Math.abs(t); return 'rgb(' + Math.round(c.r + (T - c.r) * k) + ',' + Math.round(c.g + (T - c.g) * k) + ',' + Math.round(c.b + (T - c.b) * k) + ')'; }
@@ -3193,7 +3486,7 @@ function drawObstacles(B) {
     else if (o.trunk) { circ(o.x, o.y, o.r); inkFill('#7a4f2a', 3); ctx.strokeStyle = 'rgba(43,29,16,0.5)'; ctx.lineWidth = 1.5; circ(o.x, o.y, o.r * 0.6); ctx.stroke(); circ(o.x, o.y, o.r * 0.3); ctx.stroke(); }
   }
 }
-function drawBiomeArena(B, W, H) {
+function drawBiomeArenaV4(B, W, H) {
   const d = biomeDeco(B), bio = B.biome || 'forest';
   if (bio === 'river') {
     ctx.fillStyle = '#8fc25a'; ctx.fillRect(0, 0, W, H);
@@ -3227,8 +3520,6 @@ function drawBiomeArena(B, W, H) {
     dirtPath([[0, H * 0.5], [W * 0.35, H * 0.35], [W * 0.65, H * 0.65], [W, H * 0.5]], H * 0.06);
     for (const t of d.trees) treeCanopy(t.fx * W, t.fy * H, t.s * W * 1.15);
   }
-  drawObstacles(B);
-  drawArenaTowers(B);
   if (B.biome && B.kind !== 'siege') { setFont(10, 900); ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.globalAlpha = 0.85; outlinedText(BIOME_NAMES[B.biome] || '', 8, 6, '#ffffff', px(3)); ctx.globalAlpha = 1; }
 }
 const BIOME_NAMES = { river: 'River Crossing', forest: 'Forest Glade', snow: 'Snow & Ice', canyon: 'Canyon', plaza: 'Town Plaza', castle: 'Castle Siege' };
@@ -3540,6 +3831,195 @@ function renderFrame() {
   if (left) {
     if (VW >= 900) { left({ x: 0, y: 0, w: VW * 0.62, h: VH }); drawSidePanel({ x: VW * 0.62, y: 0, w: VW * 0.38, h: VH }); }
     else { const ah = Math.round(VH * 0.68); left({ x: 0, y: 0, w: VW, h: ah }); drawSidePanel({ x: 0, y: ah, w: VW, h: VH - ah }); }
+  } else drawMapScreen(full);
+}
+
+/* =====================================================================
+   MARBLE REALMS v5 RENDERER: Marble Kingdoms wiki art style.
+   Kenney-like flat cel shading, thick #111 ink outlines, featureless marbles with
+   helmet domes (T-visor openings), crisp weapons with white swing arcs,
+   illustrated horizontal battlegrounds and a left-to-right Castle Siege.
+   ===================================================================== */
+Object.assign(WEAPON_ALIAS, { lumberjack: 'axeman', villager: 'spearman', mayor: 'captain', banditKing: 'axeman' });
+const HELM_CLASSES = { swordsman: 1, shield: 1, knight: 1, spearman: 1, berserker: 1, axeman: 1, archer: 0 };
+function helmetInk(x, y, r, color, plume) {
+  // big grey dome over the top of the marble with a T-shaped visor opening (shows body colour; marbles stay featureless)
+  ctx.save(); circ(x, y, r); ctx.clip();
+  ctx.beginPath(); ctx.arc(x, y + r * 0.08, r * 1.02, Math.PI * 1.0, Math.PI * 2.0); ctx.lineTo(x + r * 1.02, y + r * 0.42); ctx.lineTo(x - r * 1.02, y + r * 0.42); ctx.closePath();
+  ctx.fillStyle = '#b9c0c8'; ctx.fill();
+  ctx.fillStyle = '#8d959e'; ctx.beginPath(); ctx.arc(x, y + r * 0.08, r * 1.02, Math.PI * 1.55, Math.PI * 2.0); ctx.lineTo(x + r * 1.02, y + r * 0.42); ctx.lineTo(x + r * 0.3, y + r * 0.42); ctx.closePath(); ctx.fill();
+  // visor T cut-out
+  ctx.beginPath(); ctx.rect(x - r * 0.62, y - r * 0.2, r * 1.24, r * 0.2); ctx.rect(x - r * 0.13, y - r * 0.05, r * 0.26, r * 0.5);
+  ctx.fillStyle = color; ctx.fill();
+  ctx.restore();
+  ctx.lineJoin = 'round'; ctx.strokeStyle = '#111'; ctx.lineWidth = Math.max(1.2, r * 0.09);
+  ctx.beginPath(); ctx.arc(x, y + r * 0.08, r * 1.02, Math.PI * 1.04, Math.PI * 1.96); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x - r * 0.62, y - r * 0.2); ctx.lineTo(x + r * 0.62, y - r * 0.2); ctx.lineTo(x + r * 0.62, y); ctx.lineTo(x + r * 0.13, y); ctx.lineTo(x + r * 0.13, y + r * 0.45);
+  ctx.moveTo(x - r * 0.13, y + r * 0.45); ctx.lineTo(x - r * 0.13, y); ctx.lineTo(x - r * 0.62, y); ctx.closePath(); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.55)'; ell(x - r * 0.42, y - r * 0.62, r * 0.22, r * 0.09, -0.5); ctx.fill();
+  if (plume) { ctx.beginPath(); ctx.moveTo(x - r * 0.1, y - r * 0.95); ctx.quadraticCurveTo(x + r * 0.7, y - r * 1.6, x + r * 1.05, y - r * 0.85); ctx.quadraticCurveTo(x + r * 0.55, y - r * 1.1, x + r * 0.12, y - r * 0.88); ctx.closePath(); inkFill(plume, Math.max(1, r * 0.07)); }
+}
+function drawHeadgearInkV5(x, y, r, m, color) {
+  if (m.isCmd) { crownInk(x, y - r * 0.62, r * 0.72); return; }
+  if (m.cls === 'banditKing') { ctx.beginPath(); ctx.ellipse(x, y - r * 0.72, r * 1.15, r * 0.24, -0.1, 0, TAU); inkFill('#4a1f0c', lw(r) * 0.7); crownInk(x, y - r * 0.82, r * 0.55); return; }
+  if (m.cls === 'mayor') { ctx.beginPath(); ctx.ellipse(x, y - r * 0.6, r * 0.95, r * 0.2, 0, 0, TAU); inkFill('#222', lw(r) * 0.6); ctx.beginPath(); ctx.rect(x - r * 0.55, y - r * 1.45, r * 1.1, r * 0.85); inkFill('#2b2b2b', lw(r) * 0.6); ctx.beginPath(); ctx.rect(x - r * 0.55, y - r * 0.82, r * 1.1, r * 0.16); ctx.fillStyle = '#d4a017'; ctx.fill(); return; }
+  if (m.cls === 'lumberjack') { capInk(x, y, r, '#c0392b', 0.85); ctx.beginPath(); ctx.rect(x - r * 0.8, y - r * 0.32, r * 1.6, r * 0.14); ctx.fillStyle = '#7a1d14'; ctx.fill(); return; }
+  if (m.cls === 'villager') { capInk(x, y, r, '#c8a46a', 0.7); return; }
+  if (m.cls === 'captain') { helmetInk(x, y, r, color, '#e8262f'); return; }
+  if (m.cls === 'kingsguard') { helmetInk(x, y, r, color, null); crownInk(x, y - r * 1.02, r * 0.32); return; }
+  if (HELM_CLASSES[m.cls]) { helmetInk(x, y, r, color, m.cls === 'knight' ? (m.level >= 5 ? '#ffd23f' : '#e9eef3') : null); return; }
+  drawHeadgearInk(x, y, r, m, color);
+}
+function swingArc(x, y, r, m, rot) {
+  const pr = m._pr == null ? rot : m._pr; let d = rot - pr; m._pr = rot;
+  while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU;
+  m._sw = (m._sw || 0) * 0.7 + d * 0.3;
+  const s = m._sw; if (Math.abs(s) < 0.09) return;
+  const R = r + Math.min(m.s.reach, 44) * 0.92 + r * 0.7, len = Math.min(1.5, Math.abs(s) * 7);
+  for (const off of weaponOffsets(m)) {
+    const a1 = rot + off, a0 = a1 - Math.sign(s) * len;
+    ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = Math.max(2, r * 0.32);
+    ctx.beginPath(); ctx.arc(x, y, R, Math.min(a0, a1), Math.max(a0, a1)); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = Math.max(1, r * 0.16);
+    ctx.beginPath(); ctx.arc(x, y, R * 0.82, Math.min(a0, a1) + len * 0.25 * (s > 0 ? 1 : 0), Math.max(a0, a1) - len * 0.25 * (s > 0 ? 0 : 1)); ctx.stroke();
+  }
+  ctx.lineCap = 'butt';
+}
+function drawMarble(x, y, r, color, rot, m, flash) {
+  ctx.fillStyle = 'rgba(0,0,0,0.22)'; ell(x + r * 0.12, y + r * 0.9, r * 0.95, r * 0.28); ctx.fill();
+  if (m.level >= 8) { ctx.strokeStyle = 'rgba(255,210,60,0.55)'; ctx.lineWidth = r * 0.25; circ(x, y, r * 1.35); ctx.stroke(); }
+  swingArc(x, y, r, m, rot);
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  for (const off of weaponOffsets(m)) { ctx.save(); ctx.rotate(off); drawWeaponInk(m, r); ctx.restore(); }
+  drawOffGear(m, r);
+  ctx.restore();
+  // flat cel-shaded body: base colour, one darker crescent at bottom-right, top-left specular crescent
+  const body = m.cls === 'skeleton' ? '#ece6d2' : color;
+  circ(x, y, r); ctx.fillStyle = body; ctx.fill();
+  ctx.save(); circ(x, y, r); ctx.clip();
+  ctx.fillStyle = shade(body, -0.22); circ(x + r * 0.28, y + r * 0.3, r * 1.0); circ(x - r * 0.08, y - r * 0.08, r * 0.98); ctx.fillStyle = shade(body, -0.22);
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.arc(x - r * 0.14, y - r * 0.16, r * 0.92, 0, TAU, true); ctx.fill('evenodd');
+  ctx.restore();
+  ctx.lineWidth = Math.max(2, r * 0.16); ctx.strokeStyle = '#111'; circ(x, y, r); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = Math.max(1.4, r * 0.13); ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(x, y, r * 0.7, Math.PI * 1.08, Math.PI * 1.42); ctx.stroke(); ctx.lineCap = 'butt';
+  if (m.s.armor >= 0.3 && !HELM_CLASSES[m.cls]) { ctx.strokeStyle = '#c7ced6'; ctx.lineWidth = r * 0.14; circ(x, y, r * 0.83); ctx.stroke(); ctx.strokeStyle = '#111'; ctx.lineWidth = Math.max(1, r * 0.05); circ(x, y, r * 0.75); ctx.stroke(); }
+  drawHeadgearInkV5(x, y, r, m, body);
+  if (flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + Math.min(0.85, flash * 6) + ')'; circ(x, y, r); ctx.fill(); }
+}
+// Wiki HUD: team-colour HP arc on the left, green Knight shield arc outside it, purple XP arc on the right,
+// big white level number, white name above, "N kills" below
+function marbleLabels(x, y, r, m) {
+  const f = clamp(m.hp / m.s.maxHp, 0, 2), rr = r + px(3.6), th = px(3.4), col = colorOf(m);
+  const a0 = Math.PI * 0.62, span = Math.PI * 0.76;   // left side arc from bottom-left to top-left
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#111'; ctx.lineWidth = th + px(2.4); ctx.beginPath(); ctx.arc(x, y, rr, a0, a0 + span); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = th; ctx.beginPath(); ctx.arc(x, y, rr, a0, a0 + span); ctx.stroke();
+  ctx.strokeStyle = f < 0.3 ? '#ff4d4d' : col; ctx.beginPath(); ctx.arc(x, y, rr, a0, a0 + span * Math.min(1, Math.max(0.02, f))); ctx.stroke();
+  if (f > 1) { ctx.strokeStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(x, y, rr, a0, a0 + span * Math.min(1, f - 1)); ctx.stroke(); }
+  if (m.shieldHp > 0) { const sf = clamp(m.shieldHp / 100, 0.15, 1); ctx.strokeStyle = '#111'; ctx.lineWidth = th + px(2); ctx.beginPath(); ctx.arc(x, y, rr + th + px(1.6), a0, a0 + span * sf); ctx.stroke(); ctx.strokeStyle = '#46e05a'; ctx.lineWidth = th * 0.8; ctx.stroke(); }
+  const L = SIM_CONFIG.leveling.xpForLevel, lo = L[m.level] || 0, hi = L[m.level + 1];
+  if (hi != null && !isNpc(m.fid)) {
+    const xf = clamp((m.xp - lo) / Math.max(0.01, hi - lo), 0, 1), b0 = -Math.PI * 0.38;
+    ctx.strokeStyle = '#111'; ctx.lineWidth = px(3.6); ctx.beginPath(); ctx.arc(x, y, rr, b0, b0 + span); ctx.stroke();
+    ctx.strokeStyle = '#4a3466'; ctx.lineWidth = px(1.8); ctx.stroke();
+    if (xf > 0.01) { ctx.strokeStyle = '#b06bff'; ctx.beginPath(); ctx.arc(x, y, rr, b0, b0 + span * xf); ctx.stroke(); }
+  }
+  ctx.lineCap = 'butt';
+  const lv = displayLevel(m);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (lv > 0) { ctx.font = '900 ' + Math.max(px(10), r * 1.15) + 'px ' + FONT; outlinedText(lv >= 10 ? 'X' : String(lv), x, y + r * 0.14, '#ffffff', Math.max(px(2.6), r * 0.2), '#111'); }
+  if (m.name) { setFont(m.isCmd ? 11 : 10, 900); outlinedText(m.name, x, y - r - (m.isCmd || m.cls === 'prince' || m.cls === 'banditKing' ? r * 0.95 : r * 0.6) - px(9), m.isCmd ? '#ffd23f' : '#ffffff', px(3.2), '#111'); }
+  if (m.kills > 0 && (m.name || m.kills >= 2)) { setFont(9, 900); outlinedText(m.kills + (m.kills === 1 ? ' kill' : ' kills'), x, y + rr + px(10), '#ffffff', px(2.8), '#111'); }
+}
+
+/* ---------- illustrated, Kenney-like battleground props ---------- */
+function bushInk(x, y, s, c) { const cols = c || ['#3f9a3a', '#4fb046', '#5fc251']; for (let k = 0; k < 3; k++) { circ(x + (k - 1) * s * 0.55, y - (k === 1 ? s * 0.25 : 0), s * (k === 1 ? 0.62 : 0.5)); inkFill(cols[k], Math.max(1.5, s * 0.08)); } ctx.fillStyle = 'rgba(255,255,255,0.3)'; ell(x - s * 0.1, y - s * 0.55, s * 0.2, s * 0.08, -0.4); ctx.fill(); }
+function pineV5(x, y, s, snow) { ctx.beginPath(); ctx.rect(x - s * 0.08, y + s * 0.15, s * 0.16, s * 0.3); inkFill('#7a4a22', Math.max(1, s * 0.06)); for (let k = 0; k < 3; k++) { const yy = y + s * 0.2 - k * s * 0.38, w = s * (0.55 - k * 0.12); ctx.beginPath(); ctx.moveTo(x, yy - s * 0.6); ctx.lineTo(x + w, yy); ctx.lineTo(x - w, yy); ctx.closePath(); inkFill(snow ? (k === 2 ? '#ffffff' : '#4f8a6a') : (k % 2 ? '#2f8a47' : '#277a3d'), Math.max(1.2, s * 0.07)); } }
+function rockV5(x, y, s, col) { ctx.beginPath(); ctx.moveTo(x - s, y + s * 0.4); ctx.lineTo(x - s * 0.7, y - s * 0.35); ctx.lineTo(x - s * 0.1, y - s * 0.6); ctx.lineTo(x + s * 0.75, y - s * 0.3); ctx.lineTo(x + s, y + s * 0.4); ctx.closePath(); inkFill(col || '#9aa3ad', Math.max(1.5, s * 0.1)); ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.moveTo(x - s * 0.7, y - s * 0.35); ctx.lineTo(x - s * 0.1, y - s * 0.6); ctx.lineTo(x - s * 0.2, y - s * 0.1); ctx.closePath(); ctx.fill(); }
+function mesaV5(x, y, s) { ctx.beginPath(); ctx.moveTo(x - s, y + s * 0.5); ctx.lineTo(x - s * 0.75, y - s * 0.3); ctx.lineTo(x + s * 0.75, y - s * 0.3); ctx.lineTo(x + s, y + s * 0.5); ctx.closePath(); inkFill('#c4693a', Math.max(1.5, s * 0.07)); ctx.beginPath(); ctx.ellipse(x, y - s * 0.3, s * 0.75, s * 0.18, 0, 0, TAU); inkFill('#e8995e', Math.max(1.2, s * 0.05)); ctx.strokeStyle = 'rgba(90,35,10,0.45)'; ctx.lineWidth = Math.max(1, s * 0.04); ctx.beginPath(); ctx.moveTo(x - s * 0.85, y + s * 0.1); ctx.lineTo(x + s * 0.85, y + s * 0.1); ctx.stroke(); }
+function crateV5(x, y, s) { ctx.beginPath(); ctx.rect(x - s / 2, y - s / 2, s, s); inkFill('#c98a45', Math.max(1.5, s * 0.08)); ctx.strokeStyle = '#111'; ctx.lineWidth = Math.max(1, s * 0.06); ctx.beginPath(); ctx.moveTo(x - s / 2, y - s / 2); ctx.lineTo(x + s / 2, y + s / 2); ctx.moveTo(x + s / 2, y - s / 2); ctx.lineTo(x - s / 2, y + s / 2); ctx.stroke(); ctx.strokeRect(x - s * 0.38, y - s * 0.38, s * 0.76, s * 0.76); }
+function v5Deco(B) {
+  if (B.v5deco) return B.v5deco;
+  const rnd = mulberry(B.seed + 99), d = { edge: [] };
+  for (let i = 0; i < 22; i++) d.edge.push({ fx: rnd(), top: rnd() < 0.5, s: 0.022 + rnd() * 0.02, k: rnd() });
+  B.v5deco = d; return d;
+}
+function drawBiomeArena(B, W, H) {
+  drawBiomeArenaV4(B, W, H);
+  const d = v5Deco(B), bio = B.biome || 'forest';
+  for (const e of d.edge) {
+    const x = e.fx * W, y = e.top ? H * (0.015 + e.k * 0.03) : H * (0.955 + e.k * 0.03), s = e.s * W;
+    if (B.kind === 'boss' && e.k < 0.5) continue;
+    if (bio === 'river') { if (e.fx > 0.36 && e.fx < 0.64) continue; bushInk(x, y, s); }
+    else if (bio === 'snow') { if (e.k < 0.5) rockV5(x, y, s * 0.7, '#c9d6e2'); else pineV5(x, y, s * 1.2, true); }
+    else if (bio === 'canyon') { if (e.k < 0.35) mesaV5(x, y, s * 1.3); else rockV5(x, y, s * 0.6, '#b8743f'); }
+    else if (bio === 'plaza') { if (e.k < 0.5) crateV5(x, y, s * 0.8); }
+    else { if (e.k < 0.5) pineV5(x, y, s * 1.1, false); else bushInk(x, y, s * 0.8); }
+  }
+  drawObstacles(B); drawArenaTowers(B);
+}
+/* ---------- HORIZONTAL CASTLE SIEGE ---------- */
+function drawSiegeArena(B, W, H) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip(); drawSiegeArenaInner(B, W, H); ctx.restore(); }
+function drawSiegeArenaInner(B, W, H) {
+  const g = B.geo, d = v5Deco(B), defCol = S.factions[B.sides[1].fid].color;
+  // left: grassy approach with a dirt road to the gate
+  ctx.fillStyle = '#7cbf4e'; ctx.fillRect(0, 0, g.moatLeft, H);
+  for (let i = 0; i < 26; i++) { const fx = ((i * 0.6180339) % 1) * g.moatLeft, fy = ((i * 0.41421) % 1) * H; ctx.fillStyle = 'rgba(200,240,140,0.3)'; ell(fx, fy, W * 0.02, W * 0.008); ctx.fill(); }
+  ctx.fillStyle = '#d9b77a'; ctx.beginPath(); ctx.moveTo(0, H * 0.42); ctx.quadraticCurveTo(g.moatLeft * 0.5, H * 0.6, g.moatLeft, H * 0.45); ctx.lineTo(g.moatLeft, H * 0.55); ctx.quadraticCurveTo(g.moatLeft * 0.5, H * 0.7, 0, H * 0.52); ctx.closePath(); ctx.fill();
+  for (const e of d.edge) if (e.fx * W < g.moatLeft - 20) { const x = e.fx * W, y = e.top ? H * (0.02 + e.k * 0.03) : H * (0.95 + e.k * 0.03); if (e.k < 0.5) pineV5(x, y, e.s * W * 1.1, false); else bushInk(x, y, e.s * W * 0.8); }
+  // right: cobblestone courtyard
+  ctx.fillStyle = '#d8ccb0'; ctx.fillRect(g.right, 0, W - g.right, H);
+  ctx.save(); ctx.beginPath(); ctx.rect(g.right, 0, W - g.right, H); ctx.clip();
+  const st = Math.max(18, H * 0.05); ctx.strokeStyle = 'rgba(110,95,70,0.4)'; ctx.lineWidth = 1.4;
+  for (let rr = st; rr < W; rr += st) { ctx.beginPath(); ctx.arc(W, H / 2, rr, Math.PI * 0.5, Math.PI * 1.5); ctx.stroke();
+    const n = Math.max(6, Math.round(rr * Math.PI / (st * 1.3))); for (let i = 0; i <= n; i++) { const a = Math.PI * 0.5 + (i + (Math.round(rr / st) % 2) * 0.5) / n * Math.PI; ctx.beginPath(); ctx.moveTo(W + Math.cos(a) * rr, H / 2 + Math.sin(a) * rr); ctx.lineTo(W + Math.cos(a) * (rr - st), H / 2 + Math.sin(a) * (rr - st)); ctx.stroke(); } }
+  crateV5(g.right + W * 0.05, H * 0.08, H * 0.05); crateV5(g.right + W * 0.09, H * 0.1, H * 0.04); crateV5(g.right + W * 0.06, H * 0.9, H * 0.05);
+  ctx.restore();
+  // moat (vertical strip) + drawbridge
+  ctx.fillStyle = '#5fb7e6'; ctx.fillRect(g.moatLeft, 0, g.left - g.moatLeft, H);
+  ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 1.5;
+  for (let y = 12; y < H; y += 30) { const xx = (g.moatLeft + g.left) / 2 + Math.sin(RT * 2 + y) * 2; ctx.beginPath(); ctx.moveTo(xx - 6, y); ctx.quadraticCurveTo(xx, y - 4, xx + 6, y); ctx.stroke(); }
+  ctx.strokeStyle = '#111'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(g.moatLeft, 0); ctx.lineTo(g.moatLeft, H); ctx.stroke();
+  ctx.beginPath(); ctx.rect(g.moatLeft - 6, g.gy0 + 6, g.left - g.moatLeft + 8, g.gy1 - g.gy0 - 12); inkFill('#b07a3f', 2.5);
+  ctx.strokeStyle = 'rgba(17,17,17,0.55)'; ctx.lineWidth = 1.2; for (let y = g.gy0 + 14; y < g.gy1 - 8; y += 10) { ctx.beginPath(); ctx.moveTo(g.moatLeft - 6, y); ctx.lineTo(g.left + 2, y); ctx.stroke(); }
+  // vertical stone wall with bricks + merlons on the attacker side
+  for (const o of B.obst) {
+    if (o.t !== 'rect' || o.gate) continue;
+    ctx.beginPath(); ctx.rect(o.x, o.y, o.w, o.h); inkFill('#b9b3a4', 3);
+    ctx.save(); ctx.beginPath(); ctx.rect(o.x, o.y, o.w, o.h); ctx.clip(); ctx.strokeStyle = 'rgba(17,17,17,0.35)'; ctx.lineWidth = 1.2;
+    const bh = 12; for (let y = o.y, k = 0; y < o.y + o.h; y += bh, k++) { ctx.beginPath(); ctx.moveTo(o.x, y); ctx.lineTo(o.x + o.w, y); ctx.stroke(); ctx.beginPath(); ctx.moveTo(o.x + o.w * (k % 2 ? 0.33 : 0.66), y); ctx.lineTo(o.x + o.w * (k % 2 ? 0.33 : 0.66), y + bh); ctx.stroke(); }
+    ctx.restore();
+    for (let y = Math.max(0, o.y) + 4; y < Math.min(H, o.y + o.h) - 8; y += 20) { ctx.beginPath(); ctx.rect(o.x - 6, y, 7, 11); inkFill('#d2ccbd', 2); }
+  }
+  // breakable wooden gate
+  if (!B.gate.broken) {
+    const o = B.obst.find(function (q) { return q.gate; }), hf = B.gate.hp / B.gate.maxHp;
+    if (o) { ctx.beginPath(); ctx.rect(o.x, o.y, o.w, o.h); inkFill(B.gate.flash > 0 ? '#e0a060' : '#a8682e', 3);
+      ctx.strokeStyle = '#111'; ctx.lineWidth = 1.5; for (let y = o.y + o.h / 5; y < o.y + o.h - 2; y += o.h / 5) { ctx.beginPath(); ctx.moveTo(o.x, y); ctx.lineTo(o.x + o.w, y); ctx.stroke(); }
+      ctx.fillStyle = '#555'; ctx.fillRect(o.x + o.w * 0.15, o.y + o.h * 0.2, o.w * 0.7, 4); ctx.fillRect(o.x + o.w * 0.15, o.y + o.h * 0.75, o.w * 0.7, 4);
+      if (hf < 0.6) { ctx.strokeStyle = '#111'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(o.x + 3, o.y + o.h * 0.3); ctx.lineTo(o.x + o.w * 0.6, o.y + o.h * 0.5); ctx.lineTo(o.x + o.w * 0.3, o.y + o.h * 0.7); ctx.stroke(); }
+      setFont(10, 900); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; outlinedText('GATE ' + Math.ceil(B.gate.hp), o.x + o.w / 2, o.y - g.tr - px(4) > 10 ? o.y + o.h / 2 : o.y + o.h / 2, '#ffffff', px(3), '#111'); }
+  } else { ctx.fillStyle = 'rgba(90,55,25,0.85)'; for (let i = 0; i < 6; i++) { ctx.save(); ctx.translate(g.wx + (i % 3 - 1) * 9, g.gy0 + (i + 0.5) * (g.gy1 - g.gy0) / 6); ctx.rotate(i * 0.9); ctx.fillRect(-7, -2.5, 14, 5); ctx.restore(); } }
+  // twin round towers
+  for (const ty of g.ty) { stoneTowerTop(g.wx, ty, g.tr, defCol); }
+  // keep (on the right edge)
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
+  for (const T of B.towers) { stoneTowerTop(T.x, T.y, T.r, defCol); if (T.flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + Math.min(0.5, T.flash * 4) + ')'; circ(T.x, T.y, T.r); ctx.fill(); } }
+  ctx.restore();
+}
+/* layout: a clearly wide battle arena on every screen */
+function renderFrame() {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#1d1a16'; ctx.fillRect(0, 0, cv.width, cv.height);
+  if (!S) return;
+  const full = { x: 0, y: 0, w: VW, h: VH };
+  if (S.phase === 'battle' && S.battle) {
+    if (VW >= 900 && VW >= VH) { const lw0 = Math.round(VW * 0.72); drawBattle({ x: 0, y: 0, w: lw0, h: VH }); drawSidePanel({ x: lw0, y: 0, w: VW - lw0, h: VH }); }
+    else { const ah = Math.round(Math.min(VH * 0.62, VW * 0.62 + 120)); drawBattle({ x: 0, y: 0, w: VW, h: ah }); drawSidePanel({ x: 0, y: ah, w: VW, h: VH - ah }); }
+  } else if (S.phase === 'plinko' && S.plinko) {
+    if (VW >= 900) { drawPlinko({ x: 0, y: 0, w: VW * 0.62, h: VH }); drawSidePanel({ x: VW * 0.62, y: 0, w: VW * 0.38, h: VH }); }
+    else { const ah = Math.round(VH * 0.68); drawPlinko({ x: 0, y: 0, w: VW, h: ah }); drawSidePanel({ x: 0, y: ah, w: VW, h: VH - ah }); }
   } else drawMapScreen(full);
 }
 
