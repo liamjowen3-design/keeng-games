@@ -1684,7 +1684,7 @@ function updateFighterFX3(f, world, dt, superHold) {
       shake3(world, 0.05 + f.ultT * 0.12); f.sup = Math.min(0.35, f.ultT * 0.3);
     }
     if (prev < G.transformAt && f.ultT >= G.transformAt) { playSFX("ultTransform"); // TRANSFORM!
-      f.sup = 1; world.flash = 1; world.flashCol = "#ffffff"; shake3(world, 0.7); world.slow = G.slowMoTime;
+      f.sup = 1; world.flash = 1; world.flashCol = "#ffffff"; shake3(world, 0.7); if (world.fighters.length <= 2) world.slow = G.slowMoTime;
       world.banner = { name: ch.name, ult: ch.ult.name, col: ch.color, t: 0, fresh: true };
       world.camFocus = f; world.camFocusT = 1.0;
       burst3(world, cx, cy, cz, 50, { col: ch.color, spd: 12, life: 0.6 });
@@ -2154,7 +2154,7 @@ function stepMatch(dt) {
 function frameCamera(snap) {
   const W = MATCH.world, cam = VIEW.camera; if (!W) return;
   let look, pos;
-  if (W.camFocus && W.camFocusT > 0) { // dramatic zoom on the transforming fighter
+  if (W.camFocus && W.camFocusT > 0 && MATCH.fighters.length <= 2) { // dramatic zoom on 1v1 only
     const f = W.camFocus, s = fscale3(f);
     look = new THREE.Vector3(f.pos.x, f.pos.y + 1.2 * s, f.pos.z);
     pos = new THREE.Vector3(f.pos.x + f.fwd.x * 2.5 - f.fwd.z * 0.5, f.pos.y + 2.4 * s, f.pos.z + 6.5 * s + f.fwd.z * 2.5);
