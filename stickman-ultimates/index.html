@@ -167,7 +167,7 @@ body.touch.m-match #touch { display: flex; }
       <tr><td>Move</td><td>W A S D</td><td>Arrow keys</td></tr>
       <tr><td>Jump</td><td>Space</td><td>Numpad Enter</td></tr>
       <tr><td>Attack</td><td>Left click</td><td>Numpad 0</td></tr>
-      <tr><td>Dash</td><td>Left Ctrl</td><td>Right Shift</td></tr>
+      <tr><td>Dash</td><td>Q</td><td>Right Shift</td></tr>
       <tr><td>Ultimate</td><td>K or Right click</td><td>Right Ctrl</td></tr>
     </table>
     <p>iPad: joystick on the left, ATK / DASH / JUMP / ULT buttons on the right. Fill your meter by landing hits, then ULT to TRANSFORM into Super Form!</p>
@@ -240,7 +240,7 @@ body.touch.m-match #touch { display: flex; }
   <div class="row center"><button id="c-again" class="go">🏆 New Tournament</button><button id="c-menu">🏠 Menu</button></div>
 </section>
 
-<section id="match" class="screen"><div class="mbtns"><button id="m-menu">⏸ Menu</button><button id="m-skip" style="display:none">⏩ Skip</button></div></section>
+<section id="match" class="screen"><div class="mbtns"><button id="m-menu">⏸ Menu</button><button id="m-sfx" title="Toggle sound">🔊</button><button id="m-skip" style="display:none">⏩ Skip</button></div></section>
 
 <div id="touch">
   <div id="joy"><div id="joy-knob"></div></div>
@@ -568,6 +568,93 @@ const G3 = {
   teamColors: ["#ff4757", "#1e90ff", "#2ed573", "#ffa502"],
   teamNames: ["Red Team", "Blue Team", "Green Team", "Gold Team"]
 };
+
+// ===== sfx3d.js =====
+// ============================================================
+//  SOUND EFFECTS: procedural Web Audio API (no external files)
+// ============================================================
+const SFX = { ctx: null, muted: false, last: {} };
+function sfxCtx() {
+  if (SFX.muted) return null;
+  if (!SFX.ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try { SFX.ctx = new AC(); } catch (e) { return null; }
+  }
+  if (SFX.ctx.state === "suspended") { try { SFX.ctx.resume(); } catch (e) {} }
+  return SFX.ctx;
+}
+function sfxUnlock() { sfxCtx(); }
+["pointerdown", "keydown", "touchstart"].forEach(function (ev) { window.addEventListener(ev, sfxUnlock, { passive: true }); });
+
+function sfxTone(ctx, type, f0, f1, dur, gain, delay) {
+  const t = ctx.currentTime + (delay || 0);
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.setValueAtTime(Math.max(20, f0), t);
+  if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(gain, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(t); o.stop(t + dur + 0.02);
+}
+function sfxNoise(ctx, dur, gain, hp, lp, delay) {
+  const t = ctx.currentTime + (delay || 0);
+  const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const src = ctx.createBufferSource(); src.buffer = buf;
+  let node = src;
+  if (hp) { const f = ctx.createBiquadFilter(); f.type = "highpass"; f.frequency.setValueAtTime(hp, t); node.connect(f); node = f; }
+  if (lp) { const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.setValueAtTime(lp, t); node.connect(f); node = f; }
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  node.connect(g); g.connect(ctx.destination); src.start(t);
+}
+function playSFX(kind, arg) {
+  if (SFX.muted || (typeof MATCH !== "undefined" && MATCH.fast)) return;
+  const now = performance.now();
+  const minGap = kind === "hit" ? 55 : kind === "attack" ? 70 : 40;
+  if (SFX.last[kind] && now - SFX.last[kind] < minGap) return;
+  SFX.last[kind] = now;
+  const ctx = sfxCtx(); if (!ctx) return;
+  if (kind === "attack") {
+    if (arg === "shoot" || arg === "throw") { sfxTone(ctx, "triangle", 720, 240, 0.11, 0.12); sfxNoise(ctx, 0.08, 0.08, 1200, 4200); }
+    else if (arg === "cast") { sfxTone(ctx, "sine", 420, 880, 0.14, 0.11); sfxTone(ctx, "triangle", 640, 1180, 0.12, 0.07, 0.02); }
+    else if (arg === "slam" || arg === "bash") { sfxTone(ctx, "sawtooth", 190, 65, 0.16, 0.13); sfxNoise(ctx, 0.12, 0.11, 150, 1400); }
+    else { sfxNoise(ctx, 0.1, 0.12, 600, 3200); sfxTone(ctx, "triangle", 380, 150, 0.1, 0.09); }
+  } else if (kind === "hit") {
+    const heavy = !!arg;
+    sfxTone(ctx, "triangle", heavy ? 160 : 210, 45, heavy ? 0.18 : 0.11, heavy ? 0.22 : 0.14);
+    sfxNoise(ctx, heavy ? 0.14 : 0.08, heavy ? 0.2 : 0.12, 200, heavy ? 2200 : 2800);
+  } else if (kind === "dash") {
+    sfxNoise(ctx, 0.12, 0.14, 900, 4500); sfxTone(ctx, "sine", 320, 680, 0.1, 0.08);
+  } else if (kind === "jump") {
+    sfxTone(ctx, "sine", 240, 520, 0.11, 0.09);
+  } else if (kind === "ultCharge") {
+    sfxTone(ctx, "sawtooth", 140, 440, 0.55, 0.1); sfxTone(ctx, "sine", 280, 880, 0.55, 0.08);
+  } else if (kind === "ultTransform") {
+    sfxNoise(ctx, 0.28, 0.22, 180, 3600);
+    sfxTone(ctx, "sawtooth", 220, 660, 0.32, 0.14);
+    sfxTone(ctx, "triangle", 440, 880, 0.35, 0.12, 0.04);
+    sfxTone(ctx, "sine", 110, 55, 0.35, 0.18);
+  } else if (kind === "ultBlast") {
+    sfxNoise(ctx, 0.34, 0.22, 100, 1800); sfxTone(ctx, "sawtooth", 150, 42, 0.36, 0.18);
+  } else if (kind === "ko") {
+    sfxNoise(ctx, 0.4, 0.24, 80, 1500);
+    sfxTone(ctx, "sawtooth", 130, 38, 0.45, 0.22);
+    sfxTone(ctx, "triangle", 520, 260, 0.35, 0.12, 0.08);
+  }
+}
+function toggleSFX() {
+  SFX.muted = !SFX.muted;
+  const b = document.getElementById("m-sfx");
+  if (b) b.textContent = SFX.muted ? "🔇" : "🔊";
+}
+window.addEventListener("DOMContentLoaded", function () {
+  const b = document.getElementById("m-sfx");
+  if (b) b.addEventListener("click", toggleSFX);
+});
 
 // ===== poses.js =====
 // ============================================================
@@ -1543,7 +1630,7 @@ function renderFighter3(f, t) {
 }
 
 // ---- basic attack: every hurtful thing is an FX with an owner ----
-function startAttack3(f) { if (f.atkT >= 0 || f.ultT >= 0 || f.ko) return false; f.atkT = 0; return true; }
+function startAttack3(f) { if (f.atkT >= 0 || f.ultT >= 0 || f.ko) return false; f.atkT = 0; playSFX("attack", f.ch.attack.anim); return true; }
 function handPos(f) { const s = fscale3(f); return new THREE.Vector3(f.pos.x + f.fwd.x * 0.55 * s, f.pos.y + (f.liftFx || 0) + 1.05 * s, f.pos.z + f.fwd.z * 0.55 * s); }
 function fxBase3(f, type, extra) {
   return Object.assign({ type: type, owner: f, team: f.team, x: f.pos.x, y: f.pos.y + 1.1, z: f.pos.z, fx: f.fwd.x, fz: f.fwd.z, col: f.ch.color, t: 0, lastHit: {}, dmg: 0, hitEvery: 9 }, extra || {});
@@ -1572,7 +1659,7 @@ function spawnBasic3(f, world) {
 function startDash3(f, world, dx, dz) {
   if (f.dashCd > 0 || f.ultT >= 0 || f.ko || f.hurtT > 0) return false;
   const d = Math.hypot(dx, dz); if (d > 0.01) setYaw(f, Math.atan2(-dz / d, dx / d));
-  f.dashT = G3.dashTime; f.dashCd = G3.dashCooldown; f.atkT = -1;
+  f.dashT = G3.dashTime; f.dashCd = G3.dashCooldown; f.atkT = -1; playSFX("dash");
   burst3(world, f.pos.x, f.pos.y + 1, f.pos.z, 14, { col: f.ch.color, spd: 4, life: 0.35 });
   world.fx.push({ type: "ring", x: f.pos.x, y: f.pos.y + 0.05, z: f.pos.z, r: 1.6, t: 0, life: 0.3, col: f.ch.color });
   return true;
@@ -1581,7 +1668,7 @@ function startDash3(f, world, dx, dz) {
 // ---- Ultimate ----
 function startUlt3(f, world) {
   if (f.ultT >= 0 || f.ko) return false;
-  f.ultT = 0; f.atkT = -1; f.reverting = false; f.meter = 0; f.superT = 0; f.dashT = 0;
+  f.ultT = 0; f.atkT = -1; f.reverting = false; f.meter = 0; f.superT = 0; f.dashT = 0; playSFX("ultCharge");
   world.fx.push({ type: "ring", x: f.pos.x, y: f.pos.y + 0.05, z: f.pos.z, r: 3, t: 0, life: 0.6, col: f.ch.color });
   return true;
 }
@@ -1596,7 +1683,7 @@ function updateFighterFX3(f, world, dt, superHold) {
         const x = cx + q * Math.cos(a) * R, y = cy + u * R, z = cz + q * Math.sin(a) * R; burst3(world, x, y, z, 1, { col: i ? ch.color : "#ffffff", dir: [(cx - x) * 3, (cy - y) * 3, (cz - z) * 3], spread: 0.1, spd: 1, life: 0.33 }); }
       shake3(world, 0.05 + f.ultT * 0.12); f.sup = Math.min(0.35, f.ultT * 0.3);
     }
-    if (prev < G.transformAt && f.ultT >= G.transformAt) { // TRANSFORM!
+    if (prev < G.transformAt && f.ultT >= G.transformAt) { playSFX("ultTransform"); // TRANSFORM!
       f.sup = 1; world.flash = 1; world.flashCol = "#ffffff"; shake3(world, 0.7); world.slow = G.slowMoTime;
       world.banner = { name: ch.name, ult: ch.ult.name, col: ch.color, t: 0, fresh: true };
       world.camFocus = f; world.camFocusT = 1.0;
@@ -1607,7 +1694,7 @@ function updateFighterFX3(f, world, dt, superHold) {
       world.fx.push({ type: "pillar", x: cx, z: cz, t: 0, life: 0.6, col: ch.color, dmg: 0, lastHit: {} });
       burst3(world, cx, cy + 0.5, cz, 16, { col: "#ffd76a", spd: 3, life: 0.4 });
     }
-    if (prev < G.attackAt && f.ultT >= G.attackAt) spawnUltSteps3(f, world);
+    if (prev < G.attackAt && f.ultT >= G.attackAt) { playSFX("ultBlast"); spawnUltSteps3(f, world); }
     if (f.ultT >= G.ultDuration) { f.ultT = -1; f.animT = 0; f.superT = superHold; }
   } else if (f.superT > 0) {
     f.superT -= dt;
@@ -1779,11 +1866,11 @@ function teamRing(col) { const m = new THREE.Mesh(GEO.ring, new THREE.MeshBasicM
 // ===== input3d.js =====
 // ============================================================
 //  INPUT: keyboard (event.code), mouse, and iPad touch joystick
-//  P1: WASD move, Space jump, Left Click attack, Left Ctrl dash, K / Right Click ult
+//  P1: WASD move, Space jump, Left Click attack, Q dash, K / Right Click ult
 //  P2: Arrows move, Numpad 0 attack, Right Shift dash, Right Ctrl ult, Numpad Enter jump
 // ============================================================
 const INPUT = { down: {}, pressed: {}, joy: { x: 0, z: 0, id: null }, touch: {}, tpressed: {}, p2Human: false, active: false };
-const GAME_CODES = ["KeyW", "KeyA", "KeyS", "KeyD", "Space", "ControlLeft", "KeyK", "KeyJ", "KeyL", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight",
+const GAME_CODES = ["KeyW", "KeyA", "KeyS", "KeyD", "Space", "KeyQ", "KeyK", "KeyJ", "KeyL", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight",
   "Numpad0", "ShiftRight", "ControlRight", "NumpadEnter", "NumpadDecimal", "Insert"];
 window.addEventListener("keydown", function (e) {
   const c = e.code || e.key;
@@ -1811,7 +1898,7 @@ function readP1() {
   if (Math.abs(J.x) + Math.abs(J.z) > 0.15) { mx = J.x; mz = J.z; }
   return { mx: Math.max(-1, Math.min(1, mx)), mz: Math.max(-1, Math.min(1, mz)),
     jump: tap("Space") || T.jump || TP.jump, atk: tap("Mouse0") || key("KeyJ") || T.atk || TP.atk,
-    dash: tap("ControlLeft") || tap("KeyL") || TP.dash, ult: tap("KeyK") || tap("Mouse2") || T.ult || TP.ult };
+    dash: tap("KeyQ") || tap("KeyL") || TP.dash, ult: tap("KeyK") || tap("Mouse2") || T.ult || TP.ult };
 }
 function readP2() {
   return { mx: (key("ArrowRight") ? 1 : 0) - (key("ArrowLeft") ? 1 : 0), mz: (key("ArrowDown") ? 1 : 0) - (key("ArrowUp") ? 1 : 0),
@@ -1971,7 +2058,7 @@ function stepFighterMatch(f, inp, dt) {
     if (inp.ult && f.meter >= G.meterMax) { const e = nearestEnemy(f, MATCH.fighters); if (e) faceToward(f, e.pos.x, e.pos.z); startUlt3(f, world); }
     else if (inp.dash) startDash3(f, world, ml > 0.1 ? mx : f.fwd.x, ml > 0.1 ? mz : f.fwd.z);
     else if (inp.atk && f.hurtT <= 0 && f.dashT <= 0) { if (startAttack3(f)) { const e = nearestEnemy(f, MATCH.fighters); if (e && Math.hypot(e.pos.x - f.pos.x, e.pos.z - f.pos.z) < 10) faceToward(f, e.pos.x, e.pos.z); } }
-    if (inp.jump && f.onGround && f.hurtT <= 0) { f.vy = G3.jumpPower; f.onGround = false; burst3(world, f.pos.x, f.pos.y + 0.1, f.pos.z, 6, { col: "#ffffff", spd: 2, life: 0.3 }); }
+    if (inp.jump && f.onGround && f.hurtT <= 0) { f.vy = G3.jumpPower; f.onGround = false; playSFX("jump"); burst3(world, f.pos.x, f.pos.y + 0.1, f.pos.z, 6, { col: "#ffffff", spd: 2, life: 0.3 }); }
   }
   let vx = 0, vz = 0;
   if (!busy) {
@@ -2012,9 +2099,9 @@ function applyHits3(target) {
     target.meter = Math.min(G.meterMax, target.meter + G.meterPerHurt * dmg / G.attackDamage);
     burst3(world, _p.x, _p.y, _p.z, dmg > 5 ? 18 : 9, { col: "#ffffff", spd: dmg > 5 ? 9 : 6, life: 0.3 });
     burst3(world, _p.x, _p.y, _p.z, dmg > 5 ? 8 : 4, { col: f.col, spd: 4, life: 0.45, big: true });
-    shake3(world, Math.min(0.35, 0.05 + dmg * 0.03));
+    shake3(world, Math.min(0.35, 0.05 + dmg * 0.03)); playSFX("hit", dmg > 5);
     if (f.type === "proj") f.dead = true;
-    if (target.hp <= 0) { target.ko = true; target.koT = 0; f.owner.kos++; target.falls++; target.stocks--; target.respawnT = target.stocks > 0 ? 2.0 : 0; world.slow = Math.max(world.slow, 0.6); shake3(world, 0.6); burst3(world, _p.x, _p.y, _p.z, 30, { col: target.ch.color, spd: 6, life: 0.8, big: true }); if (!MATCH.fast) showBigText("K.O.!", "#ff4757", true); }
+    if (target.hp <= 0) { target.ko = true; target.koT = 0; f.owner.kos++; target.falls++; target.stocks--; target.respawnT = target.stocks > 0 ? 2.0 : 0; world.slow = Math.max(world.slow, 0.6); shake3(world, 0.6); burst3(world, _p.x, _p.y, _p.z, 30, { col: target.ch.color, spd: 6, life: 0.8, big: true }); playSFX("ko"); if (!MATCH.fast) showBigText("K.O.!", "#ff4757", true); }
   }
 }
 
