@@ -165,13 +165,13 @@ body.touch.m-match #touch { display: flex; }
     <table>
       <tr><th></th><th>Player 1</th><th>Player 2</th></tr>
       <tr><td>Move</td><td>W A S D</td><td>Arrow keys</td></tr>
-      <tr><td>Jump</td><td>Space</td><td>Numpad Enter</td></tr>
+      <tr><td>Jump</td><td>Space</td><td>Numpad . (dot)</td></tr>
       <tr><td>Attack</td><td>Left click</td><td>Numpad 0</td></tr>
-      <tr><td>Dash</td><td>Q</td><td>Right Shift</td></tr>
-      <tr><td>Ultimate</td><td>K or Right click</td><td>Right Ctrl</td></tr>
+      <tr><td>Dash</td><td>Q</td><td>Numpad Enter</td></tr>
+      <tr><td>Ultimate</td><td>K or Right click</td><td>Numpad 2</td></tr>
     </table>
     <p>iPad: joystick on the left, ATK / DASH / JUMP / ULT buttons on the right. Fill your meter by landing hits, then ULT to TRANSFORM into Super Form!</p>
-    <p class="note">Why Right Ctrl for P2's Ultimate? Browsers can't detect the Fn key, so Right Ctrl takes its place.</p>
+    
   </div>
 </section>
 
@@ -1867,11 +1867,11 @@ function teamRing(col) { const m = new THREE.Mesh(GEO.ring, new THREE.MeshBasicM
 // ============================================================
 //  INPUT: keyboard (event.code), mouse, and iPad touch joystick
 //  P1: WASD move, Space jump, Left Click attack, Q dash, K / Right Click ult
-//  P2: Arrows move, Numpad 0 attack, Right Shift dash, Right Ctrl ult, Numpad Enter jump
+//  P2: Arrows move, Numpad 0 attack, Numpad Enter dash, Numpad 2 ult, Numpad . jump
 // ============================================================
 const INPUT = { down: {}, pressed: {}, joy: { x: 0, z: 0, id: null }, touch: {}, tpressed: {}, p2Human: false, active: false };
 const GAME_CODES = ["KeyW", "KeyA", "KeyS", "KeyD", "Space", "KeyQ", "KeyK", "KeyJ", "KeyL", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight",
-  "Numpad0", "ShiftRight", "ControlRight", "NumpadEnter", "NumpadDecimal", "Insert"];
+  "Numpad0", "Numpad2", "ShiftRight", "ControlRight", "NumpadEnter", "NumpadDecimal", "Insert"];
 window.addEventListener("keydown", function (e) {
   const c = e.code || e.key;
   INPUT.down[c] = true; INPUT.pressed[c] = true;
@@ -1902,7 +1902,7 @@ function readP1() {
 }
 function readP2() {
   return { mx: (key("ArrowRight") ? 1 : 0) - (key("ArrowLeft") ? 1 : 0), mz: (key("ArrowDown") ? 1 : 0) - (key("ArrowUp") ? 1 : 0),
-    jump: tap("NumpadEnter") || tap("NumpadDecimal"), atk: key("Numpad0") || key("Insert"), dash: tap("ShiftRight"), ult: tap("ControlRight") };
+    jump: tap("NumpadDecimal"), atk: key("Numpad0") || key("Insert"), dash: tap("NumpadEnter"), ult: tap("Numpad2") };
 }
 function clearPressed() { INPUT.pressed = {}; INPUT.tpressed = {}; }
 
