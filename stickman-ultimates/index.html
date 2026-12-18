@@ -186,6 +186,9 @@ body.touch.m-match #touch { display: flex; }
 .hslot{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:9px;font-size:.84rem}
 .hslot-ch{color:#ffd32a;font-weight:700;margin:4px 0}
 .hslot-btns{display:flex;gap:5px;margin-top:5px}.hslot-btns button{font-size:.72rem;padding:4px 7px}
+
+#shop { position: fixed; top: 52px; right: 0; bottom: 0; width: min(420px, 46vw); z-index: 20; }
+@media (orientation: portrait) { #shop { top: auto; left: 0; width: 100%; height: 50vh; } #shop .gpanel { border-left: 0; border-top: 3px solid #111; } }
 </style>
 </head>
 <body class="m-menu">
@@ -1029,10 +1032,7 @@ function buySkin(skinId) {
   return true;
 }
 function clearSkinThumbs(charId) {
-  if (typeof THUMB_CACHE !== "undefined") {
-    delete THUMB_CACHE[charId + "_0"];
-    delete THUMB_CACHE[charId + "_1"];
-  }
+  if (typeof THUMBS !== "undefined") { delete THUMBS[charId + "B"]; delete THUMBS[charId + "S"]; }
 }
 
 // Check achievement-based free skin unlocks; returns array of newly unlocked skin names
@@ -1323,8 +1323,124 @@ function applySkinToModel(m, skin) {
   m.skinUpdate = anims.length ? function (t, j, sup) { anims.forEach(function (fn) { fn(t, j, sup); }); } : null;
 }
 
+
 // ============================================================
-//  SKIN SHOP 3D PREVIEW & UI
+//  SKIN SHOP 3D PREVIEW & UI (v5)
+// ============================================================
+const SHOP = { scene: null, world: null, f: null, skin: SKINS[0], filter: "all", form: "basic", camAng: 0.45, camPitch: 0.22, t: 0, drag: null };
+
+function shopInit() {
+  const s = new THREE.Scene(); galLights(s); s.background = new THREE.Color("#141126"); SHOP.scene = s;
+  const ped = new THREE.Group();
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.95, 0.26, 36), new THREE.MeshPhongMaterial({ color: "#272340", shininess: 80 }));
+  top.position.y = -0.13; ped.add(top);
+  const rim = new THREE.Mesh(GEO.ring, new THREE.MeshBasicMaterial({ color: "#ffd32a" }));
+  rim.rotation.x = -Math.PI / 2; rim.scale.setScalar(1.72); rim.position.y = 0.01; ped.add(rim);
+  s.add(ped);
+  SHOP.world = makeWorld3(s);
+  // drag to spin the preview camera
+  const cv = VIEW.canvas;
+  const down = function (x, y) { if (MODE3 === "shop") SHOP.drag = { x: x, y: y, a: SHOP.camAng, p: SHOP.camPitch }; };
+  const move = function (x, y) { if (!SHOP.drag) return; SHOP.camAng = SHOP.drag.a - (x - SHOP.drag.x) * 0.01; SHOP.camPitch = Math.max(-0.05, Math.min(1.0, SHOP.drag.p + (y - SHOP.drag.y) * 0.006)); };
+  cv.addEventListener("mousedown", function (e) { down(e.clientX, e.clientY); });
+  window.addEventListener("mousemove", function (e) { move(e.clientX, e.clientY); });
+  window.addEventListener("mouseup", function () { SHOP.drag = null; });
+  cv.addEventListener("touchstart", function (e) { if (MODE3 === "shop") { const t = e.touches[0]; down(t.clientX, t.clientY); } }, { passive: true });
+  cv.addEventListener("touchmove", function (e) { const t = e.touches[0]; move(t.clientX, t.clientY); }, { passive: true });
+  cv.addEventListener("touchend", function () { SHOP.drag = null; });
+
+  document.querySelectorAll("#shop [data-sfilt]").forEach(function (b) { b.onclick = function () { SHOP.filter = b.dataset.sfilt; shopRenderList(); }; });
+  document.querySelectorAll("#shop [data-sform]").forEach(function (b) {
+    b.onclick = function () { SHOP.form = b.dataset.sform; document.querySelectorAll("#shop [data-sform]").forEach(function (x) { x.classList.toggle("on", x === b); }); };
+  });
+  const act = document.getElementById("sh-action"); if (act) act.onclick = shopActionClick;
+  const uneq = document.getElementById("sh-unequip");
+  if (uneq) uneq.onclick = function () { if (SHOP.skin) { equipSkin(SHOP.skin.ch, null); shopSelect(SHOP.skin); shopRenderList(); } };
+  updateCoinDisplays();
+}
+
+function openShop(selectSkinId) {
+  checkAchievementUnlocks();
+  updateCoinDisplays();
+  const id = typeof selectSkinId === "string" ? selectSkinId : null;
+  showScreen3("shop");
+  shopRenderList();
+  shopSelect((id && SKIN_BY_ID[id]) || SHOP.skin || SKINS[0]);
+}
+
+function shopFilteredSkins() {
+  return SKINS.filter(function (s) {
+    const ch = CHAR_BY_ID[s.ch];
+    if (SHOP.filter === "weapon") return ch && ch.group === "weapon";
+    if (SHOP.filter === "block") return ch && ch.group === "block";
+    if (SHOP.filter === "special") return ch && ch.group === "special";
+    if (SHOP.filter === "owned") return isSkinOwned(s.id);
+    if (SHOP.filter === "unlockable") return !!s.unlock;
+    return true;
+  });
+}
+
+function shopRenderList() {
+  document.querySelectorAll("#shop [data-sfilt]").forEach(function (b) { b.classList.toggle("on", b.dataset.sfilt === SHOP.filter); });
+  const box = document.getElementById("sh-list"); if (!box) return;
+  box.innerHTML = "";
+  const list = shopFilteredSkins();
+  if (!list.length) { box.innerHTML = '<div class="hint">No skins in this category yet. Beat Dungeons or win Matchmaking to earn coins!</div>'; return; }
+  list.forEach(function (s) {
+    const ch = CHAR_BY_ID[s.ch], owned = isSkinOwned(s.id), eq = PROG.equippedSkins[s.ch] === s.id;
+    const d = document.createElement("div");
+    d.className = "scard r-" + s.rarity + (SHOP.skin && SHOP.skin.id === s.id ? " sel" : "") + (owned ? " owned" : "");
+    d.dataset.skin = s.id;
+    d.innerHTML = '<div class="sc-top"><span class="sc-rar">' + s.rarity.toUpperCase() + '</span><span class="sc-price">' + (eq ? "✅ EQUIPPED" : owned ? "OWNED" : "🪙 " + s.price) + '</span></div>' +
+      '<div class="sc-name">' + s.name + '</div><div class="sc-ch">' + (ch ? ch.name : s.ch) + (s.unlock ? ' · 🏆' : '') + '</div>';
+    d.onclick = function () { shopSelect(s); };
+    box.appendChild(d);
+  });
+}
+
+function shopSelect(skin) {
+  SHOP.skin = skin;
+  if (SHOP.f) { SHOP.scene.remove(SHOP.f.model.root); disposeObj(SHOP.f.model.root); SHOP.f = null; }
+  const ch = CHAR_BY_ID[skin.ch] || CHARACTERS[0];
+  const m = buildStickman(ch, { skin: skin });
+  SHOP.f = { ch: ch, model: m, sup: 0 };
+  SHOP.scene.add(m.root);
+
+  const owned = isSkinOwned(skin.id), eq = PROG.equippedSkins[skin.ch] === skin.id;
+  const info = document.getElementById("sh-info");
+  if (info) info.innerHTML = '<div class="sh-head"><span class="sc-rar r-' + skin.rarity + '">' + skin.rarity.toUpperCase() + '</span> <b>' + skin.name + '</b> <small>for ' + ch.name + '</small></div>' +
+    '<div class="sh-desc">' + skin.desc + '</div>' + (skin.unlock && !owned ? '<div class="sh-ach">🏆 Unlock challenge: ' + skin.unlockText + '</div>' : '');
+  const act = document.getElementById("sh-action"), uneq = document.getElementById("sh-unequip");
+  if (act) {
+    act.disabled = false;
+    if (eq) { act.textContent = "✅ Equipped"; act.disabled = true; }
+    else if (owned) act.textContent = "👕 Equip Skin";
+    else { act.textContent = "🪙 Buy for " + skin.price + " Coins"; act.disabled = (PROG.coins || 0) < skin.price; }
+  }
+  if (uneq) uneq.style.display = eq ? "" : "none";
+  document.querySelectorAll("#sh-list .scard").forEach(function (el) { el.classList.toggle("sel", el.dataset.skin === skin.id); });
+}
+
+function shopActionClick() {
+  const s = SHOP.skin; if (!s) return;
+  if (isSkinOwned(s.id)) { equipSkin(s.ch, s.id); playSFX("pickup"); }
+  else {
+    if (!buySkin(s.id)) { showBigText("NEED MORE COINS! PLAY DUNGEON!", "#ff4757", true); return; }
+    showBigText("UNLOCKED " + s.name.toUpperCase() + "!", "#ffd32a", true);
+  }
+  shopSelect(s); shopRenderList(); updateCoinDisplays();
+}
+
+function shopUpdate(dt) {
+  SHOP.t += dt;
+  if (!SHOP.drag) SHOP.camAng += dt * 0.55;
+  if (SHOP.f) { const sup = SHOP.form === "super" ? 1 : 0; SHOP.f.sup = sup; poseModel(SHOP.f.model, animPose("idle", SHOP.t), sup, SHOP.t); SHOP.f.model.root.rotation.y = 0; }
+  const cam = VIEW.camera, r = 5.4;
+  cam.position.set(Math.sin(SHOP.camAng) * r, 1.35 + SHOP.camPitch * 3.0, Math.cos(SHOP.camAng) * r);
+  cam.lookAt(0, 1.15, 0);
+  VIEW.renderer.render(SHOP.scene, cam);
+}
+
 // ===== sfx3d.js =====
 // ============================================================
 //  SOUND EFFECTS: procedural Web Audio API (no external files)
@@ -2553,7 +2669,7 @@ function updateFighterFX3(f, world, dt, superHold) {
     f.superT -= dt;
     if (f.superT <= 0) { f.reverting = true; burst3(world, cx, cy, cz, 26, { col: ch.color, spd: 4, life: 0.6, big: true }); }
   }
-  if (f.reverting) { f.sup = Math.max(0, f.sup - dt / G.revertFade); if (f.sup <= 0) { f.reverting = false; f.growTarget = 1; } }
+  if (f.reverting) { f.sup = Math.max(0, f.sup - dt / G.revertFade); if (f.sup <= 0) { f.reverting = false; f.growTarget = 1; if (f.ch.id === "godduality") { f.godTransformed = false; applyGodTint(f); } } }
   if (f.sup > 0.5 && Math.random() < 0.6) burst3(world, cx + (Math.random() - 0.5) * 0.8, f.pos.y + 0.2, cz + (Math.random() - 0.5) * 0.8, 1, { col: Math.random() < 0.3 ? "#ffffff" : ch.color, dir: [0, 2.5, 0], spread: 0.6, spd: 1, life: 0.7 });
 }
 
@@ -4037,7 +4153,7 @@ function startTournament(slots) {
   if (all) {
     players = players.filter(function (p, i) { return used.indexOf(p.ch) === i; });
     CHARACTERS.forEach(function (c) { if (!players.some(function (p) { return p.ch === c; })) players.push({ ch: c, ctrl: "cpu" }); });
-  } else while (players.length < 8) { const c = rndChar(used); used.push(c); players.push({ ch: c, ctrl: "cpu" }); }
+  } else { const want = SETUP.tourSize === 16 ? 16 : 8; while (players.length < want) { const c = rndChar(used); used.push(c); players.push({ ch: c, ctrl: "cpu" }); } }
   TOUR.players = players; TOUR.spectate = spectate; TOUR.rules = JSON.parse(JSON.stringify(SETUP.rules)); TOUR.arena = SETUP.arena;
   TOUR.plan = planRounds(players.length, TOUR.rules);
   TOUR.order = players.map(function (p, i) { return i; });
@@ -5251,7 +5367,7 @@ function launchHostedLobby() {
       const p2s = MM_STATE.slots.find(function (s) { return s.role === "p2"; });
       SETUP.slots.push({ team: 1, ctrl: "p2", key: "p20", ch: p2s ? p2s.ch : rndChar() });
     }
-    startTournament();
+    startTournament(SETUP.slots);
     return;
   }
   const used = [];
@@ -5354,7 +5470,7 @@ function boot3() {
   nav("m-menu", function () { DUNGEON.active = false; updateDungeonHud(); disposeMatch(); showScreen3("menu"); });
   nav("r-change", function () { openSetup(SETUP.mode); }); nav("r-menu", function () { DUNGEON.active = false; updateDungeonHud(); disposeMatch(); showScreen3("menu"); });
   nav("c-again", function () { openSetup("tour"); }); nav("c-menu", function () { showScreen3("menu"); });
-  galInit3(); shopInit(); setupInit(); tourInit(); mmInit(); tutInit();
+  [galInit3, shopInit, setupInit, tourInit, mmInit, tutInit].forEach(function (fn) { try { fn(); } catch (e) { console.error("init failed:", e); } });
   showScreen3("menu"); onResize();
   let last = performance.now();
   function frame(now) {
