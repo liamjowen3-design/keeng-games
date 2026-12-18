@@ -201,7 +201,7 @@ body.touch.m-match #touch { display: flex; }
 <div id="nogl"><div>😢 This device couldn't start 3D (WebGL). Try Safari or Chrome with hardware acceleration on.</div></div>
 
 <header id="topbar">
-  <h1>⚡ Stickman Ultimates <span>3D · v5.2</span></h1>
+  <h1>⚡ Stickman Ultimates <span>3D · v5.4</span></h1>
   <div class="coin-pill">🪙 <b class="coin-val">0</b> · 🔑 <b class="tok-val">0</b></div>
   <nav><button id="nav-home">🏠</button><button id="nav-play">🥊 Play</button><button id="nav-mm">⚔️ Matchmaking</button><button id="nav-shop">🛍️ Shop</button><button id="nav-gallery">🖼️ Gallery</button></nav>
 </header>
@@ -972,6 +972,10 @@ const SKINS = [
     desc: "Glitching body that randomly shifts between all 8 forms",
     pal: { head: "#2b133d", body: "#1a0b26", glow: "#00f5ff", eye: "#ff4757", armor: "#ff6b81", accent: "#feca57" },
     parts: ["divineGeo", "afterimages"], style: "glitch", trail: "glitch" },
+  { id: "skin_blake", ch: "johnrandom", name: "Blake", rarity: "rare", price: 120,
+    desc: "Blonde-brown hair, blue shirt, black shorts, black basketball shoes, and basketball-style random moves!",
+    pal: { head: "#f3c69f", body: "#e8b48a", glow: "#ff7a18", eye: "#3b82f6", armor: "#2563eb", accent: "#ffd32a" },
+    parts: ["blakeHair", "blakeShirt", "blakeShorts", "blakeShoes", "blakeBall"], trail: "spark" },
   { id: "greedy_scrooge", ch: "greedy", name: "Scrooge", rarity: "rare", price: 230,
     desc: "Victorian ghost with chains & floating cursed gold coins",
     pal: { head: "#2b3830", body: "#1a241e", glow: "#ffd32a", eye: "#74f9ff", armor: "#f1c40f", accent: "#74f9ff" },
@@ -1007,6 +1011,7 @@ function getEquippedSkin(charId) {
   const id = PROG.equippedSkins[charId];
   return id && isSkinOwned(id) ? SKIN_BY_ID[id] : null;
 }
+function getEquippedSkinId(charId) { const s = getEquippedSkin(charId); return s ? s.id : null; }
 function equipSkin(charId, skinId) {
   if (!skinId) { delete PROG.equippedSkins[charId]; }
   else if (isSkinOwned(skinId)) { PROG.equippedSkins[charId] = skinId; }
@@ -1321,6 +1326,10 @@ function applySkinToModel(m, skin) {
     });
   }
 
+  // remember Blake pieces so they can follow the posed limbs
+  m.blake = parts.indexOf("blakeShirt") >= 0 ? {} : null;
+  if (m.blake) buildBlakeLook(m, anims);
+
   m.skinUpdate = anims.length ? function (t, j, sup) { anims.forEach(function (fn) { fn(t, j, sup); }); } : null;
 }
 
@@ -1440,6 +1449,82 @@ function shopUpdate(dt) {
   cam.position.set(Math.sin(SHOP.camAng) * r, 1.35 + SHOP.camPitch * 3.0, Math.cos(SHOP.camAng) * r);
   cam.lookAt(0, 1.15, 0);
   VIEW.renderer.render(SHOP.scene, cam);
+}
+
+// ============================================================
+//  v5.4 BLAKE SKIN (John Random): hair, blue shirt, black shorts,
+//  black basketball shoes, orbiting mini basketball
+// ============================================================
+function buildBlakeLook(m, anims) {
+  const body = m.body, headG = m.headG, B = m.blake;
+  const add = function (geo, mat, parent) { const o = new THREE.Mesh(geo, mat); (parent || body).add(o); return o; };
+  const hair = own(matPhong("#b58642", { shininess: 40 }));
+  const hairHi = own(matPhong("#cfa055", { shininess: 60 }));
+  const shirt = own(matPhong("#2563eb", { shininess: 50 }));
+  const shorts = own(matPhong("#16161d", { shininess: 40 }));
+  const shoe = own(matPhong("#121218", { shininess: 90 }));
+  const white = own(matPhong("#f8fafc", { shininess: 60 }));
+  const blue = own(matGlow("#3b82f6")), orange = own(matGlow("#ff7a18"));
+
+  // hair: cap + messy spikes on top & back
+  const cap = add(HALF_SPHERE, hair, headG); cap.scale.set(11.7, 9.5, 11.7); cap.position.y = 3.2;
+  const back = add(HAND_GEO, hair, headG); back.scale.set(6, 8, 11.4); back.position.set(-8.2, 1.5, 0);
+  B.spikes = [];
+  for (let i = 0; i < 9; i++) {
+    const sp = add(GEO.cone, i % 2 ? hairHi : hair, headG);
+    const a = i / 9 * Math.PI * 2, rr = i < 6 ? 5.5 : 2.2;
+    sp.scale.set(3.2, 8 + (i % 3) * 2, 3.2);
+    sp.position.set(Math.cos(a) * rr - 1.5, 11.5 + (i % 3), Math.sin(a) * rr);
+    sp.rotation.set(Math.sin(a) * 0.55, 0, -Math.cos(a) * 0.55 - 0.15);
+  }
+  const fringe = add(GEO.cone, hairHi, headG); fringe.scale.set(3, 7, 3); fringe.position.set(7.5, 9.5, 0); fringe.rotation.z = -2.2;
+
+  // blue shirt over torso + white collar
+  B.shirt = add(TORSO_GEO, shirt); B.shirt.scale.set(1.16, 0.98, 0.92);
+  B.collar = add(GEO.torus, white); B.collar.scale.set(4.6, 4.6, 2.2); B.collar.rotation.x = Math.PI / 2;
+  // sleeves on upper arms
+  B.sleeveF = add(BAND_GEO, shirt); B.sleeveB = add(BAND_GEO, shirt);
+  B.trimF = add(BAND_GEO, white); B.trimB = add(BAND_GEO, white);
+  // black shorts on hips + side trim
+  B.shorts = add(BAND_GEO, shorts);
+  B.shortLegF = add(BAND_GEO, shorts); B.shortLegB = add(BAND_GEO, shorts);
+  B.sideF = add(GEO.box, white); B.sideB = add(GEO.box, white);
+  // high-top basketball shoes
+  B.shoeF = add(FOOT_GEO, shoe); B.shoeB = add(FOOT_GEO, shoe);
+  B.soleF = add(FOOT_GEO, white); B.soleB = add(FOOT_GEO, white);
+  B.stripeF = add(GEO.box, blue); B.stripeB = add(GEO.box, blue);
+  B.accentF = add(GEO.box, orange); B.accentB = add(GEO.box, orange);
+  // mini basketball orbiting near hip
+  B.ball = new THREE.Group(); body.add(B.ball);
+  const ballMesh = add(HAND_GEO, own(matPhong("#ff7a18", { shininess: 80, emissive: "#ff7a18", emissiveIntensity: 0.15 })), B.ball); ballMesh.scale.setScalar(4.2);
+  [0, Math.PI / 2].forEach(function (r) { const seam = add(GEO.torus, own(matPhong("#16161d")), B.ball); seam.scale.set(4.3, 4.3, 1.2); seam.rotation.y = r; });
+
+  const place = function (mesh, limb, z, r, frac) { // cylinder along a limb segment
+    mesh.position.copy(limb.position); mesh.rotation.copy(limb.rotation);
+    mesh.scale.set(r, limb.scale.y * frac, r);
+  };
+  anims.push(function (t, j) {
+    const L = m.limbs;
+    B.shirt.position.copy(m.torso.position); B.shirt.rotation.copy(m.torso.rotation);
+    B.collar.position.set(j.neck[0], -j.neck[1] - 0.5, 0); B.collar.rotation.z = m.torso.rotation.z;
+    place(B.sleeveF, L.fu, 6, 3.25, 0.95); place(B.sleeveB, L.bu, -6, 3.25, 0.95);
+    B.trimF.position.set(j.fe[0], -j.fe[1], 6); B.trimF.rotation.copy(L.fu.rotation); B.trimF.scale.set(3.35, 1.2, 3.35);
+    B.trimB.position.set(j.be[0], -j.be[1], -6); B.trimB.rotation.copy(L.bu.rotation); B.trimB.scale.set(3.35, 1.2, 3.35);
+    B.shorts.position.set(j.hip[0], -j.hip[1] - 1.5, 0); B.shorts.rotation.z = m.torso.rotation.z; B.shorts.scale.set(8.6, 7, 7.2);
+    place(B.shortLegF, L.ft, 4, 3.35, 0.62); place(B.shortLegB, L.bt, -4, 3.35, 0.62);
+    B.sideF.position.set(j.hip[0], -j.hip[1] - 4, 7.4); B.sideF.scale.set(1.2, 7, 0.6);
+    B.sideB.position.set(j.hip[0], -j.hip[1] - 4, -7.4); B.sideB.scale.set(1.2, 7, 0.6);
+    [[B.shoeF, B.soleF, B.stripeF, B.accentF, m.footF, 4], [B.shoeB, B.soleB, B.stripeB, B.accentB, m.footB, -4]].forEach(function (q) {
+      const fp = q[4].position, z = q[5];
+      q[0].position.set(fp.x, fp.y + 2.2, z); q[0].scale.set(14.5, 9.5, 7.6);
+      q[1].position.set(fp.x, fp.y - 2.0, z); q[1].scale.set(15.2, 2.4, 8.0);
+      q[2].position.set(fp.x - 1, fp.y + 1.8, z + (z > 0 ? 3.9 : -3.9)); q[2].scale.set(9, 1.6, 0.5);
+      q[3].position.set(fp.x + 3.5, fp.y + 3.6, z + (z > 0 ? 3.9 : -3.9)); q[3].scale.set(3.5, 1.4, 0.5);
+    });
+    const a = t * 2.4;
+    B.ball.position.set(j.hip[0] - 4 + Math.cos(a) * 9, -j.hip[1] + 4 + Math.abs(Math.sin(t * 5)) * 5, 14 + Math.sin(a) * 3);
+    B.ball.rotation.set(t * 6, t * 4, 0);
+  });
 }
 
 // ===== sfx3d.js =====
@@ -2376,6 +2461,12 @@ function projMesh(kind, col) {
     if (kind === "meteor") { const f = glowSprite("#ff6b1a", 2.2, 0.9); f.material.userData.own = true; g.add(f); }
   } else if (kind === "goo") { const b = new THREE.Mesh(GEO.ball, matPhong(col, { shininess: 150 })); b.scale.set(0.3, 0.22, 0.22); spin.add(b); }
   else if (kind === "coin") { const c = new THREE.Mesh(GEO.cyl, matPhong("#ffd32a", { emissive: "#ffa502", emissiveIntensity: 0.45, shininess: 150 })); c.scale.set(0.24, 0.06, 0.24); c.rotation.x = Math.PI / 2; spin.add(c); const gl = glowSprite("#ffd32a", 0.9, 0.75); gl.material.userData.own = true; g.add(gl); }
+  else if (kind === "bball") { // v5.4 Blake: spinning orange basketball with black seams
+    const b = new THREE.Mesh(GEO.ball, matPhong("#ff7a18", { shininess: 80, emissive: "#ff7a18", emissiveIntensity: 0.2 })); b.scale.setScalar(0.3); spin.add(b);
+    const seamMat = matPhong("#16161d");
+    [[0, 0], [Math.PI / 2, 0], [0, Math.PI / 2]].forEach(function (r) { const sm = new THREE.Mesh(GEO.torus, seamMat); sm.scale.set(0.305, 0.305, 0.5); sm.rotation.set(r[0], r[1], 0); spin.add(sm); });
+    const gl = glowSprite("#ff9f1a", 1.0, 0.6); gl.material.userData.own = true; g.add(gl);
+  }
   else if (kind === "paper") { const p = new THREE.Mesh(GEO.box, matPhong("#f3e1b0")); p.scale.set(0.35, 0.25, 0.02); spin.add(p); }
   else if (kind === "gravball") { const b = new THREE.Mesh(GEO.ball, matGlow("#05050c")); b.scale.setScalar(0.22); spin.add(b); const r = new THREE.Mesh(GEO.torus, matGlow("#8e7dff")); r.scale.set(0.35, 0.35, 0.2); r.rotation.x = 1.2; spin.add(r); }
   else { const b = new THREE.Mesh(GEO.ball, matGlow(kind === "spark" ? "#ffffff" : lighten(col, 0.4))); b.scale.setScalar(kind === "spark" ? 0.08 : kind === "petal" ? 0.07 : 0.16); spin.add(b); }
@@ -2918,6 +3009,30 @@ function applyGodTint(f) {
   if (typeof applyGodVisual === "function") applyGodVisual(f.model, mode);
 }
 
+// ---- v5.4 Blake skin: basketball-style John Random ----
+const BLAKE = { orange: "#ff7a18", gold: "#ffd32a", blue: "#2563eb" };
+const BLAKE_MOVES = {
+  finger_gun: "Three-Pointer", hand_cannon: "Logo Bomb", leg_launcher: "Alley-Oop", head_slam: "Slam Dunk",
+  backhand_rush: "Crossover", palm_burst: "Chest Pass", spin_strike: "Spin Move", shoulder_bash: "Fast Break"
+};
+function isBlakeSkin(f) {
+  if (!f || !f.ch || f.ch.id !== "johnrandom") return false;
+  if (f.skinId) return f.skinId === "skin_blake";
+  if (f.model && f.model.skin) return f.model.skin.id === "skin_blake";
+  return typeof getEquippedSkinId === "function" && getEquippedSkinId("johnrandom") === "skin_blake";
+}
+function jrFormView(f, fm) {
+  if (!fm || !isBlakeSkin(f)) return fm;
+  return Object.assign({}, fm, { col: fm.id === "finger_gun" || fm.id === "palm_burst" ? BLAKE.gold : fm.id === "backhand_rush" || fm.id === "leg_launcher" ? BLAKE.blue : BLAKE.orange,
+    name: BLAKE_MOVES[fm.id] || fm.name, blake: true, proj: "bball" });
+}
+function blakeHoop(world, f, x, y, z, col, r) {
+  world.fx.push(fxBase3(f, "ring", { x: x, y: y, z: z, r: r || 1.2, life: 0.45, col: col }));
+}
+function blakeBall(world, f, x, y, z, dx, dy, dz, size, dmg) {
+  world.fx.push(fxBase3(f, "proj", { kind: "bball", x: x, y: y, z: z, vx: dx, vy: dy, vz: dz, g: 6, size: size, life: 1.4, col: BLAKE.orange, dmg: dmg, spin: 14, bounces: 1 }));
+}
+
 // Returns true if this special character handled its own basic attack
 function spawnSpecialBasic3(f, world, chargeMult, spreadRad, spdMult) {
   const id = f.ch.id, s = fscale3(f), sup = f.sup > 0.5;
@@ -2927,7 +3042,7 @@ function spawnSpecialBasic3(f, world, chargeMult, spreadRad, spdMult) {
   const e = nearestEnemy(f, world.fighters || []);
 
   if (id === "johnrandom") {
-    const fm = f.jrForm;
+    const fm = jrFormView(f, f.jrForm);
     if (!fm) return false; // default punch
     const dmg = baseDmg * fm.dmg * (chargeMult || 1);
     if (fm.ranged) {
@@ -2936,9 +3051,14 @@ function spawnSpecialBasic3(f, world, chargeMult, spreadRad, spdMult) {
       const fx = Math.cos(a), fz = -Math.sin(a);
       if (fm.id === "finger_gun") {
         world.fx.push(fxBase3(f, "beam", { x: h.x, y: h.y, z: h.z, fx: fx, fz: fz, col: fm.col, len: 10 * (spdMult || 1), w: sup ? 0.22 : 0.14, life: 0.22, dmg: dmg }));
+        if (fm.blake) { // Three-Pointer: swish beam + orange/gold ball trail
+          blakeBall(world, f, h.x, h.y, h.z, fx * 16, 3.5, fz * 16, 0.8, 0);
+          burst3(world, h.x, h.y, h.z, 8, { col: BLAKE.orange, spd: 3, life: 0.3 });
+          blakeHoop(world, f, h.x + fx * 9, h.y - 0.4, h.z + fz * 9, BLAKE.gold, 0.9);
+        }
       } else {
         const sp = 18 * (spdMult || 1);
-        world.fx.push(fxBase3(f, "proj", { kind: "bomb", x: h.x, y: h.y, z: h.z, vx: fx * sp, vy: 2.2, vz: fz * sp, g: 8, size: sup ? 1.45 : 1.15, life: 1.5, col: fm.col, dmg: dmg, boom: true, spin: 12 }));
+        world.fx.push(fxBase3(f, "proj", { kind: fm.blake ? "bball" : "bomb", x: h.x, y: h.y, z: h.z, vx: fx * sp, vy: 2.2, vz: fz * sp, g: 8, size: (sup ? 1.45 : 1.15) * (fm.blake ? 1.6 : 1), life: 1.5, col: fm.blake ? BLAKE.orange : fm.col, dmg: dmg, boom: true, spin: fm.blake ? 16 : 12 }));
       }
       return true;
     }
@@ -2947,7 +3067,30 @@ function spawnSpecialBasic3(f, world, chargeMult, spreadRad, spdMult) {
     world.fx.push(fxBase3(f, "slash", { x: f.pos.x + f.fwd.x * (fm.spin360 ? 0.2 : r * 0.85), y: f.pos.y + 1.05 * s, z: f.pos.z + f.fwd.z * (fm.spin360 ? 0.2 : r * 0.85),
       r: r, arc: fm.spin360 ? 6.1 : 2.3, w: 0.3, rot: fm.spin360 ? Math.PI / 2 : 0, life: 0.26, col: fm.col, dmg: dmg,
       knockUp: fm.knockUp || 0, stun: fm.stun || 0 }));
-    if (fm.wave) world.fx.push(fxBase3(f, "wave", { x: f.pos.x + f.fwd.x * 0.9, z: f.pos.z + f.fwd.z * 0.9, speed: 11, h: 0.7, life: 0.45, col: fm.col, dmg: dmg * 0.5 }));
+    if (fm.wave) world.fx.push(fxBase3(f, "wave", { x: f.pos.x + f.fwd.x * 0.9, z: f.pos.z + f.fwd.z * 0.9, speed: fm.blake ? 15 : 11, h: 0.7, life: 0.45, col: fm.blake ? BLAKE.orange : fm.col, dmg: dmg * 0.5 }));
+    if (fm.blake) {
+      const px = f.pos.x + f.fwd.x * 1.1, pz = f.pos.z + f.fwd.z * 1.1, py = f.pos.y;
+      if (fm.id === "leg_launcher") { // Alley-Oop: upward arc + hoop ring
+        blakeHoop(world, f, px, py + 2.4 * s, pz, BLAKE.orange, 1.1);
+        blakeBall(world, f, f.pos.x, py + 1.0, pz, f.fwd.x * 3, 8, f.fwd.z * 3, 0.9, 0);
+      } else if (fm.id === "head_slam") { // Slam Dunk: shockwave + backboard burst
+        blakeHoop(world, f, px, py + 0.1, pz, BLAKE.orange, 2.2);
+        burst3(world, px, py + 0.8, pz, 14, { col: "#ffffff", spd: 5, life: 0.35 });
+        burst3(world, px, py + 0.8, pz, 10, { col: BLAKE.orange, spd: 4, life: 0.4 });
+      } else if (fm.id === "backhand_rush") { // Crossover: ankle-breaker slashes
+        world.fx.push(fxBase3(f, "slash", { x: px, y: py + 0.5 * s, z: pz, r: r * 0.9, arc: 2.0, w: 0.22, rot: -0.7, life: 0.2, col: BLAKE.orange, dmg: 0 }));
+        burst3(world, px, py + 0.4, pz, 8, { col: BLAKE.gold, spd: 4, life: 0.25 });
+      } else if (fm.id === "spin_strike") { // Spin Move: dribble spin ring
+        blakeHoop(world, f, f.pos.x, py + 0.15, f.pos.z, BLAKE.gold, 2.0);
+        blakeBall(world, f, f.pos.x + 0.8, py + 0.4, f.pos.z, 0, 5, 0, 0.7, 0);
+        burst3(world, f.pos.x, py + 0.9, f.pos.z, 10, { col: BLAKE.orange, spd: 4, life: 0.3 });
+      } else if (fm.id === "shoulder_bash") { // Fast Break: orange trail
+        burst3(world, f.pos.x - f.fwd.x * 0.8, py + 0.9, f.pos.z - f.fwd.z * 0.8, 12, { col: BLAKE.orange, spd: 3, life: 0.35 });
+        blakeHoop(world, f, f.pos.x, py + 0.1, f.pos.z, BLAKE.blue, 1.4);
+      } else if (fm.id === "palm_burst") { // Chest Pass
+        blakeBall(world, f, h.x, h.y, h.z, f.fwd.x * 14, 0.5, f.fwd.z * 14, 0.9, 0);
+      }
+    }
     return true;
   }
 
@@ -3044,9 +3187,13 @@ function runSpecialUlt3(f, world) {
   if (e) faceToward(f, e.pos.x, e.pos.z);
 
   if (id === "johnrandom") {
-    const fm = JOHN_FORMS[Math.floor(Math.random() * JOHN_FORMS.length)];
-    f.jrForm = fm;
-    world.banner = { name: f.ch.name, ult: "CHAOS FORM: " + fm.name.toUpperCase() + "!", col: fm.col, t: 0, fresh: true };
+    const picked = JOHN_FORMS[Math.floor(Math.random() * JOHN_FORMS.length)];
+    f.jrForm = picked;
+    const fm = jrFormView(f, picked);
+    const blake = !!fm.blake;
+    world.banner = blake
+      ? { name: "BLAKE", ult: "COURT CHAOS: " + fm.name.toUpperCase() + "!", col: BLAKE.orange, t: 0, fresh: true }
+      : { name: f.ch.name, ult: "CHAOS FORM: " + fm.name.toUpperCase() + "!", col: fm.col, t: 0, fresh: true };
     const h = handPos(f);
     if (fm.id === "finger_gun") {
       for (let i = 0; i < 6; i++) later3(world, i * 0.1, function () {
@@ -3074,6 +3221,18 @@ function runSpecialUlt3(f, world) {
       });
     } else { // shoulder_bash
       world.fx.push(fxBase3(f, "dash", { dist: 11, dur: 0.65, hitEvery: 0.18, col: fm.col, dmg: baseDmg * 0.65, extraKb: 12 }));
+    }
+    if (blake) { // basketball flair on the ult
+      const tx = e ? e.pos.x : f.pos.x + f.fwd.x * 5, tz = e ? e.pos.z : f.pos.z + f.fwd.z * 5;
+      blakeHoop(world, f, f.pos.x, f.pos.y + 0.1, f.pos.z, BLAKE.gold, 3.2);
+      later3(world, 0.12, function () { blakeHoop(world, f, tx, 0.1, tz, BLAKE.blue, 2.6); });
+      const n = fm.id === "head_slam" ? 6 : 4;
+      for (let i = 0; i < n; i++) later3(world, i * 0.09, function () {
+        const a = f.yaw + (i - (n - 1) / 2) * 0.28;
+        blakeBall(world, f, h.x, h.y + 0.3, h.z, Math.cos(a) * 13, 4 + (fm.id === "leg_launcher" ? 5 : 0), -Math.sin(a) * 13, fm.id === "hand_cannon" ? 1.8 : 1.0, 0);
+      });
+      burst3(world, f.pos.x, f.pos.y + 1.2, f.pos.z, 16, { col: BLAKE.orange, spd: 5, life: 0.45 });
+      burst3(world, tx, 1.0, tz, 10, { col: fm.id === "head_slam" ? "#ffffff" : BLAKE.gold, spd: 4, life: 0.4 });
     }
     shake3(world, 0.55);
     return true;
