@@ -2822,7 +2822,7 @@ const SPECIAL_CHARS = [
     attack: { anim: "throw", kind: "proj", proj: "coin", range: 520 }, stats: { hp: 0.98, spd: 1.0, dmg: 0.96 },
     ult: { name: "Haunted Gold Storm", steps: [{ at: 0, fx: "ring", r: 220 }] } },
   { id: "willymask", name: "Willy the Mask", group: "special", color: "#e056fd", weapon: "maskfx",
-    attack: { anim: "slam", kind: "melee", range: 62 }, stats: { hp: 1.12, spd: 0.98, dmg: 1.06 },
+    attack: { anim: "slam", kind: "melee", range: 62 }, stats: { hp: 1.0, spd: 0.97, dmg: 0.95 },
     ult: { name: "Cataclysm Drop", steps: [{ at: 0, fx: "ring", r: 200 }] } },
   { id: "splake", name: "Splake", group: "special", color: "#2ecc71", weapon: "spikefx",
     attack: { anim: "cast", kind: "melee", range: 90 }, stats: { hp: 1.04, spd: 0.97, dmg: 1.0 },
@@ -2978,10 +2978,10 @@ function spawnSpecialBasic3(f, world, chargeMult, spreadRad, spdMult) {
     const airborne = !f.onGround || f.pos.y - groundAt(world, f.pos.x, f.pos.z, f.pos.y + 0.01) > 0.35;
     if (airborne && !f.willySlam && !(f.maskSlamCd > 0)) { startWillyMaskSlam(f, world, baseDmg); return true; }
     if (f.willyLeapCd > 0) {
-      world.fx.push(fxBase3(f, "slash", { x: f.pos.x + f.fwd.x * 1.1, y: f.pos.y + 1.0 * s, z: f.pos.z + f.fwd.z * 1.1, r: 1.35 * s, arc: 2.3, w: 0.28, life: 0.22, col: "#e056fd", dmg: baseDmg * 0.95 }));
+      world.fx.push(fxBase3(f, "slash", { x: f.pos.x + f.fwd.x * 1.1, y: f.pos.y + 1.0 * s, z: f.pos.z + f.fwd.z * 1.1, r: 1.35 * s, arc: 2.3, w: 0.28, life: 0.22, col: "#e056fd", dmg: baseDmg * 0.85 }));
       return true;
     }
-    f.willyLeapCd = 0.75;
+    f.willyLeapCd = 1.15;
     // Leap toward nearest enemy and slam on landing!
     if (e) {
       faceToward(f, e.pos.x, e.pos.z);
@@ -2992,7 +2992,7 @@ function spawnSpecialBasic3(f, world, chargeMult, spreadRad, spdMult) {
       f.kx = f.fwd.x * 8; f.kz = f.fwd.z * 8;
     }
     if (f.onGround) { f.vy = 7.2; f.onGround = false; }
-    f.willySlam = { dmg: baseDmg * 1.05, big: false };
+    f.willySlam = { dmg: baseDmg * 0.92, big: false };
     return true;
   }
 
@@ -3107,7 +3107,7 @@ function runSpecialUlt3(f, world) {
     const tx = e ? e.pos.x : f.pos.x + f.fwd.x * 5, tz = e ? e.pos.z : f.pos.z + f.fwd.z * 5;
     f.vy = 16; f.onGround = false;
     f.kx = (tx - f.pos.x) * 1.6; f.kz = (tz - f.pos.z) * 1.6;
-    f.willySlam = { dmg: baseDmg * 1.5, big: true };
+    f.willySlam = { dmg: baseDmg * 1.2, big: true };
     later3(world, 0.45, function () { if (!f.ko) f.vy = -24; });
     return true;
   }
@@ -3167,7 +3167,7 @@ function runSpecialUlt3(f, world) {
 //  v5.2 WILLY THE MASK: Aerial Mask Ground-Slam alt move
 // ============================================================
 function startWillyMaskSlam(f, world, baseDmg) {
-  f.maskSlamCd = 1.1;
+  f.maskSlamCd = 1.6;
   const gh = groundAt(world, f.pos.x, f.pos.z, f.pos.y + 0.01);
   const hgt = Math.max(0, f.pos.y - gh);
   f.maskSlamT = 0;
@@ -3175,7 +3175,7 @@ function startWillyMaskSlam(f, world, baseDmg) {
   f.kx *= 0.3; f.kz *= 0.3;
   const e = nearestEnemy(f, world.fighters || []);
   if (e) faceToward(f, e.pos.x, e.pos.z);
-  f.willySlam = { mask: true, hgt: hgt, dmg: baseDmg * (1.12 + Math.min(0.35, hgt * 0.09)) };
+  f.willySlam = { mask: true, hgt: hgt, dmg: baseDmg * (1.08 + Math.min(0.14, hgt * 0.04)) };
   willyMaskToHand(f.model);
   playSFX("attack", "slam");
   burst3(world, f.pos.x, f.pos.y + 1.6, f.pos.z, 10, { col: "#e056fd", spd: 3, life: 0.35 });
@@ -3188,7 +3188,7 @@ function willyMaskImpact(f, world, ws, gh) {
   world.flash = Math.max(world.flash || 0, 0.25); world.flashCol = "#f4d6ff";
   // theatrical AoE shockwave ring + burst
   world.fx.push({ type: "ring", x: f.pos.x, y: gh + 0.06, z: f.pos.z, r: 4.2 + hi * 3, t: 0, life: 0.45, col: "#e056fd" });
-  world.fx.push(fxBase3(f, "boom", { x: f.pos.x, y: gh + 0.5, z: f.pos.z, r: 3.3 + hi * 2, life: 0.45, col: "#e056fd", dmg: ws.dmg, knockUp: 8.5 + hi * 6, extraKb: 9 + hi * 6, stun: 0.3 }));
+  world.fx.push(fxBase3(f, "boom", { x: f.pos.x, y: gh + 0.5, z: f.pos.z, r: 2.8 + hi * 1.5, life: 0.45, col: "#e056fd", dmg: ws.dmg, knockUp: 9.5 + hi * 6, extraKb: 13.5 + hi * 7 }));
   burst3(world, f.pos.x, gh + 0.3, f.pos.z, 30, { col: "#e056fd", spd: 8, up: 4, life: 0.55, big: true });
   burst3(world, f.pos.x, gh + 0.2, f.pos.z, 14, { col: "#ffffff", spd: 6, up: 3, life: 0.4 });
   f.maskImpactT = 0.25;                          // mask stays planted for a beat, then snaps back
