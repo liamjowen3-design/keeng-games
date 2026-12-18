@@ -146,6 +146,46 @@ body.touch.m-match #touch { display: flex; }
 .tut-card h2{margin:0 0 10px;color:#ffd32a;font-size:20px}
 .tut-step{background:rgba(255,255,255,.07);border-radius:12px;padding:14px;margin:8px 0;text-align:left;line-height:1.5;font-size:14px}
 .tut-step b{color:#74f9ff}
+
+
+/* ===== v5: Coins, 50-Skin Shop, Dungeon Payout & Matchmaking ===== */
+.coin-pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,211,42,.14);border:1px solid rgba(255,211,42,.45);color:#ffd32a;padding:4px 11px;border-radius:999px;font-size:.86rem;font-weight:700}
+.slot-skin{margin-top:4px;font-size:.72rem;padding:2px 7px;border-radius:999px;background:rgba(255,211,42,.18);border:1px solid #ffd32a;color:#ffe680;cursor:pointer}
+.slist{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;max-height:46vh;overflow:auto;margin-top:8px;padding-right:4px}
+.scard{background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.15);border-radius:10px;padding:8px;cursor:pointer;transition:.15s}
+.scard:hover,.scard.sel{transform:translateY(-1px);box-shadow:0 0 14px rgba(255,211,42,.35);border-color:#ffd32a}
+.scard.r-common{border-left:4px solid #7bed9f}
+.scard.r-rare{border-left:4px solid #00e5ff}
+.scard.r-legendary{border-left:4px solid #ffd32a;background:linear-gradient(135deg,rgba(255,211,42,.14),rgba(224,86,253,.10))}
+.sc-top{display:flex;justify-content:space-between;font-size:.68rem;opacity:.9;margin-bottom:3px}
+.sc-rar{font-weight:800;letter-spacing:.4px}
+.sc-price{color:#ffd32a;font-weight:700}
+.sc-name{font-weight:800;font-size:.9rem;color:#fff}
+.sc-ch{font-size:.74rem;opacity:.78;margin-top:2px}
+#sh-info{background:rgba(0,0,0,.32);border-radius:10px;padding:10px;margin:8px 0;border:1px solid rgba(255,255,255,.12)}
+.sh-head{font-size:1rem;margin-bottom:4px}.sh-desc{font-size:.82rem;opacity:.88}.sh-ach{font-size:.78rem;color:#ffd32a;margin-top:5px;font-weight:700}
+.sh-filts{flex-wrap:wrap;gap:5px}
+.payout{background:rgba(0,0,0,.45);border:1px solid rgba(255,211,42,.35);border-radius:10px;padding:10px 16px;margin:8px auto;max-width:440px;text-align:left;line-height:1.65;font-size:.9rem}
+.pay-tot{margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.18);color:#ffd32a;font-weight:800}
+.pay-unl{margin-top:8px;color:#7bed9f;font-weight:800;font-size:.95rem}
+.mm-top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin:10px 0}
+.mm-rank,.mm-pick{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.18);border-radius:12px;padding:10px 14px;flex:1;min-width:230px}
+.mm-ico{font-size:2rem}
+.mm-pick img{width:54px;height:54px;border-radius:10px;background:rgba(0,0,0,.35)}
+.skin-pill{display:inline-block;background:rgba(255,211,42,.2);border:1px solid #ffd32a;color:#ffd32a;border-radius:999px;padding:1px 7px;font-size:.72rem}
+.mm-vs{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px;margin:14px 0;min-height:110px}
+.mm-radar{width:74px;height:74px;border-radius:50%;border:4px solid #00e5ff;box-shadow:0 0 22px #00e5ff;animation:mmpulse 1s infinite ease-in-out}
+@keyframes mmpulse{0%,100%{transform:scale(.82);opacity:.55}50%{transform:scale(1.16);opacity:1}}
+.mm-card{display:flex;flex-direction:column;align-items:center;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.22);border-radius:12px;padding:10px 14px;min-width:135px}
+.mm-card img{width:64px;height:64px;border-radius:10px;margin-bottom:4px}
+.mm-vtxt{font-size:1.8rem;font-weight:900;color:#ffd32a;text-shadow:0 0 14px rgba(255,211,42,.6)}
+.mm-arena{width:100%;font-size:.86rem;opacity:.85;margin-top:4px}
+.room-box{background:rgba(0,229,255,.14);border:1px solid #00e5ff;color:#74f9ff;padding:6px 12px;border-radius:8px;font-size:.9rem}
+.room-inp{background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.25);color:#fff;padding:7px 10px;border-radius:8px;min-width:175px}
+.hslots{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:8px;margin:10px 0}
+.hslot{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:9px;font-size:.84rem}
+.hslot-ch{color:#ffd32a;font-weight:700;margin:4px 0}
+.hslot-btns{display:flex;gap:5px;margin-top:5px}.hslot-btns button{font-size:.72rem;padding:4px 7px}
 </style>
 </head>
 <body class="m-menu">
@@ -158,8 +198,9 @@ body.touch.m-match #touch { display: flex; }
 <div id="nogl"><div>😢 This device couldn't start 3D (WebGL). Try Safari or Chrome with hardware acceleration on.</div></div>
 
 <header id="topbar">
-  <h1>⚡ Stickman Ultimates <span>3D · v4</span></h1>
-  <nav><button id="nav-home">🏠</button><button id="nav-play">🥊 Play</button><button id="nav-gallery">🖼️ Gallery</button></nav>
+  <h1>⚡ Stickman Ultimates <span>3D · v5</span></h1>
+  <div class="coin-pill">🪙 <b class="coin-val">0</b> · 🔑 <b class="tok-val">0</b></div>
+  <nav><button id="nav-home">🏠</button><button id="nav-play">🥊 Play</button><button id="nav-mm">⚔️ Matchmaking</button><button id="nav-shop">🛍️ Shop</button><button id="nav-gallery">🖼️ Gallery</button></nav>
 </header>
 
 <section id="menu" class="screen show">
@@ -169,11 +210,13 @@ body.touch.m-match #touch { display: flex; }
     <button data-go="duos">👥<b>2 VS 2 DUOS</b><small>team up!</small></button>
     <button data-go="team">🛡️<b>TEAM BATTLE</b><small>3v3 or 4v4</small></button>
     <button data-go="ffa">💥<b>FREE-FOR-ALL</b><small>3 or 4 fighters, every stickman for themselves</small></button>
-    <button data-go="dungeon">🏰<b>DUNGEON MODE</b><small>7-room gauntlet · unlock a secret God!</small></button>
+    <button data-go="dungeon">🏰<b>DUNGEON MODE</b><small>5-part stealth/puzzle/chase/boss · earn Coins!</small></button>
+    <button data-go="matchmake">⚔️<b>MATCHMAKING</b><small>1v1 Trophy Ladder + Host Fight / Tournament</small></button>
+    <button data-go="shop">🛍️<b>SKIN SHOP</b><small>50 themed 3D skins · spend Dungeon Coins!</small></button>
     <button data-go="tour">🏆<b>TOURNAMENT</b><small>8-fighter bracket</small></button>
     <button id="menu-tut" type="button">📖<b>TUTORIAL</b><small>Controls, charge aim &amp; Super Forms</small></button>
     <button data-go="tour44">🌟<b>ALL-44 TOURNAMENT</b><small>every fighter, one champion</small></button>
-    <button data-go="gallery">🖼️<b>GALLERY</b><small>all 44 + sprite export</small></button>
+    <button data-go="gallery">🖼️<b>GALLERY</b><small>all 49 + skins &amp; sprite export</small></button>
   </div>
   <div class="ctrlcard">
     <h3>🎮 Controls</h3>
@@ -196,6 +239,7 @@ body.touch.m-match #touch { display: flex; }
   <div class="row opts">
     <span class="lbl">Player 2:</span><button data-p2="none">CPU only</button><button data-p2="rival">P2 Rival</button><button data-p2="mate">P2 Teammate</button>
     <span id="s-size"><span class="lbl">Size:</span><button data-size="3">3v3</button><button data-size="4">4v4</button></span>
+    <span id="s-ddiff" style="display:none"><span class="lbl">Dungeon:</span><button data-ddiff="easy">Easy (50🪙)</button><button data-ddiff="medium" class="on">Medium (100🪙)</button><button data-ddiff="hard">Hard (200🪙)</button></span>
     <span id="s-tour"><span class="lbl">Bracket:</span><button data-tsize="8">8 Fighters</button><button data-tsize="44">🌟 ALL 44</button><span class="lbl">Me:</span><button data-spec="0">🥊 I'm in it</button><button data-spec="1">👀 Spectate</button></span>
     <span class="diff-wrap"><span class="lbl">CPU Lv:</span><input id="s-diff" type="range" min="1" max="10" value="5"><b id="s-diff-val">5</b></span>
     <button id="s-rules">⚙️ Rules</button>
@@ -209,6 +253,7 @@ body.touch.m-match #touch { display: flex; }
 <section id="gallery" class="screen">
   <div class="gpanel">
     <div id="g-info"></div>
+    <div class="ctl" id="g-skin"><label>Skin</label></div>
     <div class="ctl"><label>Form</label><button data-form="basic" class="on">Basic</button><button data-form="super">Super ✨</button></div>
     <div class="ctl"><label>Facing</label><button data-dir="-1">◀ Left</button><button data-dir="1" class="on">Right ▶</button><button data-rotate class="on">🔄 Spin</button></div>
     <div class="ctl"><label>Anim</label><button data-anim="idle" class="on">Idle</button><button data-anim="walk">Walk</button><button data-anim="attack">Attack</button><button data-anim="ult">⚡ Ult</button></div>
@@ -219,6 +264,88 @@ body.touch.m-match #touch { display: flex; }
     <div id="g-cards" class="cards small"></div>
   </div>
 </section>
+
+<section id="shop" class="screen">
+  <div class="gpanel">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <h2>🛍️ SKIN SHOP (50 Skins)</h2>
+      <div class="coin-pill">🪙 <b class="coin-val">0</b> · 🔑 <b class="tok-val">0</b></div>
+    </div>
+    <div id="sh-info"></div>
+    <div class="ctl">
+      <label>Preview</label>
+      <button data-sform="basic" class="on">Basic</button>
+      <button data-sform="super">Super ✨</button>
+      <button id="sh-action" class="go">Buy / Equip</button>
+      <button id="sh-unequip" style="display:none">Unequip</button>
+    </div>
+    <div class="ctl sh-filts">
+      <button data-sfilt="all" class="on">All (50)</button>
+      <button data-sfilt="weapon">Weapon</button>
+      <button data-sfilt="block">Block Breaker</button>
+      <button data-sfilt="special">Special</button>
+      <button data-sfilt="owned">Owned</button>
+      <button data-sfilt="unlockable">🏆 Unlockable</button>
+    </div>
+    <div id="sh-list" class="slist"></div>
+  </div>
+</section>
+
+<section id="matchmake" class="screen panel">
+  <div class="row">
+    <h2>⚔️ MATCHMAKING &amp; HOSTING</h2>
+    <div class="tabs">
+      <button data-mmtab="ladder" class="on">🏆 1v1 Matchmaking</button>
+      <button data-mmtab="host">🏠 Host Fight / Tournament</button>
+    </div>
+  </div>
+  <div id="mm-ladder-pane">
+    <div id="mm-badge" class="mm-top"></div>
+    <div class="row center" style="margin:10px 0">
+      <button id="mm-play" class="go" style="font-size:1.1rem;padding:12px 28px">⚔️ PLAY 1v1</button>
+    </div>
+    <div class="hint">Pick your fighter below! Win matches to climb Bronze → Silver → Gold → Diamond → Mythic → Legendary &amp; earn Coins!</div>
+    <div id="mm-cards" class="cards"></div>
+  </div>
+  <div id="mm-host-pane" style="display:none">
+    <div class="row opts">
+      <button data-hkind="fight" class="on">⚔️ Host a Fight</button>
+      <button data-hkind="tour">🏆 Host a Tournament</button>
+      <span id="h-fight-opts">
+        <button data-hmode="1v1" class="on">1v1</button>
+        <button data-hmode="duos">2v2</button>
+        <button data-hmode="ffa">4-FFA</button>
+      </span>
+      <span id="h-tour-opts" style="display:none">
+        <button data-htour="8" class="on">8 Fighters</button>
+        <button data-htour="16">16 Fighters</button>
+      </span>
+    </div>
+    <div class="row opts">
+      <span class="room-box">Room Code: <b id="h-code">KNG-482</b></span>
+      <button id="h-newcode">🎲 New Code</button>
+      <button id="h-copy" class="go">📋 Copy Invite Link</button>
+      <input id="h-joininp" type="text" placeholder="Paste code or ?room= link" class="room-inp">
+      <button id="h-joinbtn">Join</button>
+    </div>
+    <div class="row opts">
+      <button id="h-arena">🌅 Sunset Dojo</button>
+      <button id="h-stocks">❤️ Stocks: 1</button>
+      <button id="h-bo">🔁 Best of 1</button>
+      <button id="h-start" class="go">⚔️ START MATCH ▶</button>
+    </div>
+    <div id="h-slots" class="hslots"></div>
+    <div class="hint">Room Codes share your exact lobby &amp; bracket setup across devices (local 2P + bots — 100% client-side, no server).</div>
+  </div>
+</section>
+
+<div id="mm-overlay" class="tut-bg" style="display:none">
+  <div class="tut-card" style="text-align:center">
+    <h2 id="mm-q-status">Searching for opponent... 1/2</h2>
+    <div id="mm-vs" class="mm-vs"></div>
+    <div class="row center" style="margin-top:14px"><button id="mm-cancel">✖ Cancel</button></div>
+  </div>
+</div>
 
 <section id="rules" class="screen panel">
   <div class="row"><h2 id="ru-title">🏆 TOURNAMENT SETUP / RULES</h2></div>
@@ -597,6 +724,607 @@ const G3 = {
   teamNames: ["Red Team", "Blue Team", "Green Team", "Gold Team"]
 };
 
+// ===== skins3d.js =====
+// ============================================================
+//  COINS, PROGRESSION & 50 THEMED 3D CHARACTER SKINS (v5)
+// ============================================================
+const PROG_KEY = "su3d_prog_v5";
+
+function defaultProg() {
+  return {
+    coins: 0,
+    ownedSkins: [],
+    equippedSkins: {},
+    hiddenTokens: 0,
+    dungeonClears: { easy: 0, medium: 0, hard: 0 },
+    noDeathBoss: false
+  };
+}
+
+let PROG = loadProg();
+
+function loadProg() {
+  const d = defaultProg();
+  try {
+    const raw = localStorage.getItem(PROG_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p && typeof p === "object") {
+        d.coins = Number(p.coins) || 0;
+        d.ownedSkins = Array.isArray(p.ownedSkins) ? p.ownedSkins.slice() : [];
+        d.equippedSkins = p.equippedSkins && typeof p.equippedSkins === "object" ? Object.assign({}, p.equippedSkins) : {};
+        d.hiddenTokens = Number(p.hiddenTokens) || 0;
+        d.dungeonClears = Object.assign({ easy: 0, medium: 0, hard: 0 }, p.dungeonClears || {});
+        d.noDeathBoss = !!p.noDeathBoss;
+      }
+    }
+  } catch (e) {}
+  return d;
+}
+
+function saveProg() {
+  try { localStorage.setItem(PROG_KEY, JSON.stringify(PROG)); } catch (e) {}
+  updateCoinDisplays();
+}
+
+function addCoins(n) {
+  PROG.coins = Math.max(0, (PROG.coins || 0) + Math.round(n || 0));
+  saveProg();
+}
+
+function addHiddenToken(n) {
+  PROG.hiddenTokens = Math.max(0, (PROG.hiddenTokens || 0) + (n || 1));
+  saveProg();
+}
+
+function updateCoinDisplays() {
+  document.querySelectorAll(".coin-val").forEach(function (el) { el.textContent = String(PROG.coins || 0); });
+  document.querySelectorAll(".tok-val").forEach(function (el) { el.textContent = String(PROG.hiddenTokens || 0); });
+}
+
+// All 50 named themed skins (29 Weapon + 15 Block Breaker + 6 Special)
+const SKINS = [
+  // ---- WEAPON BALLS (29) ----
+  { id: "sword_dragon_knight", ch: "sword", name: "Dragon Knight", rarity: "rare", price: 200, unlock: "easyDungeon", unlockText: "Beat Easy Dungeon (or buy)",
+    desc: "Armored knight with flaming dragon-scale sword",
+    pal: { head: "#4a1c1c", body: "#2c1a1d", glow: "#ff6b1a", eye: "#ffd32a", armor: "#b82925", accent: "#ff9f1a" },
+    parts: ["knightHelm", "cape", "spikedShoulder"], trail: "fire" },
+  { id: "dagger_shadow_assassin", ch: "dagger", name: "Shadow Assassin", rarity: "rare", price: 190,
+    desc: "Hooded ninja with dual glowing daggers & afterimages",
+    pal: { head: "#1a1326", body: "#110c1a", glow: "#b86bff", eye: "#e056fd", armor: "#2f1e47", accent: "#9b59d0" },
+    parts: ["hood", "afterimages"], trail: "smoke" },
+  { id: "spear_valkyrie", ch: "spear", name: "Valkyrie", rarity: "legendary", price: 380,
+    desc: "Winged warrior with a radiant sky-piercing spear",
+    pal: { head: "#d8ecff", body: "#2b4d78", glow: "#74f9ff", eye: "#ffffff", armor: "#f5c542", accent: "#ffffff" },
+    parts: ["angelWings", "crown"], trail: "light" },
+  { id: "bow_forest_ranger", ch: "bow", name: "Forest Ranger", rarity: "common", price: 80,
+    desc: "Elven archer with living vine bow & leaf arrows",
+    pal: { head: "#1e4d2b", body: "#153820", glow: "#7bed9f", eye: "#c8ff9e", armor: "#2ecc71", accent: "#27ae60" },
+    parts: ["hood", "cape"], trail: "leaf" },
+  { id: "scythe_reaper", ch: "scythe", name: "Reaper", rarity: "rare", price: 220, unlock: "medDungeon", unlockText: "Beat Medium Dungeon (or buy)",
+    desc: "Hooded grim reaper with a soul-harvesting scythe",
+    pal: { head: "#12121c", body: "#0c0c14", glow: "#55efc4", eye: "#00cec9", armor: "#24243a", accent: "#55efc4" },
+    parts: ["hood", "cape", "orbitSouls"], trail: "soul" },
+  { id: "shield_paladin", ch: "shield", name: "Paladin", rarity: "rare", price: 180,
+    desc: "Holy knight with a glowing light-reflecting tower shield",
+    pal: { head: "#f4ecd8", body: "#c9b37e", glow: "#ffe66d", eye: "#ffffff", armor: "#ffd32a", accent: "#fff3a1" },
+    parts: ["knightHelm", "cape", "halo"], trail: "light" },
+  { id: "unarmed_street_brawler", ch: "unarmed", name: "Street Brawler", rarity: "common", price: 75,
+    desc: "Bandaged fighter with fiery fists & impact sparks",
+    pal: { head: "#c87d4b", body: "#2c2a35", glow: "#ff6b1a", eye: "#ffeaa7", armor: "#e67e22", accent: "#ff4757" },
+    parts: ["headband", "fireFists"], trail: "fire" },
+  { id: "staff_archmage", ch: "staff", name: "Archmage", rarity: "rare", price: 210,
+    desc: "Robed wizard with a floating crystal staff & rune circles",
+    pal: { head: "#1b2b59", body: "#142045", glow: "#00e5ff", eye: "#74f9ff", armor: "#3742fa", accent: "#ffd32a" },
+    parts: ["wizardHat", "runeRing", "cape"], trail: "spark" },
+  { id: "shuriken_nightshade", ch: "shuriken", name: "Nightshade", rarity: "common", price: 85,
+    desc: "Stealth ninja with star-shaped energy shurikens",
+    pal: { head: "#161b29", body: "#10141f", glow: "#48dbfb", eye: "#00e5ff", armor: "#222f3e", accent: "#00d2d3" },
+    parts: ["hood", "headband"], trail: "smoke" },
+  { id: "wrench_mech_engineer", ch: "wrench", name: "Mech Engineer", rarity: "common", price: 80,
+    desc: "Robotic builder with a giant powered wrench",
+    pal: { head: "#576574", body: "#3c4856", glow: "#ffa502", eye: "#00e5ff", armor: "#8395a7", accent: "#ffd32a" },
+    parts: ["visor", "spikedShoulder"], trail: "spark" },
+  { id: "hammer_thunder_god", ch: "hammer", name: "Thunder God", rarity: "legendary", price: 400,
+    desc: "Lightning-wreathed warrior with a storm hammer",
+    pal: { head: "#2f3542", body: "#1e272e", glow: "#00e5ff", eye: "#74f9ff", armor: "#57606f", accent: "#c0392b" },
+    parts: ["hornedHelm", "cape", "runeRing"], trail: "lightning" },
+  { id: "katana_samurai", ch: "katana", name: "Samurai", rarity: "rare", price: 200,
+    desc: "Classic ronin with a wind-cutting glowing katana",
+    pal: { head: "#781d1d", body: "#261216", glow: "#ff6b6b", eye: "#ffd32a", armor: "#c0392b", accent: "#f5c542" },
+    parts: ["strawHat", "cape"], trail: "speed" },
+  { id: "flask_alchemist", ch: "flask", name: "Alchemist", rarity: "common", price: 75,
+    desc: "Mad scientist with bubbling potion flasks & toxic clouds",
+    pal: { head: "#3d2c59", body: "#291d3d", glow: "#7bed9f", eye: "#2ed573", armor: "#6c5ce7", accent: "#00ff88" },
+    parts: ["goggles", "orbitSouls"], trail: "toxic" },
+  { id: "scepter_emperor", ch: "scepter", name: "Emperor", rarity: "rare", price: 230,
+    desc: "Royal ruler with a jeweled scepter & gold aura",
+    pal: { head: "#5e1738", body: "#3b0d24", glow: "#ffd32a", eye: "#fff3a1", armor: "#f5c542", accent: "#ff4757" },
+    parts: ["crown", "cape", "halo"], trail: "gold" },
+  { id: "lance_dragon_rider", ch: "lance", name: "Dragon Rider", rarity: "rare", price: 210,
+    desc: "Mounted knight with a long dragon-tipped lance",
+    pal: { head: "#1f2e40", body: "#141f2c", glow: "#ff5252", eye: "#ff9f1a", armor: "#34495e", accent: "#ff4757" },
+    parts: ["hornedHelm", "wings"], trail: "fire" },
+  { id: "grimoire_necromancer", ch: "grimoire", name: "Necromancer", rarity: "rare", price: 220,
+    desc: "Dark mage with a floating cursed book & soul wisps",
+    pal: { head: "#1e122b", body: "#130b1c", glow: "#a55eea", eye: "#55efc4", armor: "#4a1b6e", accent: "#55efc4" },
+    parts: ["hood", "orbitBooks", "orbitSouls"], trail: "soul" },
+  { id: "axe_berserker", ch: "axe", name: "Berserker", rarity: "rare", price: 185,
+    desc: "Raging warrior with dual flaming battle axes",
+    pal: { head: "#5c2018", body: "#3b140f", glow: "#ff6b1a", eye: "#ff4757", armor: "#d35400", accent: "#ffd32a" },
+    parts: ["hornedHelm", "spikedShoulder", "furWrap"], trail: "fire" },
+  { id: "boomerang_outback_hunter", ch: "boomerang", name: "Outback Hunter", rarity: "common", price: 70,
+    desc: "Tribal warrior with a glowing return boomerang",
+    pal: { head: "#7a4419", body: "#4f2c11", glow: "#ffa502", eye: "#ffd32a", armor: "#e67e22", accent: "#2ed573" },
+    parts: ["headband", "furWrap"], trail: "sand" },
+  { id: "flail_chain_master", ch: "flail", name: "Chain Master", rarity: "rare", price: 175,
+    desc: "Spiked ball flail with lightning chain effects",
+    pal: { head: "#2f3640", body: "#1e232a", glow: "#00d2d3", eye: "#74f9ff", armor: "#57606f", accent: "#00e5ff" },
+    parts: ["spikedShoulder", "chains"], trail: "lightning" },
+  { id: "crossbow_sniper", ch: "crossbow", name: "Sniper", rarity: "common", price: 85,
+    desc: "Hooded marksman with a high-tech glowing crossbow",
+    pal: { head: "#183324", body: "#102419", glow: "#2ed573", eye: "#ff4757", armor: "#1e8449", accent: "#00ff88" },
+    parts: ["hood", "visor"], trail: "spark" },
+  { id: "torch_firestarter", ch: "torch", name: "Firestarter", rarity: "common", price: 80,
+    desc: "Pyromancer with an eternal flame torch & heat waves",
+    pal: { head: "#6e1d0b", body: "#3d1007", glow: "#ff6b1a", eye: "#ffd32a", armor: "#ff4757", accent: "#ff9f1a" },
+    parts: ["flameCrown", "fireFists"], trail: "fire" },
+  { id: "rapier_fencer", ch: "rapier", name: "Fencer", rarity: "common", price: 85,
+    desc: "Elegant duelist with a glowing energy rapier",
+    pal: { head: "#4d1938", body: "#2e0f22", glow: "#ff79c6", eye: "#ffffff", armor: "#e84393", accent: "#f5c542" },
+    parts: ["plumedMask", "cape"], trail: "spark" },
+  { id: "scroll_sage", ch: "scroll", name: "Sage", rarity: "rare", price: 170,
+    desc: "Ancient scholar with floating magical scrolls",
+    pal: { head: "#5c4a2a", body: "#3d301b", glow: "#ffeaa7", eye: "#74f9ff", armor: "#c9a66b", accent: "#ffd32a" },
+    parts: ["strawHat", "orbitScrolls", "runeRing"], trail: "gold" },
+  { id: "potion_witch", ch: "potion", name: "Witch", rarity: "rare", price: 165,
+    desc: "Cauldron-carrying witch with colorful exploding potions",
+    pal: { head: "#3b1747", body: "#240d2c", glow: "#ff4f9a", eye: "#55efc4", armor: "#8e44ad", accent: "#ff79c6" },
+    parts: ["witchHat", "cape"], trail: "toxic" },
+  { id: "club_caveman", ch: "club", name: "Caveman", rarity: "common", price: 60,
+    desc: "Primitive fighter with a spiked stone club",
+    pal: { head: "#6e4c36", body: "#4f3424", glow: "#e1b12c", eye: "#fff3a1", armor: "#8d6e63", accent: "#a1887f" },
+    parts: ["furWrap", "headband"], trail: "sand" },
+  { id: "scimitar_desert_prince", ch: "scimitar", name: "Desert Prince", rarity: "rare", price: 175,
+    desc: "Sand-wreathed warrior with a curved golden blade",
+    pal: { head: "#0e5c5c", body: "#093d3d", glow: "#ffd32a", eye: "#74f9ff", armor: "#f5c542", accent: "#00cec9" },
+    parts: ["turban", "cape"], trail: "sand" },
+  { id: "trident_sea_king", ch: "trident", name: "Sea King", rarity: "rare", price: 215,
+    desc: "Underwater ruler with a water-swirling trident",
+    pal: { head: "#0a4c7a", body: "#073252", glow: "#00e5ff", eye: "#74f9ff", armor: "#0097e6", accent: "#ffd32a" },
+    parts: ["coralCrown", "cape"], trail: "water" },
+  { id: "orb_cosmic_entity", ch: "orb", name: "Cosmic Entity", rarity: "legendary", price: 420,
+    desc: "Floating energy being with a pure light orb",
+    pal: { head: "#101840", body: "#090d26", glow: "#00f5ff", eye: "#ffffff", armor: "#7d5fff", accent: "#fff3a1" },
+    parts: ["halo", "saturnRings", "lightRays"], trail: "light" },
+  { id: "boots_speedster", ch: "boots", name: "Speedster", rarity: "rare", price: 195,
+    desc: "Lightning-fast runner with energy jet boots",
+    pal: { head: "#6e183d", body: "#3d0d22", glow: "#00e5ff", eye: "#ffd32a", armor: "#fd79a8", accent: "#ffd32a" },
+    parts: ["visor", "jetBoots"], trail: "speed" },
+
+  // ---- BLOCK BREAKER BALLS (15) ----
+  { id: "speedy_velocity", ch: "speedy", name: "Velocity", rarity: "common", price: 85,
+    desc: "Motion-blur trail with electric speed lines",
+    pal: { head: "#006980", body: "#003f4d", glow: "#00f5ff", eye: "#ffffff", armor: "#00e5ff", accent: "#74f9ff" },
+    parts: ["visor", "afterimages", "jetBoots"], trail: "speed" },
+  { id: "grower_titan", ch: "grower", name: "Titan", rarity: "rare", price: 210,
+    desc: "Massive armored giant form",
+    pal: { head: "#2f5920", body: "#1d3814", glow: "#a3cb38", eye: "#ffd32a", armor: "#6ab04c", accent: "#f5c542" },
+    parts: ["titanPlates", "hornedHelm"], style: "titan", trail: "sand" },
+  { id: "gravitron_black_hole", ch: "gravitron", name: "Black Hole", rarity: "legendary", price: 380, unlock: "tokens2", unlockText: "Find 2 Hidden Tokens (or buy)",
+    desc: "Purple gravity aura with floating orbiting debris",
+    pal: { head: "#080412", body: "#05020a", glow: "#a55eea", eye: "#e056fd", armor: "#3d3d9e", accent: "#7d5fff" },
+    parts: ["orbitDebris", "saturnRings"], trail: "smoke" },
+  { id: "duplicator_mirror", ch: "duplicator", name: "Mirror", rarity: "rare", price: 195,
+    desc: "Translucent chrome clones that mirror every move",
+    pal: { head: "#c8d6e5", body: "#8395a7", glow: "#ffffff", eye: "#ff7675", armor: "#dfe6e9", accent: "#ffffff" },
+    parts: ["afterimages", "visor"], style: "chrome", trail: "spark" },
+  { id: "sticky_slime", ch: "sticky", name: "Slime", rarity: "common", price: 75,
+    desc: "Gooey green body that leaves sticky trails",
+    pal: { head: "#4cd137", body: "#44bd32", glow: "#c8ff66", eye: "#ffffff", armor: "#a3cb38", accent: "#7bed9f" },
+    parts: ["orbitSouls"], style: "slime", trail: "slime" },
+  { id: "lazer_beam", ch: "lazer", name: "Beam", rarity: "rare", price: 190,
+    desc: "Pure neon laser-line silhouette with light trails",
+    pal: { head: "#2a0808", body: "#1a0404", glow: "#ff3838", eye: "#ffffff", armor: "#ff4757", accent: "#ff6b81" },
+    parts: ["visor", "lightRays"], style: "neon", trail: "lightning" },
+  { id: "splodey_bomber", ch: "splodey", name: "Bomber", rarity: "common", price: 85,
+    desc: "Ticking bomb body with glowing fuse sparks",
+    pal: { head: "#1e272e", body: "#141a1f", glow: "#ff9f1a", eye: "#ff4757", armor: "#ff6b1a", accent: "#ffd32a" },
+    parts: ["bombHead", "spikedShoulder"], trail: "fire" },
+  { id: "slammy_meteor", ch: "slammy", name: "Meteor", rarity: "rare", price: 185,
+    desc: "Cracked volcanic rock body with glowing impact fissures",
+    pal: { head: "#3b2323", body: "#261515", glow: "#ff6b1a", eye: "#ffd32a", armor: "#b33939", accent: "#ff9f1a" },
+    parts: ["titanPlates", "voidCracks"], style: "rock", trail: "fire" },
+  { id: "drilly_drill", ch: "drilly", name: "Drill", rarity: "common", price: 80,
+    desc: "Spinning mechanical drill head",
+    pal: { head: "#7d3c1e", body: "#4a2311", glow: "#ffa502", eye: "#00e5ff", armor: "#cd6133", accent: "#dfe6e9" },
+    parts: ["drillHead", "visor"], trail: "spark" },
+  { id: "orbital_planet", ch: "orbital", name: "Planet", rarity: "rare", price: 195,
+    desc: "Tilted planetary rings orbiting the body like Saturn",
+    pal: { head: "#2f2c6e", body: "#1d1b47", glow: "#74b9ff", eye: "#ffeaa7", armor: "#706fd3", accent: "#ffd32a" },
+    parts: ["saturnRings", "orbitDebris"], trail: "spark" },
+  { id: "fibonacci_golden_spiral", ch: "fibonacci", name: "Golden Spiral", rarity: "rare", price: 205,
+    desc: "Perfect spiral patterns glowing gold",
+    pal: { head: "#145c4b", body: "#0c3b30", glow: "#ffd32a", eye: "#fff3a1", armor: "#33d9b2", accent: "#ffd32a" },
+    parts: ["spiralHalo", "runeRing"], trail: "gold" },
+  { id: "golden_divine_geometry", ch: "golden", name: "Divine Geometry", rarity: "legendary", price: 360,
+    desc: "Sacred geometric rings & floating octahedrons",
+    pal: { head: "#6e560d", body: "#453508", glow: "#fff3a1", eye: "#ffffff", armor: "#ffd32a", accent: "#f5c542" },
+    parts: ["divineGeo", "halo", "lightRays"], trail: "gold" },
+  { id: "multiplier_numbers", ch: "multiplier", name: "Numbers", rarity: "common", price: 90,
+    desc: "Floating glowing damage numbers around the body",
+    pal: { head: "#5e1c73", body: "#391047", glow: "#ff79c6", eye: "#74f9ff", armor: "#e056fd", accent: "#00e5ff" },
+    parts: ["orbitNumbers", "visor"], trail: "spark" },
+  { id: "centy_centipede", ch: "centy", name: "Centipede", rarity: "rare", price: 175,
+    desc: "Segmented carapace armor with many legs",
+    pal: { head: "#7a3b10", body: "#4a2208", glow: "#ffa502", eye: "#ff4757", armor: "#fa8231", accent: "#ffd32a" },
+    parts: ["centipedeArmor", "hornedHelm"], trail: "toxic" },
+  { id: "infinity_eternal", ch: "infinity", name: "Eternal", rarity: "legendary", price: 450, unlock: "tokens3", unlockText: "Find 3 Hidden Tokens (or buy)",
+    desc: "Glowing 3D ∞ symbol constantly looping around",
+    pal: { head: "#25186e", body: "#150e42", glow: "#a29bfe", eye: "#ffffff", armor: "#7d5fff", accent: "#00f5ff" },
+    parts: ["infinityLoop", "halo"], trail: "light" },
+
+  // ---- SPECIAL CHARACTERS (6 skins for 5 characters; God gets BOTH Radiant & Void) ----
+  { id: "john_chaos", ch: "johnrandom", name: "Chaos", rarity: "legendary", price: 370,
+    desc: "Glitching body that randomly shifts between all 8 forms",
+    pal: { head: "#2b133d", body: "#1a0b26", glow: "#00f5ff", eye: "#ff4757", armor: "#ff6b81", accent: "#feca57" },
+    parts: ["divineGeo", "afterimages"], style: "glitch", trail: "glitch" },
+  { id: "greedy_scrooge", ch: "greedy", name: "Scrooge", rarity: "rare", price: 230,
+    desc: "Victorian ghost with chains & floating cursed gold coins",
+    pal: { head: "#2b3830", body: "#1a241e", glow: "#ffd32a", eye: "#74f9ff", armor: "#f1c40f", accent: "#74f9ff" },
+    parts: ["topHat", "chains", "orbitCoins"], trail: "gold" },
+  { id: "willy_phantom", ch: "willymask", name: "Phantom", rarity: "rare", price: 225,
+    desc: "Dramatic theater mask with spotlight & stage effects",
+    pal: { head: "#261233", body: "#160a1f", glow: "#e056fd", eye: "#ffffff", armor: "#9b59d0", accent: "#ffd32a" },
+    parts: ["theaterMask", "cape", "spotlight"], trail: "spark" },
+  { id: "splake_thorn_king", ch: "splake", name: "Thorn King", rarity: "rare", price: 220,
+    desc: "Living vine armor covered in sharp thorns",
+    pal: { head: "#134224", body: "#0c2b17", glow: "#2ed573", eye: "#ffd32a", armor: "#2ecc71", accent: "#ff4757" },
+    parts: ["coralCrown", "thorns", "spikedShoulder"], trail: "leaf" },
+  { id: "god_radiant", ch: "godduality", name: "Radiant", rarity: "legendary", price: 500, unlock: "noDeathBoss", unlockText: "Beat Dungeon Boss without dying (or buy)",
+    desc: "Pure white holy form with golden light rays & angel wings",
+    pal: { head: "#ffffff", body: "#f4f6ff", glow: "#ffe64d", eye: "#ffe64d", armor: "#ffd32a", accent: "#fff3a1" },
+    parts: ["angelWings", "halo", "lightRays"], style: "radiant", trail: "light" },
+  { id: "god_void", ch: "godduality", name: "Void", rarity: "legendary", price: 500, unlock: "hardDungeon", unlockText: "Beat Hard Dungeon (or buy)",
+    desc: "Pure black void body with glowing red energy cracks & dark smoke",
+    pal: { head: "#09060c", body: "#050308", glow: "#ff2244", eye: "#ff2244", armor: "#24040c", accent: "#ff2244" },
+    parts: ["voidCracks", "wings", "orbitDebris"], style: "void", trail: "smoke" }
+];
+
+const SKIN_BY_ID = {};
+const SKINS_BY_CHAR = {};
+SKINS.forEach(function (s) {
+  SKIN_BY_ID[s.id] = s;
+  if (!SKINS_BY_CHAR[s.ch]) SKINS_BY_CHAR[s.ch] = [];
+  SKINS_BY_CHAR[s.ch].push(s);
+});
+
+function isSkinOwned(skinId) { return PROG.ownedSkins.indexOf(skinId) >= 0; }
+function getEquippedSkin(charId) {
+  const id = PROG.equippedSkins[charId];
+  return id && isSkinOwned(id) ? SKIN_BY_ID[id] : null;
+}
+function equipSkin(charId, skinId) {
+  if (!skinId) { delete PROG.equippedSkins[charId]; }
+  else if (isSkinOwned(skinId)) { PROG.equippedSkins[charId] = skinId; }
+  saveProg();
+  clearSkinThumbs(charId);
+}
+function grantSkin(skinId) {
+  if (!SKIN_BY_ID[skinId] || isSkinOwned(skinId)) return false;
+  PROG.ownedSkins.push(skinId);
+  saveProg();
+  return true;
+}
+function buySkin(skinId) {
+  const s = SKIN_BY_ID[skinId]; if (!s) return false;
+  if (isSkinOwned(skinId)) return true;
+  if ((PROG.coins || 0) < s.price) return false;
+  PROG.coins -= s.price;
+  PROG.ownedSkins.push(skinId);
+  PROG.equippedSkins[s.ch] = s.id;
+  saveProg();
+  clearSkinThumbs(s.ch);
+  playSFX("unlock");
+  return true;
+}
+function clearSkinThumbs(charId) {
+  if (typeof THUMB_CACHE !== "undefined") {
+    delete THUMB_CACHE[charId + "_0"];
+    delete THUMB_CACHE[charId + "_1"];
+  }
+}
+
+// Check achievement-based free skin unlocks; returns array of newly unlocked skin names
+function checkAchievementUnlocks() {
+  const unlocked = [];
+  SKINS.forEach(function (s) {
+    if (!s.unlock || isSkinOwned(s.id)) return;
+    let ok = false;
+    if (s.unlock === "easyDungeon" && PROG.dungeonClears.easy + PROG.dungeonClears.medium + PROG.dungeonClears.hard >= 1) ok = true;
+    if (s.unlock === "medDungeon" && PROG.dungeonClears.medium + PROG.dungeonClears.hard >= 1) ok = true;
+    if (s.unlock === "hardDungeon" && PROG.dungeonClears.hard >= 1) ok = true;
+    if (s.unlock === "tokens2" && PROG.hiddenTokens >= 2) ok = true;
+    if (s.unlock === "tokens3" && PROG.hiddenTokens >= 3) ok = true;
+    if (s.unlock === "noDeathBoss" && PROG.noDeathBoss) ok = true;
+    if (ok) {
+      PROG.ownedSkins.push(s.id);
+      unlocked.push(s.name + " (" + (CHAR_BY_ID[s.ch] ? CHAR_BY_ID[s.ch].name : s.ch) + ")");
+    }
+  });
+  if (unlocked.length) saveProg();
+  return unlocked;
+}
+
+// ============================================================
+//  DATA-DRIVEN 3D SKIN ACCESSORY & EFFECT BUILDER
+// ============================================================
+function applySkinToModel(m, skin) {
+  if (!skin || m.ghost) return;
+  m.skin = skin;
+  const P = skin.pal || {};
+  const M = m.M;
+
+  // Apply custom material styles + palette
+  if (M.head && P.head) M.head.color.set(P.head);
+  if (M.body && P.body) M.body.color.set(P.body);
+  if (M.glow && P.glow) M.glow.color.set(P.glow);
+  if (M.eye && P.eye) M.eye.color.set(P.eye);
+  if (M.armor && P.armor) M.armor.color.set(P.armor);
+  if (M.gold && P.accent) M.gold.color.set(P.accent);
+
+  if (skin.style === "chrome") {
+    M.head.shininess = 220; M.body.shininess = 220; M.head.specular.set(0xffffff);
+  } else if (skin.style === "slime") {
+    M.head.shininess = 180; M.head.transparent = true; M.head.opacity = 0.86;
+    M.body.transparent = true; M.body.opacity = 0.86;
+  } else if (skin.style === "neon") {
+    M.head.emissive.set(P.glow); M.head.emissiveIntensity = 0.45;
+    M.body.emissive.set(P.glow); M.body.emissiveIntensity = 0.35;
+  } else if (skin.style === "radiant") {
+    M.head.emissive.set("#fff3a1"); M.head.emissiveIntensity = 0.35;
+    M.body.emissive.set("#fff3a1"); M.body.emissiveIntensity = 0.22;
+  } else if (skin.style === "void") {
+    M.head.emissive.set("#3a0010"); M.head.emissiveIntensity = 0.4;
+    M.body.emissive.set("#220008"); M.body.emissiveIntensity = 0.35;
+  } else if (skin.style === "titan") {
+    m.torso.scale.set(1.32, 1.08, 1.05);
+  }
+
+  if (m.auraSprite && P.glow) m.auraSprite.material.color.set(P.glow);
+  if (m.flames && P.glow) m.flames.forEach(function (fl) { fl.material.color.set(P.glow); });
+
+  const body = m.body, headG = m.headG, torso = m.torso;
+  const matA = own(matPhong(P.armor || m.ch.color, { shininess: 110, specular: 0x666666 }));
+  const matG = own(matGlow(P.glow || "#ffd32a"));
+  const matAcc = own(matPhong(P.accent || "#f5c542", { shininess: 130, emissive: P.accent || "#f5c542", emissiveIntensity: 0.2 }));
+  const matDark = own(matPhong("#181822", { shininess: 40 }));
+
+  const add = function (geo, mat, parent) { const o = new THREE.Mesh(geo, mat); (parent || body).add(o); return o; };
+  const anims = [];
+  const parts = skin.parts || [];
+
+  parts.forEach(function (pt) {
+    if (pt === "knightHelm") {
+      const dome = add(HALF_SPHERE, matA, headG); dome.scale.set(12.2, 12.2, 12.2); dome.position.y = 1.5;
+      const visor = add(GEO.box, matG, headG); visor.scale.set(4.5, 2.2, 14); visor.position.set(9.5, 1.5, 0);
+      const plume = add(GEO.cone, matAcc, headG); plume.scale.set(3.5, 12, 6); plume.position.set(-3, 14, 0); plume.rotation.z = 0.55;
+    } else if (pt === "hood") {
+      const h = add(GEO.cone, matA, headG); h.scale.set(13.5, 17, 13.5); h.position.set(-2.5, 7, 0); h.rotation.z = 0.4;
+      const rim = add(GEO.torus, matG, headG); rim.scale.set(11.6, 11.6, 11); rim.rotation.y = Math.PI / 2; rim.position.set(1, 0.5, 0);
+    } else if (pt === "wizardHat" || pt === "witchHat") {
+      const brim = add(BAND_GEO, matA, headG); brim.scale.set(18, 1.6, 18); brim.position.y = 9.5;
+      const cone = add(GEO.cone, matA, headG); cone.scale.set(10.5, 23, 10.5); cone.position.set(-2, 20, 0); cone.rotation.z = pt === "witchHat" ? 0.35 : 0.18;
+      const band = add(BAND_GEO, matG, headG); band.scale.set(10.8, 2.4, 10.8); band.position.y = 11.5;
+    } else if (pt === "strawHat") {
+      const brim = add(GEO.cone, matAcc, headG); brim.scale.set(22, 6.5, 22); brim.position.y = 11;
+      const band = add(BAND_GEO, matG, headG); band.scale.set(11.5, 2, 11.5); band.position.y = 9.2;
+    } else if (pt === "crown" || pt === "coralCrown" || pt === "flameCrown") {
+      const base = add(BAND_GEO, pt === "flameCrown" ? matG : matAcc, headG); base.scale.set(10.5, 3, 10.5); base.position.y = 10.2;
+      const spikes = [];
+      for (let i = 0; i < 6; i++) {
+        const a = i / 6 * Math.PI * 2;
+        const sp = add(GEO.cone, pt === "crown" ? matAcc : matG, headG);
+        sp.scale.set(2.4, pt === "flameCrown" ? 9.5 : 7, 2.4);
+        sp.position.set(Math.cos(a) * 8.5, 14, Math.sin(a) * 8.5);
+        spikes.push(sp);
+      }
+      if (pt === "flameCrown") anims.push(function (t) { spikes.forEach(function (sp, i) { sp.scale.y = 8 + Math.sin(t * 14 + i) * 3; }); });
+    } else if (pt === "hornedHelm") {
+      const cap = add(HALF_SPHERE, matA, headG); cap.scale.set(11.8, 11.2, 11.8); cap.position.y = 1.5;
+      [-1, 1].forEach(function (s) {
+        const horn = add(GEO.cone, matAcc, headG); horn.scale.set(3.2, 13, 3.2);
+        horn.position.set(2, 10, 9.5 * s); horn.rotation.x = 0.7 * s; horn.rotation.z = -0.35;
+      });
+    } else if (pt === "topHat") {
+      const brim = add(BAND_GEO, matDark, headG); brim.scale.set(15.5, 1.5, 15.5); brim.position.y = 10;
+      const cyl = add(BAND_GEO, matDark, headG); cyl.scale.set(10, 15, 10); cyl.position.y = 17.5;
+      const rib = add(BAND_GEO, matG, headG); rib.scale.set(10.4, 2.5, 10.4); rib.position.y = 12;
+    } else if (pt === "turban") {
+      const wrap = add(HAND_GEO, matA, headG); wrap.scale.set(12.5, 8.5, 12.5); wrap.position.y = 7.5;
+      const gem = add(GEO.octa, matG, headG); gem.scale.set(3, 4.5, 3); gem.position.set(11.5, 8.5, 0);
+    } else if (pt === "headband") {
+      const hb = add(BAND_GEO, matAcc, headG); hb.scale.set(11.4, 2.8, 11.4); hb.position.y = 5.5;
+      const tail = add(GEO.box, matAcc, headG); tail.scale.set(10, 2.2, 1.6); tail.position.set(-14, 4, 2);
+      anims.push(function (t) { tail.rotation.z = -0.25 + Math.sin(t * 9) * 0.25; });
+    } else if (pt === "goggles" || pt === "visor") {
+      if (pt === "visor") {
+        const v = add(GEO.box, matG, headG); v.scale.set(3.2, 4.2, 16); v.position.set(10.2, 1.8, 0);
+      } else {
+        [-1, 1].forEach(function (s) {
+          const g = add(GEO.torus, matAcc, headG); g.scale.set(3.6, 3.6, 4); g.rotation.y = Math.PI / 2; g.position.set(10.4, 2, 4.4 * s);
+          const l = add(HAND_GEO, matG, headG); l.scale.set(1.2, 2.8, 2.8); l.position.set(10.6, 2, 4.4 * s);
+        });
+      }
+    } else if (pt === "theaterMask" || pt === "plumedMask") {
+      const mask = add(HALF_SPHERE, own(matPhong("#f7f7ff", { shininess: 140 })), headG);
+      mask.scale.set(11.8, 11.8, 11.8); mask.rotation.z = -Math.PI / 2; mask.position.x = 1.2;
+      if (pt === "plumedMask") {
+        const pl = add(GEO.cone, matG, headG); pl.scale.set(3, 14, 3); pl.position.set(-2, 14, 6); pl.rotation.set(0.3, 0, 0.45);
+      }
+    } else if (pt === "wings" || pt === "angelWings") {
+      const wg = new THREE.Group(); body.add(wg);
+      const wMat = pt === "angelWings" ? own(matGlow("#fff8d6")) : matG;
+      const wl = add(GEO.cone4, wMat, wg); wl.scale.set(4, 26, 12); wl.position.set(-10, 8, 11); wl.rotation.set(0.55, 0.25, 0.65);
+      const wr = add(GEO.cone4, wMat, wg); wr.scale.set(4, 26, 12); wr.position.set(-10, 8, -11); wr.rotation.set(-0.55, -0.25, 0.65);
+      anims.push(function (t, j) {
+        wg.position.set(j.sh[0], -j.sh[1], 0);
+        const flap = Math.sin(t * 6) * 0.22;
+        wl.rotation.x = 0.55 + flap; wr.rotation.x = -0.55 - flap;
+      });
+    } else if (pt === "cape") {
+      const cp = add(GEO.box, matA, body); cp.scale.set(2.2, 28, 16);
+      anims.push(function (t, j) {
+        cp.position.set(j.sh[0] - 8, -j.sh[1] - 11, 0);
+        cp.rotation.z = -0.32 + Math.sin(t * 7) * 0.1;
+      });
+    } else if (pt === "furWrap") {
+      const fw = add(GEO.torus, matAcc, body); fw.scale.set(11, 11, 12); fw.rotation.x = Math.PI / 2;
+      anims.push(function (t, j) { fw.position.set(j.sh[0], -j.sh[1] + 2, 0); });
+    } else if (pt === "spikedShoulder") {
+      const s1 = add(GEO.cone, matAcc, body), s2 = add(GEO.cone, matAcc, body);
+      s1.scale.set(4.5, 9, 4.5); s2.scale.set(4.5, 9, 4.5);
+      anims.push(function (t, j) {
+        s1.position.set(j.sh[0], -j.sh[1] + 4, 10); s1.rotation.x = 0.5;
+        s2.position.set(j.sh[0], -j.sh[1] + 4, -10); s2.rotation.x = -0.5;
+      });
+    } else if (pt === "halo") {
+      const hl = add(GEO.torus, matG, headG); hl.scale.set(11, 11, 6); hl.rotation.x = Math.PI / 2; hl.position.y = 17;
+      anims.push(function (t) { hl.position.y = 17 + Math.sin(t * 4) * 1.5; hl.rotation.z = t * 1.5; });
+    } else if (pt === "runeRing") {
+      const rr = add(GEO.torus, matG, body); rr.scale.set(22, 22, 5); rr.rotation.x = Math.PI / 2;
+      anims.push(function (t, j) { rr.position.set(j.hip[0], -j.hip[1] - 24, 0); rr.rotation.z = t * 2.2; });
+    } else if (pt === "saturnRings") {
+      const sr = add(GEO.torus, matG, body); sr.scale.set(24, 24, 4); sr.rotation.set(Math.PI / 2 + 0.35, 0.2, 0);
+      anims.push(function (t, j) { sr.position.set((j.hip[0] + j.sh[0]) * 0.5, -(j.hip[1] + j.sh[1]) * 0.5, 0); sr.rotation.z = t * 1.8; });
+    } else if (pt === "spiralHalo") {
+      const dots = [];
+      for (let i = 0; i < 8; i++) { const d = add(HAND_GEO, matG, body); d.scale.setScalar(2.4 + i * 0.22); dots.push(d); }
+      anims.push(function (t, j) {
+        dots.forEach(function (d, i) {
+          const a = t * 3.2 + i * 0.85, r = 9 + i * 2.4;
+          d.position.set(j.head[0] + Math.cos(a) * r, -j.head[1] + Math.sin(a) * r * 0.45, Math.sin(a) * r);
+        });
+      });
+    } else if (pt === "divineGeo") {
+      const geos = [0, 1, 2].map(function () { const o = add(GEO.octa, matG, body); o.scale.setScalar(4.2); return o; });
+      anims.push(function (t, j) {
+        geos.forEach(function (o, i) {
+          const a = t * 2.5 + i * 2.09;
+          o.position.set(j.head[0] + Math.cos(a) * 20, -j.head[1] + 5 + Math.sin(t * 4 + i) * 3, Math.sin(a) * 20);
+          o.rotation.set(t * 2, t * 3, 0);
+        });
+      });
+    } else if (pt === "orbitBooks" || pt === "orbitScrolls" || pt === "orbitCoins" || pt === "orbitDebris" || pt === "orbitSouls" || pt === "orbitNumbers") {
+      const count = pt === "orbitCoins" ? 5 : pt === "orbitDebris" ? 5 : 3;
+      const items = [];
+      for (let i = 0; i < count; i++) {
+        const geo = pt === "orbitCoins" ? BAND_GEO : pt === "orbitBooks" ? GEO.box : pt === "orbitScrolls" ? GEO.cyl : pt === "orbitDebris" ? GEO.octa : HAND_GEO;
+        const o = add(geo, pt === "orbitDebris" ? matA : matG, body);
+        if (pt === "orbitCoins") o.scale.set(4, 1.2, 4);
+        else if (pt === "orbitBooks") o.scale.set(5, 6.5, 2.2);
+        else if (pt === "orbitScrolls") o.scale.set(1.8, 7, 1.8);
+        else o.scale.setScalar(pt === "orbitSouls" ? 2.8 : 3.5);
+        items.push(o);
+      }
+      anims.push(function (t, j) {
+        items.forEach(function (o, i) {
+          const a = t * 2.8 + i * (Math.PI * 2 / count), r = 18 + (i % 2) * 4;
+          o.position.set(j.sh[0] + Math.cos(a) * r, -j.sh[1] + 4 + Math.sin(t * 5 + i) * 4, Math.sin(a) * r);
+          o.rotation.y = t * 4 + i;
+        });
+      });
+    } else if (pt === "infinityLoop") {
+      const orbs = [];
+      for (let i = 0; i < 6; i++) { const o = add(HAND_GEO, matG, body); o.scale.setScalar(3.2); orbs.push(o); }
+      anims.push(function (t, j) {
+        orbs.forEach(function (o, i) {
+          const u = t * 3.2 + i * (Math.PI * 2 / 6);
+          o.position.set(j.sh[0] + Math.sin(u) * 20, -j.sh[1] + 10 + Math.sin(u * 2) * 8, Math.cos(u) * 14);
+        });
+      });
+    } else if (pt === "bombHead") {
+      const cap = add(BAND_GEO, matAcc, headG); cap.scale.set(4.5, 4, 4.5); cap.position.y = 12;
+      const fuse = add(GEO.cyl, matG, headG); fuse.scale.set(1.2, 8, 1.2); fuse.position.set(-2, 16, 0); fuse.rotation.z = 0.4;
+      const spark = add(GEO.octa, matG, headG); spark.scale.setScalar(3.2); spark.position.set(-5, 20, 0);
+      anims.push(function (t) { spark.rotation.y = t * 14; spark.scale.setScalar(2.6 + Math.sin(t * 24) * 1.1); });
+    } else if (pt === "drillHead") {
+      const dr = add(GEO.cone, matAcc, headG); dr.scale.set(7.5, 17, 7.5); dr.position.set(12, 3, 0); dr.rotation.z = -Math.PI / 2;
+      anims.push(function (t) { dr.rotation.x = t * 18; });
+    } else if (pt === "thorns") {
+      const th = [];
+      for (let i = 0; i < 6; i++) { const c = add(GEO.cone, matAcc, torso); c.scale.set(2.2, 8, 2.2); const a = i / 6 * Math.PI * 2; c.position.set(Math.cos(a) * 8, (i % 3 - 1) * 6, Math.sin(a) * 7); c.rotation.z = -Math.cos(a) * 1.2; c.rotation.x = Math.sin(a) * 1.2; th.push(c); }
+    } else if (pt === "chains") {
+      const ch1 = add(GEO.torus, matAcc, torso); ch1.scale.set(9.5, 9.5, 7); ch1.rotation.set(Math.PI / 2, 0.35, 0);
+      const ch2 = add(GEO.torus, matAcc, torso); ch2.scale.set(9.5, 9.5, 7); ch2.rotation.set(Math.PI / 2, -0.35, 0);
+    } else if (pt === "spotlight") {
+      const cone = add(GEO.cone, own(addMat(P.glow || "#ffd32a", 0.16)), body);
+      cone.scale.set(20, 62, 20);
+      anims.push(function (t, j) { cone.position.set(j.hip[0], -j.hip[1] + 22, 0); });
+    } else if (pt === "lightRays") {
+      const rays = [];
+      for (let i = 0; i < 6; i++) {
+        const r = add(GEO.cone, own(addMat(P.glow || "#fff3a1", 0.25)), body);
+        r.scale.set(2.2, 26, 2.2); rays.push(r);
+      }
+      anims.push(function (t, j) {
+        rays.forEach(function (r, i) {
+          const a = t * 1.1 + i * (Math.PI / 3);
+          r.position.set(j.sh[0], -j.sh[1] + 6, -5);
+          r.rotation.z = a;
+        });
+      });
+    } else if (pt === "voidCracks") {
+      for (let i = 0; i < 4; i++) {
+        const cr = add(GEO.box, matG, torso); cr.scale.set(1.2, 14, 1.2);
+        const a = i * 1.57; cr.position.set(Math.cos(a) * 7.6, (i % 2 ? 2 : -2), Math.sin(a) * 6.1);
+        cr.rotation.z = (i % 2 ? 0.35 : -0.35);
+      }
+    } else if (pt === "fireFists") {
+      const f1 = add(HAND_GEO, matG, body), f2 = add(HAND_GEO, matG, body);
+      anims.push(function (t, j) {
+        const sc = 5.4 + Math.sin(t * 16) * 0.9;
+        f1.position.set(j.fh[0], -j.fh[1], 6); f1.scale.setScalar(sc);
+        f2.position.set(j.bh[0], -j.bh[1], -6); f2.scale.setScalar(sc);
+      });
+    } else if (pt === "jetBoots") {
+      const j1 = add(GEO.cone, matG, body), j2 = add(GEO.cone, matG, body);
+      j1.rotation.z = 1.4; j2.rotation.z = 1.4;
+      anims.push(function (t, j) {
+        const len = 8 + Math.sin(t * 22) * 3;
+        j1.position.set(j.ff[0] - 6, -j.ff[1] + 2, 4); j1.scale.set(2.8, len, 2.8);
+        j2.position.set(j.bf[0] - 6, -j.bf[1] + 2, -4); j2.scale.set(2.8, len, 2.8);
+      });
+    } else if (pt === "titanPlates") {
+      const pl = add(GEO.box, matA, torso); pl.scale.set(16, 16, 13);
+    } else if (pt === "centipedeArmor") {
+      for (let i = -1; i <= 1; i++) {
+        const seg = add(BAND_GEO, matA, torso); seg.scale.set(9.2, 3.2, 7.6); seg.position.y = i * 7;
+        [-1, 1].forEach(function (s) {
+          const leg = add(GEO.cyl, matG, torso); leg.scale.set(1.3, 8, 1.3); leg.position.set(-4, i * 7, 8 * s); leg.rotation.x = 1.2 * s;
+        });
+      }
+    } else if (pt === "afterimages") {
+      const gh = [0, 1].map(function (i) { const h = add(HAND_GEO, ghostMat(P.glow || m.ch.color), body); h.scale.setScalar(9.5 - i * 1.5); return h; });
+      anims.push(function (t, j) {
+        gh.forEach(function (h, i) { h.position.set(j.head[0] - 11 - i * 10, -j.head[1] + 2 + Math.sin(t * 6 + i) * 2, -5 - i * 5); });
+      });
+    }
+  });
+
+  if (skin.style === "glitch") {
+    const gCols = ["#00f5ff", "#ff4757", "#feca57", "#1dd1a1", "#e056fd", "#54a0ff"];
+    anims.push(function (t) {
+      const c = gCols[Math.floor(t * 8) % gCols.length];
+      M.glow.color.set(c); M.eye.color.set(c);
+    });
+  }
+
+  m.skinUpdate = anims.length ? function (t, j, sup) { anims.forEach(function (fn) { fn(t, j, sup); }); } : null;
+}
+
+// ============================================================
+//  SKIN SHOP 3D PREVIEW & UI
 // ===== sfx3d.js =====
 // ============================================================
 //  SOUND EFFECTS: procedural Web Audio API (no external files)
@@ -1014,6 +1742,7 @@ const HAND_GEO = new THREE.SphereGeometry(1, 10, 8);
 const FOOT_GEO = new THREE.BoxGeometry(1, 1, 1);
 const EYE_GEO = new THREE.BoxGeometry(1, 1, 1);
 const HALF_SPHERE = new THREE.SphereGeometry(1, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2);
+const HALF_DARK_GEO = new THREE.SphereGeometry(1, 14, 10, Math.PI, Math.PI);
 const GOLD3 = "#f5c542";
 
 function ghostMat(col) { return own(new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false })); }
@@ -1034,7 +1763,7 @@ function buildStickman(ch, opts) {
   m.torso = mk(TORSO_GEO, M.body); m.torso.scale.set(1.05, 1, 0.8);
   m.headG = new THREE.Group(); body.add(m.headG);
   m.head = mk(HAND_GEO, M.head, m.headG); m.head.scale.setScalar(11);
-  [1, -1].forEach(function (s) { const e = mk(EYE_GEO, M.eye, m.headG); e.position.set(9.6, 1.5, 4 * s); e.scale.set(1.5, 2.2, 3.4); e.rotation.set(0.45 * s, 0.35 * s, 0); });
+  m.eyes = [1, -1].map(function (s) { const e = mk(EYE_GEO, M.eye, m.headG); e.position.set(9.6, 1.5, 4 * s); e.scale.set(1.5, 2.2, 3.4); e.rotation.set(0.45 * s, 0.35 * s, 0); return e; });
   // limbs: [name, z]
   m.limbs = {};
   [["fu", 6], ["ff", 6], ["bu", -6], ["bf", -6], ["ft", 4], ["fs", 4], ["bt", -4], ["bs", -4]].forEach(function (l) { const c = mk(GEO.cyl, M.body); c.userData.z = l[1]; c.userData.r = l[0].charAt(1) === "u" || l[0].charAt(1) === "t" ? 2.6 : 2.3; m.limbs[l[0]] = c; });
@@ -1070,8 +1799,76 @@ function buildStickman(ch, opts) {
   m.bHolder = new THREE.Group(); body.add(m.bHolder);
   if (ch.weapon === "fists" || ch.weapon === "slamfx") { m.bBasic = buildWeapon3(ch, false, M, gm); m.bSuper = buildWeapon3(ch, true, M, gm); m.bHolder.add(m.bBasic); m.bHolder.add(m.bSuper); }
   m.extras = buildExtras3(ch, M, body);
+  // ---- God of Light / Darkness split-body setup ----
+  if (ch.id === "godduality" && !opts.ghost) {
+    m.godMats = {
+      whiteBody: own(matPhong("#f4f6ff", { shininess: 100, specular: 0x666666, emissive: "#fff9dc", emissiveIntensity: 0.16 })),
+      darkBody: own(matPhong("#110e16", { shininess: 55, specular: 0x331122, emissive: "#24040c", emissiveIntensity: 0.28 })),
+      yellowGlow: own(matGlow("#ffe64d")),
+      redGlow: own(matGlow("#ff2244"))
+    };
+    m.godDarkHeadHalf = mk(HALF_DARK_GEO, m.godMats.darkBody, m.headG);
+    m.godDarkHeadHalf.scale.setScalar(11.18);
+    m.godDarkTorsoHalf = mk(HALF_DARK_GEO, m.godMats.darkBody, m.torso);
+    m.godDarkTorsoHalf.scale.set(8.05, 15.8, 7.9);
+  }
+  const activeSkin = opts.skin !== undefined ? opts.skin : (typeof getEquippedSkin === "function" ? getEquippedSkin(ch.id) : null);
+  if (activeSkin && typeof applySkinToModel === "function") {
+    applySkinToModel(m, activeSkin);
+    if (m.godDarkHeadHalf) { m.godDarkHeadHalf.visible = false; m.godDarkTorsoHalf.visible = false; }
+  } else if (ch.id === "godduality" && !opts.ghost) {
+    applyGodVisual(m, "base");
+  }
   root.traverse(function (o) { if (o.isMesh) { o.castShadow = false; } });
   return m;
+}
+
+function applyGodVisual(m, mode) {
+  if (!m || !m.godMats || m.skin) return;
+  const G = m.godMats;
+  m.godVisualMode = mode;
+  const frontLimbs = [m.limbs.fu, m.limbs.ff, m.limbs.ft, m.limbs.fs, m.handF, m.footF];
+  const backLimbs = [m.limbs.bu, m.limbs.bf, m.limbs.bt, m.limbs.bs, m.handB, m.footB];
+  const frontBands = [m.bands.sh1, m.bands.el1, m.bands.hp1, m.bands.kn1];
+  const backBands = [m.bands.sh2, m.bands.el2, m.bands.hp2, m.bands.kn2];
+  if (mode === "base") {
+    m.head.material = G.whiteBody;
+    m.torso.material = G.whiteBody;
+    if (m.godDarkHeadHalf) m.godDarkHeadHalf.visible = true;
+    if (m.godDarkTorsoHalf) m.godDarkTorsoHalf.visible = true;
+    frontLimbs.forEach(function (x) { x.material = G.whiteBody; });
+    backLimbs.forEach(function (x) { x.material = G.darkBody; });
+    if (m.eyes && m.eyes[0]) m.eyes[0].material = G.yellowGlow;
+    if (m.eyes && m.eyes[1]) m.eyes[1].material = G.redGlow;
+    frontBands.forEach(function (x) { x.material = G.yellowGlow; });
+    backBands.forEach(function (x) { x.material = G.redGlow; });
+    if (m.bands.neck) m.bands.neck.material = G.yellowGlow;
+    if (m.auraSprite) m.auraSprite.material.color.set("#ffe64d");
+    if (m.flames) m.flames.forEach(function (fl, i) { fl.material.color.set(i % 2 ? "#ff2244" : "#ffe64d"); });
+  } else if (mode === "dark") {
+    m.head.material = G.darkBody;
+    m.torso.material = G.darkBody;
+    if (m.godDarkHeadHalf) m.godDarkHeadHalf.visible = false;
+    if (m.godDarkTorsoHalf) m.godDarkTorsoHalf.visible = false;
+    frontLimbs.concat(backLimbs).forEach(function (x) { x.material = G.darkBody; });
+    if (m.eyes) m.eyes.forEach(function (e) { e.material = G.redGlow; });
+    frontBands.concat(backBands, [m.bands.neck]).forEach(function (x) { if (x) x.material = G.redGlow; });
+    if (m.auraSprite) m.auraSprite.material.color.set("#ff2244");
+    if (m.auraCore) m.auraCore.material.color.set("#22040a");
+    if (m.flames) m.flames.forEach(function (fl) { fl.material.color.set("#ff2244"); });
+  } else {
+    // Light Mode: full white skin, yellow glowing eyes, yellow glowing joints, golden-white aura
+    m.head.material = G.whiteBody;
+    m.torso.material = G.whiteBody;
+    if (m.godDarkHeadHalf) m.godDarkHeadHalf.visible = false;
+    if (m.godDarkTorsoHalf) m.godDarkTorsoHalf.visible = false;
+    frontLimbs.concat(backLimbs).forEach(function (x) { x.material = G.whiteBody; });
+    if (m.eyes) m.eyes.forEach(function (e) { e.material = G.yellowGlow; });
+    frontBands.concat(backBands, [m.bands.neck]).forEach(function (x) { if (x) x.material = G.yellowGlow; });
+    if (m.auraSprite) m.auraSprite.material.color.set("#fff3a1");
+    if (m.auraCore) m.auraCore.material.color.set("#ffffff");
+    if (m.flames) m.flames.forEach(function (fl) { fl.material.color.set("#ffe64d"); });
+  }
 }
 
 function segTo(mesh, ax, ay, bx, by, z, r) {
@@ -1136,6 +1933,7 @@ function poseModel(m, pose, sup, t) {
     });
   }
   if (m.extras) m.extras(t, j, sup);
+  if (m.skinUpdate) m.skinUpdate(t, j, sup);
   return j;
 }
 
@@ -1641,7 +2439,7 @@ function makeFighter3(ch, opts) {
     yaw: opts.yaw || 0, fwd: { x: Math.cos(opts.yaw || 0), z: -Math.sin(opts.yaw || 0) }, liftFx: 0, onGround: true,
     anim: "idle", animT: Math.random(), atkT: -1, ultT: -1, sup: 0, superT: 0, reverting: false, growS: 1, growTarget: 1, baseScale: opts.scale || 1,
     hp: hp, maxHp: hp, meter: 0, team: opts.team || 0, ctrl: opts.ctrl || "cpu", name: opts.name || ch.name,
-    dashT: 0, dashCd: 0, hurtT: 0, ko: false, koT: 0, slowT: 0, stunT: 0, weakenT: 0, dmgBuffT: 0, spdBuffT: 0, atkCharge: 0, atkChargeFired: 0, jrForm: null, godForm: "light", greedyCount: 0, willySlam: null, lastPose: P.idle1, moving: false, dmgDealt: 0 };
+    dashT: 0, dashCd: 0, hurtT: 0, ko: false, koT: 0, slowT: 0, stunT: 0, weakenT: 0, dmgBuffT: 0, spdBuffT: 0, atkCharge: 0, atkChargeFired: 0, jrForm: null, godForm: "light", godTransformed: false, greedyCount: 0, willySlam: null, willyLeapCd: 0, lastPose: P.idle1, moving: false, dmgDealt: 0 };
 }
 function setYaw(f, yaw) { f.yaw = yaw; f.fwd.x = Math.cos(yaw); f.fwd.z = -Math.sin(yaw); }
 function faceToward(f, x, z) { const dx = x - f.pos.x, dz = z - f.pos.z; if (dx * dx + dz * dz > 1e-4) setYaw(f, Math.atan2(-dz, dx)); }
@@ -1713,7 +2511,7 @@ function startDash3(f, world, dx, dz) {
   if (f.dashCd > 0 || f.ultT >= 0 || f.ko || f.hurtT > 0) return false;
   const d = Math.hypot(dx, dz); if (d > 0.01) setYaw(f, Math.atan2(-dz / d, dx / d));
   const isGod = f.ch.id === "godduality";
-  f.dashT = isGod ? G3.dashTime * 1.18 : G3.dashTime; f.dashCd = isGod ? 1.15 : G3.dashCooldown; f.atkT = -1; f.atkCharge = 0; playSFX("dash");
+  f.dashT = isGod ? G3.dashTime * 1.15 : G3.dashTime; f.dashCd = isGod ? 1.35 : G3.dashCooldown; f.atkT = -1; f.atkCharge = 0; playSFX("dash");
   if (isGod) { burst3(world, f.pos.x, f.pos.y + 1, f.pos.z, 16, { col: "#ff2e4c", spd: 6, life: 0.45, big: true }); burst3(world, f.pos.x, f.pos.y + 0.9, f.pos.z, 14, { col: "#1a0a12", spd: 3.5, life: 0.55, big: true }); }
   burst3(world, f.pos.x, f.pos.y + 1, f.pos.z, 14, { col: f.ch.color, spd: 4, life: 0.35 });
   world.fx.push({ type: "ring", x: f.pos.x, y: f.pos.y + 0.05, z: f.pos.z, r: 1.6, t: 0, life: 0.3, col: f.ch.color });
@@ -1738,7 +2536,7 @@ function updateFighterFX3(f, world, dt, superHold) {
         const x = cx + q * Math.cos(a) * R, y = cy + u * R, z = cz + q * Math.sin(a) * R; burst3(world, x, y, z, 1, { col: i ? ch.color : "#ffffff", dir: [(cx - x) * 3, (cy - y) * 3, (cz - z) * 3], spread: 0.1, spd: 1, life: 0.33 }); }
       shake3(world, 0.05 + f.ultT * 0.12); f.sup = Math.min(0.35, f.ultT * 0.3);
     }
-    if (prev < G.transformAt && f.ultT >= G.transformAt) { playSFX("ultTransform"); // TRANSFORM!
+    if (prev < G.transformAt && f.ultT >= G.transformAt) { playSFX("ultTransform"); if (f.ch.id === "godduality") { f.godTransformed = true; applyGodTint(f); } // TRANSFORM!
       f.sup = 1; world.flash = 1; world.flashCol = "#ffffff"; shake3(world, 0.7); if (world.fighters.length <= 2) world.slow = G.slowMoTime;
       world.banner = { name: ch.name, ult: ch.ult.name, col: ch.color, t: 0, fresh: true };
       world.camFocus = f; world.camFocusT = 1.0;
@@ -1858,31 +2656,31 @@ function unlockGodChar() { try { localStorage.setItem(GOD_UNLOCK_KEY, "1"); } ca
 function isCharUnlocked(ch) { return !(ch && ch.locked && !isGodUnlocked()); }
 
 const JOHN_FORMS = [
-  { id: "finger_gun",    name: "Finger Gun",    col: "#00d2d3", ranged: true,  anim: "shoot", proj: "laser", dmg: 0.95 },
-  { id: "hand_cannon",   name: "Hand Cannon",   col: "#ff9f43", ranged: true,  anim: "shoot", proj: "bomb",  dmg: 1.3  },
-  { id: "leg_launcher",  name: "Leg Launcher",  col: "#54a0ff", ranged: false, anim: "kick",  range: 62,     dmg: 1.15, knockUp: 8 },
-  { id: "head_slam",     name: "Head Slam",     col: "#ff6b6b", ranged: false, anim: "slam",  range: 60,     dmg: 1.35, stun: 0.6 },
-  { id: "backhand_rush", name: "Backhand Rush", col: "#f368e0", ranged: false, anim: "slash", range: 58,     dmg: 1.1,  dashFwd: 4.5 },
-  { id: "palm_burst",    name: "Palm Burst",    col: "#feca57", ranged: false, anim: "bash",  range: 68,     dmg: 1.2,  wave: true },
-  { id: "spin_strike",   name: "Spin Strike",   col: "#1dd1a1", ranged: false, anim: "slash", range: 72,     dmg: 1.15, spin360: true },
-  { id: "shoulder_bash", name: "Shoulder Bash", col: "#ee5253", ranged: false, anim: "bash",  range: 64,     dmg: 1.25, dashFwd: 6 }
+  { id: "finger_gun",    name: "Finger Gun",    col: "#00d2d3", ranged: true,  anim: "shoot", proj: "laser", dmg: 0.90 },
+  { id: "hand_cannon",   name: "Hand Cannon",   col: "#ff9f43", ranged: true,  anim: "shoot", proj: "bomb",  dmg: 1.12 },
+  { id: "leg_launcher",  name: "Leg Launcher",  col: "#54a0ff", ranged: false, anim: "kick",  range: 62,     dmg: 1.05, knockUp: 7 },
+  { id: "head_slam",     name: "Head Slam",     col: "#ff6b6b", ranged: false, anim: "slam",  range: 58,     dmg: 1.14, stun: 0.42 },
+  { id: "backhand_rush", name: "Backhand Rush", col: "#f368e0", ranged: false, anim: "slash", range: 58,     dmg: 1.0,  dashFwd: 4.0 },
+  { id: "palm_burst",    name: "Palm Burst",    col: "#feca57", ranged: false, anim: "bash",  range: 66,     dmg: 1.06, wave: true },
+  { id: "spin_strike",   name: "Spin Strike",   col: "#1dd1a1", ranged: false, anim: "slash", range: 70,     dmg: 1.05, spin360: true },
+  { id: "shoulder_bash", name: "Shoulder Bash", col: "#ee5253", ranged: false, anim: "bash",  range: 62,     dmg: 1.10, dashFwd: 5.2 }
 ];
 
 const SPECIAL_CHARS = [
   { id: "johnrandom", name: "John Random", group: "special", color: "#ff6b81", weapon: "randomfx",
-    attack: { anim: "punch", kind: "melee", range: 55 }, stats: { hp: 1.05, spd: 1.05, dmg: 1.05 },
+    attack: { anim: "punch", kind: "melee", range: 55 }, stats: { hp: 1.02, spd: 1.03, dmg: 1.02 },
     ult: { name: "Chaos Form", steps: [{ at: 0, fx: "ring", r: 170 }] } },
   { id: "greedy", name: "Greedy", group: "special", color: "#f1c40f", weapon: "coinfx",
-    attack: { anim: "throw", kind: "proj", proj: "coin", range: 520 }, stats: { hp: 1.0, spd: 1.0, dmg: 1.0 },
+    attack: { anim: "throw", kind: "proj", proj: "coin", range: 520 }, stats: { hp: 0.98, spd: 1.0, dmg: 0.96 },
     ult: { name: "Haunted Gold Storm", steps: [{ at: 0, fx: "ring", r: 220 }] } },
   { id: "willymask", name: "Willy the Mask", group: "special", color: "#e056fd", weapon: "maskfx",
-    attack: { anim: "slam", kind: "melee", range: 62 }, stats: { hp: 1.15, spd: 1.0, dmg: 1.1 },
+    attack: { anim: "slam", kind: "melee", range: 62 }, stats: { hp: 1.12, spd: 0.98, dmg: 1.06 },
     ult: { name: "Cataclysm Drop", steps: [{ at: 0, fx: "ring", r: 200 }] } },
   { id: "splake", name: "Splake", group: "special", color: "#2ecc71", weapon: "spikefx",
-    attack: { anim: "cast", kind: "melee", range: 90 }, stats: { hp: 1.05, spd: 0.98, dmg: 1.05 },
+    attack: { anim: "cast", kind: "melee", range: 90 }, stats: { hp: 1.04, spd: 0.97, dmg: 1.0 },
     ult: { name: "360° Spike Cataclysm", steps: [{ at: 0, fx: "ring", r: 210 }] } },
   { id: "godduality", name: "God of Light / Darkness", group: "special", color: "#fff3a1", weapon: "godfx", locked: true,
-    attack: { anim: "cast", kind: "proj", proj: "laser", range: 680 }, stats: { hp: 1.18, spd: 1.12, dmg: 1.2 },
+    attack: { anim: "cast", kind: "proj", proj: "laser", range: 680 }, stats: { hp: 1.15, spd: 1.08, dmg: 1.12 },
     ult: { name: "Eclipse Ascendance", steps: [{ at: 0, fx: "ring", r: 230 }] } }
 ];
 
@@ -1967,12 +2765,9 @@ function activeAttackAnim(f) {
 }
 
 function applyGodTint(f) {
-  if (!f || !f.ch || f.ch.id !== "godduality" || !f.model || !f.model.M) return;
-  const dark = f.godForm === "dark";
-  const col = dark ? "#ff2e4c" : "#fff3a1";
-  const glow = dark ? "#8b0024" : "#ffd32a";
-  if (f.model.M.head && f.model.M.head.color) { f.model.M.head.color.set(col); f.model.M.head.emissive.set(glow); }
-  if (f.model.M.aura && f.model.M.aura.color) f.model.M.aura.color.set(col);
+  if (!f || !f.ch || f.ch.id !== "godduality" || !f.model) return;
+  const mode = (f.godTransformed && f.sup > 0.05) ? (f.godForm === "dark" ? "dark" : "light") : "base";
+  if (typeof applyGodVisual === "function") applyGodVisual(f.model, mode);
 }
 
 // Returns true if this special character handled its own basic attack
@@ -2013,24 +2808,29 @@ function spawnSpecialBasic3(f, world, chargeMult, spreadRad, spdMult) {
     const spread = (Math.random() - 0.5) * 2 * (spreadRad || 0.08);
     const a = f.yaw + spread, sp = 18 * (spdMult || 1);
     world.fx.push(fxBase3(f, "proj", { kind: "coin", x: h.x, y: h.y, z: h.z, vx: Math.cos(a) * sp, vy: 0, vz: -Math.sin(a) * sp, g: 0,
-      size: sup ? 1.35 : 1.05, life: 1.8, col: "#ffd32a", dmg: dmg, spin: 22, bounces: 3 }));
-    // Every 3rd throw summons one of the 3 Ghosts of Christmas in rotation!
+      size: sup ? 1.35 : 1.05, life: 1.8, col: "#ffd32a", dmg: dmg, spin: 22, bounces: 2 }));
+    // Every 4th throw summons one of the 3 Ghosts of Christmas in rotation!
     f.greedyCount = (f.greedyCount || 0) + 1;
-    if (f.greedyCount % 3 === 0) {
-      const idx = Math.floor(f.greedyCount / 3 - 1) % 3;
+    if (f.greedyCount % 4 === 0) {
+      const idx = Math.floor(f.greedyCount / 4 - 1) % 3;
       const kinds = ["past", "present", "future"];
       const gk = kinds[idx];
       const tx = e ? e.pos.x : f.pos.x + f.fwd.x * 5, tz = e ? e.pos.z : f.pos.z + f.fwd.z * 5;
       world.fx.push(fxBase3(f, "ghost", { ghostKind: gk, x: f.pos.x + f.fwd.x * 1.4, y: f.pos.y, z: f.pos.z + f.fwd.z * 1.4,
         vx: (tx - f.pos.x) * 1.5, vz: (tz - f.pos.z) * 1.5, life: 0.75, rad: 1.75,
-        dmg: dmg * (gk === "present" ? 1.3 : 0.95),
-        slow: gk === "past" ? 2.2 : 0, weaken: gk === "past" ? 3.5 : 0,
-        stun: gk === "present" ? 0.85 : 0, extraKb: gk === "future" ? 14 : 0 }));
+        dmg: dmg * (gk === "present" ? 1.15 : 0.88),
+        slow: gk === "past" ? 1.8 : 0, weaken: gk === "past" ? 2.8 : 0,
+        stun: gk === "present" ? 0.58 : 0, extraKb: gk === "future" ? 11 : 0 }));
     }
     return true;
   }
 
   if (id === "willymask") {
+    if (f.willyLeapCd > 0) {
+      world.fx.push(fxBase3(f, "slash", { x: f.pos.x + f.fwd.x * 1.1, y: f.pos.y + 1.0 * s, z: f.pos.z + f.fwd.z * 1.1, r: 1.35 * s, arc: 2.3, w: 0.28, life: 0.22, col: "#e056fd", dmg: baseDmg * 0.95 }));
+      return true;
+    }
+    f.willyLeapCd = 0.75;
     // Leap toward nearest enemy and slam on landing!
     if (e) {
       faceToward(f, e.pos.x, e.pos.z);
@@ -2041,7 +2841,7 @@ function spawnSpecialBasic3(f, world, chargeMult, spreadRad, spdMult) {
       f.kx = f.fwd.x * 8; f.kz = f.fwd.z * 8;
     }
     if (f.onGround) { f.vy = 7.2; f.onGround = false; }
-    f.willySlam = { dmg: baseDmg * 1.15, big: false };
+    f.willySlam = { dmg: baseDmg * 1.05, big: false };
     return true;
   }
 
@@ -2051,7 +2851,7 @@ function spawnSpecialBasic3(f, world, chargeMult, spreadRad, spdMult) {
     if (e && Math.hypot(e.pos.x - f.pos.x, e.pos.z - f.pos.z) < 13) { tx = e.pos.x; tz = e.pos.z; }
     const gy = groundAt(world, tx, tz, 4);
     world.fx.push(fxBase3(f, "spike", { x: tx, y: gy, z: tz, rad: sup ? 1.65 : 1.25, h: sup ? 2.8 : 2.1, life: 0.7,
-      col: "#2ecc71", dmg: baseDmg * 1.05, slow: 1.8, cluster: sup }));
+      col: "#2ecc71", dmg: baseDmg * 0.96, slow: 1.4, cluster: sup }));
     return true;
   }
 
@@ -2061,7 +2861,7 @@ function spawnSpecialBasic3(f, world, chargeMult, spreadRad, spdMult) {
       // God of Light: slow, powerful laser with charge-up!
       const spread = (Math.random() - 0.5) * 2 * (spreadRad || 0.06);
       const a = f.yaw + spread, fx = Math.cos(a), fz = -Math.sin(a);
-      const dmg = baseDmg * 1.3 * (chargeMult || 1);
+      const dmg = baseDmg * 1.12 * (chargeMult || 1);
       world.fx.push(fxBase3(f, "beam", { x: h.x, y: h.y, z: h.z, fx: fx, fz: fz, col: "#fff3a1",
         len: 14 * (spdMult || 1), w: (sup ? 0.34 : 0.22) * Math.max(0.85, chargeMult || 1), life: 0.32, dmg: dmg }));
       shake3(world, 0.16);
@@ -2071,11 +2871,11 @@ function spawnSpecialBasic3(f, world, chargeMult, spreadRad, spdMult) {
       f.kx += f.fwd.x * 6.5; f.kz += f.fwd.z * 6.5;
       const r = 1.45 * s * (sup ? 1.25 : 1);
       world.fx.push(fxBase3(f, "slash", { x: f.pos.x + f.fwd.x * 1.0, y: f.pos.y + 1.05 * s, z: f.pos.z + f.fwd.z * 1.0,
-        r: r, arc: 2.6, w: 0.26, rot: 0.4, life: 0.2, col: "#ff2e4c", dmg: baseDmg * 0.72 }));
+        r: r, arc: 2.6, w: 0.26, rot: 0.4, life: 0.2, col: "#ff2e4c", dmg: baseDmg * 0.62 }));
       later3(world, 0.1, function () {
         if (f.ko) return;
         world.fx.push(fxBase3(f, "slash", { x: f.pos.x + f.fwd.x * 1.25, y: f.pos.y + 1.05 * s, z: f.pos.z + f.fwd.z * 1.25,
-          r: r * 1.15, arc: 2.9, w: 0.3, rot: -0.5, life: 0.22, col: "#8b0024", dmg: baseDmg * 0.78 }));
+          r: r * 1.15, arc: 2.9, w: 0.3, rot: -0.5, life: 0.22, col: "#8b0024", dmg: baseDmg * 0.66 }));
       });
       return true;
     }
@@ -2088,7 +2888,7 @@ function spawnSpecialBasic3(f, world, chargeMult, spreadRad, spdMult) {
 function runSpecialUlt3(f, world) {
   const id = f.ch.id, s = fscale3(f);
   const buff = f.dmgBuffT > 0 ? 1.35 : 1;
-  const baseDmg = GAME_DATA.attackDamage * f.ch.stats.dmg * 2.4 * buff;
+  const baseDmg = GAME_DATA.attackDamage * f.ch.stats.dmg * 2.12 * buff;
   const e = nearestEnemy(f, world.fighters || []);
   if (e) faceToward(f, e.pos.x, e.pos.z);
 
@@ -2184,6 +2984,7 @@ function runSpecialUlt3(f, world) {
 
   if (id === "godduality") {
     // Swap between God of Light and God of Darkness + big form-specific ultimate!
+    f.godTransformed = true;
     f.godForm = (f.godForm || "light") === "light" ? "dark" : "light";
     applyGodTint(f);
     const dark = f.godForm === "dark";
@@ -2741,7 +3542,9 @@ function stepMatch(dt) {
   if (!MATCH.over) {
     const at = aliveTeams();
     MATCH.fighters.forEach(function (f) { if (MATCH.elim.indexOf(f.team) < 0 && at.indexOf(f.team) < 0) MATCH.elim.push(f.team); });
-    if (at.length <= 1) finishMatch(at.length ? at[0] : MATCH.elim[MATCH.elim.length - 1]);
+    const dObj = MATCH.cfg && MATCH.cfg.dungeon && typeof isDungeonObjectiveRoom === "function" && isDungeonObjectiveRoom();
+    if (dObj) { if (at.indexOf(0) < 0) finishMatch(1); }
+    else if (at.length <= 1) finishMatch(at.length ? at[0] : MATCH.elim[MATCH.elim.length - 1]);
     else if (MATCH.timeLimit > 0 && !MATCH.sudden && MATCH.time > MATCH.timeLimit) timeUp();
   }
 }
@@ -2749,7 +3552,22 @@ function stepMatch(dt) {
 function frameCamera(snap) {
   const W = MATCH.world, cam = VIEW.camera; if (!W) return;
   let look, pos;
-  if (W.camFocus && W.camFocusT > 0 && MATCH.fighters.length <= 2) { // dramatic zoom on 1v1 only
+  if (MATCH.cfg && MATCH.cfg.dungeon && typeof DUNGEON !== "undefined" && DUNGEON.camOverride) {
+    const p1 = MATCH.fighters.find(function (f) { return f.ctrl === "p1"; }) || MATCH.fighters[0];
+    const ck = DUNGEON.camOverride.kind;
+    if (ck === "chase" && p1) {
+      look = new THREE.Vector3(p1.pos.x + 2.5, 1.4, p1.pos.z);
+      pos = new THREE.Vector3(p1.pos.x - 5.5, 8.8, p1.pos.z + 11.5);
+    } else if (ck === "stealth" && p1) {
+      look = new THREE.Vector3(p1.pos.x * 0.55, 0.8, p1.pos.z * 0.45);
+      pos = new THREE.Vector3(p1.pos.x * 0.55, 20.5, p1.pos.z * 0.45 + 14.5);
+    } else if (ck === "puzzle" && p1) {
+      look = new THREE.Vector3(p1.pos.x * 0.45, 0.9, p1.pos.z * 0.4);
+      pos = new THREE.Vector3(p1.pos.x * 0.45, 17.5, p1.pos.z * 0.4 + 17.5);
+    } else {
+      look = new THREE.Vector3(0, 1.5, 0); pos = new THREE.Vector3(0, 11.5, 22);
+    }
+  } else if (W.camFocus && W.camFocusT > 0 && MATCH.fighters.length <= 2) { // dramatic zoom on 1v1 only
     const f = W.camFocus, s = fscale3(f);
     look = new THREE.Vector3(f.pos.x, f.pos.y + 1.2 * s, f.pos.z);
     pos = new THREE.Vector3(f.pos.x + f.fwd.x * 2.5 - f.fwd.z * 0.5, f.pos.y + 2.4 * s, f.pos.z + 6.5 * s + f.fwd.z * 2.5);
@@ -2845,7 +3663,24 @@ function galSelect3(ch) {
   GAL3.ch = ch;
   document.querySelectorAll("#gallery .card").forEach(function (c) { c.classList.toggle("sel", c.dataset.id === ch.id); });
   const st = ch.stats, bar = function (v) { return "★".repeat(Math.max(1, Math.round(v * 3 - 0.5))); };
-  document.getElementById("g-info").innerHTML = '<h2 style="color:' + ch.color + '">' + ch.name + ' <span class="tagx">' + (ch.group === "weapon" ? "Weapon" : "Block Breaker") + '</span></h2><div>Ultimate: <b class="ult">⚡ ' + ch.ult.name + '</b></div><div class="stats">HP ' + bar(st.hp) + " · Speed " + bar(st.spd) + " · Power " + bar(st.dmg) + " · " + (ch.attack.kind === "proj" ? "🎯 Ranged" : "⚔️ Close-up") + "</div>";
+  document.getElementById("g-info").innerHTML = '<h2 style="color:' + ch.color + '">' + ch.name + ' <span class="tagx">' + (ch.group === "weapon" ? "Weapon" : ch.group === "special" ? "Special" : "Block Breaker") + '</span></h2><div>Ultimate: <b class="ult">⚡ ' + ch.ult.name + '</b></div><div class="stats">HP ' + bar(st.hp) + " · Speed " + bar(st.spd) + " · Power " + bar(st.dmg) + " · " + (ch.attack.kind === "proj" ? "🎯 Ranged" : "⚔️ Close-up") + "</div>";
+  const gsk = document.getElementById("g-skin");
+  if (gsk && typeof SKINS_BY_CHAR !== "undefined") {
+    const list = SKINS_BY_CHAR[ch.id] || [];
+    const eq = getEquippedSkin(ch.id);
+    gsk.innerHTML = '<label>Skin</label>';
+    const defB = document.createElement("button"); defB.textContent = "Default"; if (!eq) defB.className = "on";
+    defB.onclick = function () { equipSkin(ch.id, null); galSelect3(ch); };
+    gsk.appendChild(defB);
+    list.forEach(function (sk) {
+      const ownS = isSkinOwned(sk.id);
+      const b = document.createElement("button");
+      b.textContent = (ownS ? "✨ " : "🔒 ") + sk.name;
+      if (eq && eq.id === sk.id) b.className = "on";
+      b.onclick = function () { if (ownS) { equipSkin(ch.id, sk.id); galSelect3(ch); } else { openShop(sk.id); } };
+      gsk.appendChild(b);
+    });
+  }
   galReset3();
 }
 function galReset3() {
@@ -2954,7 +3789,7 @@ function exportSheet3(ch, sup, dir, download) {
 //  MODES: 1v1, 2v2 Duos, Team Battle, Tournament (8-fighter bracket)
 // ============================================================
 const MODES = { "1v1": "1 VS 1", duos: "2 VS 2 DUOS", team: "TEAM BATTLE", ffa: "FREE-FOR-ALL", tour: "TOURNAMENT", dungeon: "DUNGEON MODE" };
-const SETUP = { mode: "1v1", p2: "none", teamSize: 3, arena: 0, slots: [], sel: 0, picks: {}, tourSize: 8, spectate: false,
+const SETUP = { mode: "1v1", p2: "none", teamSize: 3, arena: 0, dungeonDiff: "medium", slots: [], sel: 0, picks: {}, tourSize: 8, spectate: false,
   // RULES (Smash-style). stocks = lives, time = seconds (0 = no limit), bestOf = games per tournament match
   rules: { stocks: 1, time: 120, bestOf: 1, preset: "classic", custom: [{ size: 2, adv: 1 }], customFinal: 2 } };;
 function rndChar(except) { const pool = CHARACTERS.filter(isCharUnlocked); let c; do { c = pool[Math.floor(Math.random() * pool.length)] || CHARACTERS[0]; } while (except && except.indexOf(c) >= 0 && except.length < pool.length - 1); return c; }
@@ -2987,6 +3822,7 @@ function setupInit() {
   document.getElementById("s-random").onclick = function () { const used = []; SETUP.slots.forEach(function (s) { s.ch = rndChar(used); used.push(s.ch); }); setupRefresh(); };
   const sd = document.getElementById("s-diff");
   if (sd) sd.oninput = function () { setCpuDiff(+sd.value); };
+  document.querySelectorAll("#setup [data-ddiff]").forEach(function (b) { b.onclick = function () { SETUP.dungeonDiff = b.dataset.ddiff; setupRefresh(); }; });
   document.getElementById("s-start").onclick = function () { launchFromSetup(); };
 }
 function openSetup(mode) {
@@ -3003,21 +3839,35 @@ function setupRefresh() {
   document.querySelectorAll("#setup [data-size]").forEach(function (b) { const ffa = S.mode === "ffa"; b.textContent = ffa ? b.dataset.size + " fighters" : b.dataset.size + "v" + b.dataset.size; b.classList.toggle("on", +b.dataset.size === (ffa ? (S.ffaSize || 4) : S.teamSize)); });
   document.getElementById("s-rules").textContent = "⚙️ Rules: " + rulesSummary(false);
   document.getElementById("s-tour").style.display = S.mode === "tour" ? "" : "none";
+  const dd = document.getElementById("s-ddiff"); if (dd) { dd.style.display = S.mode === "dungeon" ? "" : "none"; dd.querySelectorAll("[data-ddiff]").forEach(function (b) { b.classList.toggle("on", b.dataset.ddiff === S.dungeonDiff); }); }
   document.querySelectorAll("#setup [data-tsize]").forEach(function (b) { b.classList.toggle("on", +b.dataset.tsize === S.tourSize); });
   document.querySelectorAll("#setup [data-spec]").forEach(function (b) { b.classList.toggle("on", (b.dataset.spec === "1") === !!S.spectate); });
   document.getElementById("s-arena").textContent = ARENAS3[S.arena].name;
   const box = document.getElementById("s-slots"); box.innerHTML = "";
   S.slots.forEach(function (s, i) {
     const d = document.createElement("div"); d.className = "slot" + (i === S.sel ? " sel" : ""); d.style.borderColor = G3.teamColors[s.team % 4];
-    d.innerHTML = '<img src="' + renderThumb(s.ch, false) + '"><div><small style="color:' + G3.teamColors[s.team % 4] + '">' + (S.mode === "tour" || S.mode === "ffa" ? "" : G3.teamNames[s.team % 4] + " · ") + (s.ctrl === "cpu" ? "CPU" : (S.mode === "tour" && S.spectate ? "YOUR PICK (CPU)" : s.ctrl.toUpperCase())) + "</small><br><b>" + s.ch.name + "</b></div>";
-    d.onclick = function () { S.sel = i; setupRefresh(); }; box.appendChild(d);
+    const eqSkin = typeof getEquippedSkin === "function" ? getEquippedSkin(s.ch.id) : null;
+    const ownedForChar = (typeof SKINS_BY_CHAR !== "undefined" && SKINS_BY_CHAR[s.ch.id] || []).filter(function (sk) { return isSkinOwned(sk.id); });
+    d.innerHTML = '<img src="' + renderThumb(s.ch, false) + '"><div><small style="color:' + G3.teamColors[s.team % 4] + '">' + (S.mode === "tour" || S.mode === "ffa" ? "" : G3.teamNames[s.team % 4] + " · ") + (s.ctrl === "cpu" ? "CPU" : (S.mode === "tour" && S.spectate ? "YOUR PICK (CPU)" : s.ctrl.toUpperCase())) + "</small><br><b>" + s.ch.name + "</b>" + (ownedForChar.length ? '<br><button class="slot-skin" type="button">✨ ' + (eqSkin ? eqSkin.name : "Default") + '</button>' : '') + "</div>";
+    d.onclick = function (ev) {
+      if (ev.target && ev.target.classList && ev.target.classList.contains("slot-skin")) {
+        ev.stopPropagation();
+        const opts = [null].concat(ownedForChar);
+        const curIdx = eqSkin ? opts.findIndex(function (x) { return x && x.id === eqSkin.id; }) : 0;
+        const nxt = opts[(curIdx + 1) % opts.length];
+        equipSkin(s.ch.id, nxt ? nxt.id : null);
+        setupRefresh();
+        return;
+      }
+      S.sel = i; setupRefresh();
+    }; box.appendChild(d);
   });
   document.getElementById("s-hint").textContent = S.mode === "tour" ? (S.spectate ? "Spectator mode: you just watch! Your pick still enters as a CPU fighter. " : "Pick your fighter. ") + (S.tourSize === 44 ? "ALL 44 fighters enter a 64-slot bracket (20 lucky fighters get a first-round bye)." : "CPUs fill the rest of the 8-fighter bracket.") : "Tap a slot, then tap a fighter to put them there.";
 }
 function launchFromSetup() {
   const S = SETUP;
   if (S.mode === "tour") { openRules(); return; }
-  if (S.mode === "dungeon") { startDungeonRun(S.slots[0].ch, 0); return; }
+  if (S.mode === "dungeon") { startDungeonRun(S.slots[0].ch, 0, S.dungeonDiff); return; }
   DUNGEON.active = false;
   const cfg = { roster: S.slots.map(function (s) { return { ch: s.ch, team: s.team, ctrl: s.ctrl }; }), arena: S.arena, mode: S.mode, title: "FIGHT!", stocks: S.rules.stocks, time: S.rules.time };
   cfg.onEnd = function (w) { showResult(cfg, w); };
@@ -3355,55 +4205,108 @@ function tourInit() {
 
 // ===== dungeon3d.js =====
 // ============================================================
-//  DUNGEON MODE (v4): 7-stage solo combat gauntlet
-//  1: Intro Fight -> 2: Wave Room -> 3: Elite Ambush ->
-//  4: Hazard Room -> 5: Miniboss -> 6: Final Boss -> 7: Reward (unlocks God!)
+//  DUNGEON MODE (v5): 5-Part Varied Loop + Easy/Medium/Hard + Coins
+//  1: Stealth Room -> 2: Trap & Puzzle Hallway (+Secret Room) ->
+//  3: Combat Arena -> 4: Monster Chase -> 5: Boss Fight
 // ============================================================
+const DUNGEON_DIFFS = {
+  easy:   { id: "easy",   name: "Easy",   baseCoins: 50,  bossBonus: 25, hpMult: 0.80, dmgMult: 0.75, chaseSpd: 0.86, cpuDiff: 3 },
+  medium: { id: "medium", name: "Medium", baseCoins: 100, bossBonus: 35, hpMult: 1.00, dmgMult: 1.00, chaseSpd: 1.00, cpuDiff: 6 },
+  hard:   { id: "hard",   name: "Hard",   baseCoins: 200, bossBonus: 50, hpMult: 1.35, dmgMult: 1.25, chaseSpd: 1.18, cpuDiff: 9 }
+};
+
 const DUNGEON_ROOMS = [
-  { name: "Room 1: Intro Fight",   sub: "Warm up against the dungeon scouts", arena: 0, waves: [
-    [{ id: "sword", hp: 0.75, dmg: 0.75 }, { id: "dagger", hp: 0.7, dmg: 0.75 }]
-  ], chests: 1 },
-  { name: "Room 2: Wave Room",     sub: "Survive 2 waves of stickman fighters!", arena: 0, waves: [
-    [{ id: "spear", hp: 0.85, dmg: 0.82 }, { id: "bow", hp: 0.75, dmg: 0.8 }],
-    [{ id: "axe", hp: 0.9, dmg: 0.85 }, { id: "shuriken", hp: 0.75, dmg: 0.85 }, { id: "club", hp: 0.9, dmg: 0.85 }]
-  ], chests: 1 },
-  { name: "Room 3: Elite Ambush",  sub: "Super-charged elites are closing in!", arena: 1, waves: [
-    [{ id: "katana", hp: 1.25, dmg: 1.0, elite: true, scale: 1.15 }, { id: "scythe", hp: 1.25, dmg: 1.0, elite: true, scale: 1.15 }]
-  ], chests: 2 },
-  { name: "Room 4: Hazard Room",   sub: "Watch the floor! Spikes, fire jets & falling rocks!", arena: 2, hazards: true, waves: [
-    [{ id: "splodey", hp: 0.95, dmg: 0.9 }, { id: "splake", hp: 1.0, dmg: 0.9 }, { id: "drilly", hp: 0.95, dmg: 0.9 }]
-  ], chests: 2 },
-  { name: "Room 5: Miniboss",      sub: "THE IRON WARDEN blocks the gate!", arena: 1, waves: [
-    [{ id: "hammer", name: "IRON WARDEN", hp: 2.35, dmg: 1.15, boss: true, scale: 1.45 }, { id: "shield", name: "Warden Guard", hp: 0.85, dmg: 0.8 }]
-  ], chests: 2 },
-  { name: "Room 6: Final Boss",    sub: "ABYSSAL OVERLORD · Beat him to unlock God of Light / Darkness!", arena: 2, hazards: true, bossRoom: true, waves: [
-    [{ id: "godduality", name: "ABYSSAL OVERLORD", hp: 3.1, dmg: 1.2, boss: true, scale: 1.55, startDark: true }]
-  ], chests: 2 }
+  { id: "stealth", name: "Room 1: Stealth Room", kind: "stealth", arena: 2,
+    sub: "Sneak past patrolling monsters' vision cones to reach the green Exit Portal!",
+    mood: { sky: "#091326", fog: "#0d1b38", hemi: ["#5588dd", "#090f20", 0.7], sun: ["#88bbff", 0.65], amb: 0.14 },
+    waves: [[]] },
+  { id: "puzzle", name: "Room 2: Trap & Puzzle Hallway", kind: "puzzle", arena: 0,
+    sub: "Hit all 3 glowing Rune Switches to unlock the Exit Door! Look for a cracked secret wall...",
+    mood: { sky: "#261408", fog: "#3b1f0c", hemi: ["#ffaa55", "#241005", 0.78], sun: ["#ffcc77", 0.8], amb: 0.18 },
+    hazards: true, waves: [[]] },
+  { id: "combat", name: "Room 3: Combat Arena", kind: "combat", arena: 1,
+    sub: "Survive the 2-wave arena ambush & Elite fighters! Open golden chests for boosts!",
+    mood: { sky: "#2d1a38", fog: "#422352", hemi: ["#ff9f66", "#2c1b3d", 0.85], sun: ["#ffe4b5", 0.9], amb: 0.18 },
+    chests: 2,
+    waves: [
+      [{ id: "spear", hp: 0.88, dmg: 0.82 }, { id: "bow", hp: 0.8, dmg: 0.8 }, { id: "axe", hp: 0.92, dmg: 0.85 }],
+      [{ id: "katana", hp: 1.22, dmg: 0.98, elite: true, scale: 1.15 }, { id: "scythe", hp: 1.22, dmg: 0.98, elite: true, scale: 1.15 }]
+    ] },
+  { id: "chase", name: "Room 4: Monster Chase", kind: "chase", arena: 2,
+    sub: "THE HUNTER is right behind you! Dodge hazards and reach the cyan Escape Gate!",
+    mood: { sky: "#260508", fog: "#3d080f", hemi: ["#ff4455", "#1c0408", 0.75], sun: ["#ff6677", 0.85], amb: 0.16 },
+    hazards: true, timeLimit: 28,
+    waves: [[]] },
+  { id: "boss", name: "Room 5: Boss Fight", kind: "boss", arena: 2,
+    sub: "ABYSSAL OVERLORD · Beat him to earn Coins & unlock God of Light / Darkness!",
+    mood: { sky: "#18082b", fog: "#260d42", hemi: ["#c48aff", "#140622", 0.85], sun: ["#ffd32a", 0.95], amb: 0.18 },
+    hazards: true, bossRoom: true, chests: 2,
+    waves: [
+      [{ id: "godduality", name: "ABYSSAL OVERLORD", hp: 2.85, dmg: 1.12, boss: true, scale: 1.55, startDark: true }]
+    ] }
 ];
 
 const DUNGEON = {
-  active: false, ch: null, room: 0, wave: 0, chests: [], hazards: [], hazardT: 0,
-  clearDelay: 0, bossPhase: 0, playerHpRatio: 1
+  active: false, ch: null, diff: "medium", room: 0, wave: 0,
+  chests: [], hazards: [], hazardT: 0, bossPhase: 0, playerHpRatio: 1,
+  // Run stats for itemized coin payout
+  startTime: 0, deaths: 0, bossDeaths: 0, stealthBonus: false, secretFound: false,
+  // Interactive room objects
+  guards: [], switches: [], exitGate: null, secretWall: null, secretChest: null,
+  hunter: null, chaseTimer: 0, dangerPct: 0, alarmActive: false, pillars: [],
+  camOverride: null
 };
 
-function startDungeonRun(ch, startRoom) {
+function isDungeonObjectiveRoom() {
+  if (!DUNGEON.active) return false;
+  const def = DUNGEON_ROOMS[DUNGEON.room];
+  return !!(def && (def.kind === "stealth" || def.kind === "puzzle" || def.kind === "chase"));
+}
+
+function startDungeonRun(ch, startRoom, diff) {
   DUNGEON.active = true;
   DUNGEON.ch = ch || CHARACTERS[0];
+  DUNGEON.diff = DUNGEON_DIFFS[diff] ? diff : (SETUP.dungeonDiff || "medium");
   DUNGEON.room = startRoom || 0;
   DUNGEON.playerHpRatio = 1;
+  DUNGEON.startTime = performance.now();
+  DUNGEON.deaths = 0;
+  DUNGEON.bossDeaths = 0;
+  DUNGEON.stealthBonus = false;
+  DUNGEON.secretFound = false;
   launchDungeonRoom();
+}
+
+function applyDungeonMood(def) {
+  const s = MATCH.scene; if (!s || !def || !def.mood) return;
+  const md = def.mood;
+  s.background = new THREE.Color(md.sky);
+  s.fog = new THREE.Fog(md.fog, 30, 92);
+  s.traverse(function (o) {
+    if (o.isHemisphereLight) { o.color.set(md.hemi[0]); o.groundColor.set(md.hemi[1]); o.intensity = md.hemi[2]; }
+    else if (o.isDirectionalLight) { o.color.set(md.sun[0]); o.intensity = md.sun[1]; }
+    else if (o.isAmbientLight) { o.intensity = md.amb; }
+  });
 }
 
 function launchDungeonRoom() {
   const def = DUNGEON_ROOMS[DUNGEON.room];
   if (!def) { finishDungeonVictory(); return; }
-  DUNGEON.wave = 0; DUNGEON.chests = []; DUNGEON.hazards = []; DUNGEON.hazardT = 2.0; DUNGEON.clearDelay = 0; DUNGEON.bossPhase = 0;
+  const D = DUNGEON_DIFFS[DUNGEON.diff] || DUNGEON_DIFFS.medium;
+  GAME_DATA.cpuDifficulty = D.cpuDiff;
+
+  DUNGEON.wave = 0; DUNGEON.chests = []; DUNGEON.hazards = []; DUNGEON.hazardT = 1.8; DUNGEON.bossPhase = 0;
+  DUNGEON.guards = []; DUNGEON.switches = []; DUNGEON.exitGate = null; DUNGEON.secretWall = null; DUNGEON.secretChest = null;
+  DUNGEON.hunter = null; DUNGEON.chaseTimer = def.timeLimit || 0; DUNGEON.dangerPct = 0; DUNGEON.alarmActive = false;
+  DUNGEON.pillars = []; DUNGEON.camOverride = null;
+
   const roster = [{ ch: DUNGEON.ch, team: 0, ctrl: "p1", name: DUNGEON.ch.name }];
-  def.waves[0].forEach(function (e) {
+  const w0 = (def.waves && def.waves[0]) || [];
+  w0.forEach(function (e) {
     const ech = CHAR_BY_ID[e.id] || CHARACTERS[0];
-    roster.push({ ch: ech, team: 1, ctrl: "cpu", name: e.name || (e.elite ? "Elite " + ech.name : ech.name),
-      dOpts: e });
+    roster.push({ ch: ech, team: 1, ctrl: "cpu", name: e.name || (e.elite ? "Elite " + ech.name : ech.name), dOpts: e });
   });
+
   const cfg = {
     roster: roster, arena: def.arena, mode: "dungeon", dungeon: true,
     title: def.name.toUpperCase(), stocks: 1, time: 0,
@@ -3411,26 +4314,133 @@ function launchDungeonRoom() {
   };
   showScreen3("match");
   startMatch(cfg);
-  // Apply player HP carryover (at least 65% HP on new room so it's tough but fair)
+  applyDungeonMood(def);
+
   const p1 = MATCH.fighters.find(function (f) { return f.ctrl === "p1"; });
   if (p1) {
     p1.hp = Math.max(p1.maxHp * 0.65, Math.min(p1.maxHp, p1.maxHp * DUNGEON.playerHpRatio));
   }
-  applyDungeonEnemyOpts(MATCH.fighters.filter(function (f) { return f.team === 1; }), def.waves[0]);
-  spawnDungeonChests(def.chests || 1);
+  if (w0.length) applyDungeonEnemyOpts(MATCH.fighters.filter(function (f) { return f.team === 1; }), w0);
+
+  if (def.kind === "stealth") setupStealthRoom(p1);
+  else if (def.kind === "puzzle") setupPuzzleRoom(p1);
+  else if (def.kind === "chase") setupChaseRoom(p1);
+  else {
+    if (def.chests) spawnDungeonChests(def.chests);
+    if (def.kind === "boss") DUNGEON.camOverride = { kind: "boss" };
+  }
+  showBigText(def.name.toUpperCase(), "#ffd32a", true);
   updateDungeonHud();
 }
 
 function applyDungeonEnemyOpts(list, specs) {
+  const D = DUNGEON_DIFFS[DUNGEON.diff] || DUNGEON_DIFFS.medium;
   list.forEach(function (f, i) {
     const sp = specs[i]; if (!sp) return;
     if (sp.scale) f.baseScale = sp.scale;
-    if (sp.hp) { f.maxHp = Math.round(GAME_DATA.baseHP * f.ch.stats.hp * sp.hp); f.hp = f.maxHp; }
-    if (sp.dmg) f.dungeonDmg = sp.dmg;
+    if (sp.hp) { f.maxHp = Math.round(GAME_DATA.baseHP * f.ch.stats.hp * sp.hp * D.hpMult); f.hp = f.maxHp; }
+    if (sp.dmg) f.dungeonDmg = sp.dmg * D.dmgMult;
     if (sp.elite) { f.sup = 0.65; f.superT = 999; }
     if (sp.boss) { f.sup = 0.85; f.superT = 999; f.isBoss = true; }
-    if (sp.startDark) { f.godForm = "dark"; applyGodTint(f); }
+    if (sp.startDark) { f.godTransformed = true; f.godForm = "dark"; applyGodTint(f); }
   });
+}
+
+function makeDungeonPortal(x, z, col, locked) {
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  const ring = new THREE.Mesh(GEO.torus, own(matGlow(col))); ring.scale.set(1.85, 2.2, 1.85); ring.position.y = 2.0; ring.rotation.y = Math.PI / 2; g.add(ring);
+  const pad = new THREE.Mesh(GEO.ring, own(addMat(col, 0.7))); pad.rotation.x = -Math.PI / 2; pad.scale.setScalar(2.1); pad.position.y = 0.06; g.add(pad);
+  const gl = glowSprite(col, 3.8, 0.55); gl.material.userData.own = true; gl.position.y = 2.0; g.add(gl);
+  MATCH.scene.add(g);
+  return { x: x, z: z, r: 2.2, obj: g, ring: ring, pad: pad, gl: gl, locked: !!locked };
+}
+
+function addCoverPillar(x, z, r, h, col) {
+  const m = new THREE.Mesh(GEO.cyl, own(matPhong(col || "#2d3a5e", { shininess: 40 })));
+  m.scale.set(r, h, r); m.position.set(x, h / 2, z);
+  MATCH.scene.add(m);
+  DUNGEON.pillars.push({ x: x, z: z, r: r, obj: m });
+}
+
+// ---- ROOM 1: STEALTH ROOM (Hide section) ----
+function setupStealthRoom(p1) {
+  if (p1) { p1.pos.set(-16.5, 0, 0); setYaw(p1, 0); }
+  DUNGEON.camOverride = { kind: "stealth" };
+  DUNGEON.exitGate = makeDungeonPortal(16.5, 0, "#2ed573", false);
+  // Cover pillars to hide behind
+  [[-9, -4.5], [-9, 4.5], [0, 0], [8, -5], [8, 5]].forEach(function (pt) {
+    addCoverPillar(pt[0], pt[1], 1.45, 3.4, "#1e2e52");
+  });
+  // 3 Patrol guards with glowing ground vision cones
+  const routes = [
+    { pts: [[-5, -7], [-5, 7]], spd: 3.1, ch: "scythe" },
+    { pts: [[3, 7], [3, -7]], spd: 3.4, ch: "spear" },
+    { pts: [[11.5, -6], [11.5, 6]], spd: 3.6, ch: "katana" }
+  ];
+  const D = DUNGEON_DIFFS[DUNGEON.diff] || DUNGEON_DIFFS.medium;
+  routes.forEach(function (rt, i) {
+    const ch = CHAR_BY_ID[rt.ch] || CHARACTERS[0];
+    const m = buildStickman(ch);
+    m.root.position.set(rt.pts[0][0], 0, rt.pts[0][1]);
+    MATCH.scene.add(m.root);
+    // Visible ground vision cone (triangle fan)
+    const coneGeo = new THREE.CircleGeometry(6.8, 14, -0.42, 0.84);
+    const coneMat = own(new THREE.MeshBasicMaterial({ color: "#ff4757", transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false }));
+    const cone = new THREE.Mesh(coneGeo, coneMat);
+    cone.rotation.x = -Math.PI / 2; cone.position.y = 0.09;
+    const coneGrp = new THREE.Group(); coneGrp.add(cone);
+    MATCH.scene.add(coneGrp);
+    DUNGEON.guards.push({
+      ch: ch, model: m, x: rt.pts[0][0], z: rt.pts[0][1], yaw: 0,
+      pts: rt.pts, idx: 1, spd: rt.spd * D.chaseSpd, cone: coneGrp, coneMat: coneMat, t: i * 1.1, active: true
+    });
+  });
+}
+
+// ---- ROOM 2: TRAP & PUZZLE HALLWAY (+ Hidden Secret Room) ----
+function setupPuzzleRoom(p1) {
+  if (p1) { p1.pos.set(-16.5, 0, 0); setYaw(p1, 0); }
+  DUNGEON.camOverride = { kind: "puzzle" };
+  DUNGEON.exitGate = makeDungeonPortal(16.5, 0, "#ff4757", true);
+  // 3 Glowing Rune Switches
+  const swPts = [[-7, -7], [1, 7], [9, -5.5]];
+  swPts.forEach(function (pt, idx) {
+    const g = new THREE.Group(); g.position.set(pt[0], 0, pt[1]);
+    const base = new THREE.Mesh(GEO.cyl, own(matPhong("#4a3420", { shininess: 50 }))); base.scale.set(1.25, 0.25, 1.25); base.position.y = 0.12; g.add(base);
+    const gem = new THREE.Mesh(GEO.octa, own(matGlow("#00e5ff"))); gem.scale.setScalar(0.65); gem.position.y = 1.15; g.add(gem);
+    const ring = new THREE.Mesh(GEO.ring, own(addMat("#00e5ff", 0.8))); ring.rotation.x = -Math.PI / 2; ring.scale.setScalar(1.55); ring.position.y = 0.08; g.add(ring);
+    MATCH.scene.add(g);
+    DUNGEON.switches.push({ x: pt[0], z: pt[1], on: false, obj: g, gem: gem, ring: ring, idx: idx });
+  });
+  // Hidden Secret Room Alcove along the north wall (shimmering cracked wall!)
+  const sw = new THREE.Mesh(GEO.box, own(matPhong("#6e4c2e", { emissive: "#ffd32a", emissiveIntensity: 0.22, shininess: 90 })));
+  sw.scale.set(3.4, 3.2, 0.8); sw.position.set(-2, 1.6, -11.2);
+  MATCH.scene.add(sw);
+  DUNGEON.secretWall = { x: -2, z: -11.2, broken: false, obj: sw };
+}
+
+// ---- ROOM 4: MONSTER CHASE (Chase section) ----
+function setupChaseRoom(p1) {
+  if (p1) { p1.pos.set(-16.5, 0, 0); setYaw(p1, 0); }
+  DUNGEON.camOverride = { kind: "chase" };
+  DUNGEON.exitGate = makeDungeonPortal(17, 0, "#00f5ff", false);
+  // Obstacle pillars down the corridor
+  [[-6, -3.5], [-6, 3.5], [2, 0], [9, -4.5], [9, 4.5]].forEach(function (pt) {
+    addCoverPillar(pt[0], pt[1], 1.35, 3.2, "#4a1219");
+  });
+  // Speed boost chest mid-course
+  spawnDungeonChests(1);
+  if (DUNGEON.chests[0]) { DUNGEON.chests[0].kind = "spd"; DUNGEON.chests[0].x = -1; DUNGEON.chests[0].z = 5.5; DUNGEON.chests[0].obj.position.set(-1, 0, 5.5); }
+  // Giant relentless Hunter monster behind the player!
+  const D = DUNGEON_DIFFS[DUNGEON.diff] || DUNGEON_DIFFS.medium;
+  const hCh = CHAR_BY_ID.scythe || CHARACTERS[0];
+  const hm = buildStickman(hCh, { skin: SKIN_BY_ID.god_void || null });
+  hm.root.scale.setScalar(2.0);
+  hm.root.position.set(-22, 0, 0);
+  MATCH.scene.add(hm.root);
+  const aura = new THREE.Mesh(GEO.ring, own(addMat("#ff2244", 0.85))); aura.rotation.x = -Math.PI / 2; aura.scale.setScalar(2.6); aura.position.y = 0.08;
+  MATCH.scene.add(aura);
+  DUNGEON.hunter = { model: hm, aura: aura, x: -22, z: 0, yaw: 0, spd: 5.55 * D.chaseSpd, t: 0, hitCd: 0 };
 }
 
 function spawnDungeonWave(specs) {
@@ -3457,7 +4467,7 @@ function spawnDungeonWave(specs) {
 // ---- Treasure Chests: Health Potion, Strength Boost, Speed Boost ----
 function spawnDungeonChests(count) {
   const world = MATCH.world; if (!world) return;
-  const spots = [[-13, -7], [13, 7], [-13, 7], [13, -7], [0, 8]];
+  const spots = [[-12, -6.5], [12, 6.5], [-12, 6.5], [12, -6.5], [0, 7.5]];
   for (let i = 0; i < count; i++) {
     const raw = spots[(i + DUNGEON.room) % spots.length];
     const pt = safeSpawnPos(world, raw[0], raw[1]);
@@ -3476,7 +4486,11 @@ function openDungeonChest(c, p1) {
   if (c.obj && c.obj.parent) c.obj.parent.remove(c.obj);
   playSFX("pickup");
   burst3(MATCH.world, c.x, c.y + 0.8, c.z, 24, { col: "#ffd32a", spd: 6, up: 4, life: 0.65, big: true });
-  if (c.kind === "heal") {
+  if (c.kind === "secret") {
+    DUNGEON.secretFound = true;
+    addHiddenToken(1);
+    showBigText("🔑 SECRET CHEST! +30 COINS & +1 TOKEN!", "#ffd32a", true);
+  } else if (c.kind === "heal") {
     p1.hp = Math.min(p1.maxHp, p1.hp + p1.maxHp * 0.42);
     showBigText("❤️ +42% HP!", "#2ed573", true);
   } else if (c.kind === "dmg") {
@@ -3489,18 +4503,29 @@ function openDungeonChest(c, p1) {
 }
 
 // ---- Dungeon Hazards: Floor Spikes, Fire Jets, Falling Rocks ----
-function spawnDungeonHazard(world) {
+function spawnDungeonHazard(world, nearPlayer) {
   const p1 = MATCH.fighters.find(function (f) { return f.ctrl === "p1" && !f.ko; });
   const kinds = ["spikes", "fire", "rock"];
   const kind = kinds[Math.floor(Math.random() * kinds.length)];
-  const bx = p1 ? p1.pos.x + (Math.random() - 0.5) * 8 : (Math.random() - 0.5) * 24;
-  const bz = p1 ? p1.pos.z + (Math.random() - 0.5) * 8 : (Math.random() - 0.5) * 16;
+  const bx = (nearPlayer && p1) ? p1.pos.x + (Math.random() - 0.5) * 7 : (Math.random() - 0.5) * 26;
+  const bz = (nearPlayer && p1) ? p1.pos.z + (Math.random() - 0.5) * 7 : (Math.random() - 0.5) * 16;
   const pt = safeSpawnPos(world, bx, bz);
   const col = kind === "fire" ? "#ff6b1a" : kind === "rock" ? "#e1b12c" : "#ff4757";
   const ring = new THREE.Mesh(GEO.ring, own(addMat(col, 0.85)));
   ring.rotation.x = -Math.PI / 2; ring.position.set(pt.x, pt.y + 0.08, pt.z); ring.scale.setScalar(2.1);
   MATCH.scene.add(ring);
-  DUNGEON.hazards.push({ kind: kind, x: pt.x, y: pt.y, z: pt.z, r: 2.1, t: 0, warn: 1.05, fired: false, ring: ring, col: col });
+  DUNGEON.hazards.push({ kind: kind, x: pt.x, y: pt.y, z: pt.z, r: 2.1, t: 0, warn: 1.0, fired: false, ring: ring, col: col });
+}
+
+function lineBlockedByPillar(x1, z1, x2, z2) {
+  for (let i = 0; i < DUNGEON.pillars.length; i++) {
+    const pl = DUNGEON.pillars[i];
+    const dx = x2 - x1, dz = z2 - z1, l2 = dx * dx + dz * dz || 1;
+    const t = Math.max(0, Math.min(1, ((pl.x - x1) * dx + (pl.z - z1) * dz) / l2));
+    const px = x1 + t * dx, pz = z1 + t * dz;
+    if (Math.hypot(px - pl.x, pz - pl.z) < pl.r + 0.35) return true;
+  }
+  return false;
 }
 
 function stepDungeon(dt) {
@@ -3509,21 +4534,161 @@ function stepDungeon(dt) {
   const world = MATCH.world;
   const p1 = MATCH.fighters.find(function (f) { return f.ctrl === "p1"; });
 
-  // Chest pickup check (walk near or attack near)
+  // Solid pillar pushout for player
+  if (p1 && !p1.ko && DUNGEON.pillars.length) {
+    DUNGEON.pillars.forEach(function (pl) {
+      const dx = p1.pos.x - pl.x, dz = p1.pos.z - pl.z, d = Math.hypot(dx, dz) || 0.001;
+      const minD = pl.r + 0.55;
+      if (d < minD) { p1.pos.x = pl.x + dx / d * minD; p1.pos.z = pl.z + dz / d * minD; }
+    });
+  }
+
+  // Chest pickup check
   if (p1 && !p1.ko) {
     DUNGEON.chests.forEach(function (c) {
       if (c.open) return;
       if (c.obj) c.obj.rotation.y += dt * 1.4;
-      if (Math.hypot(p1.pos.x - c.x, p1.pos.z - c.z) < 2.0) openDungeonChest(c, p1);
+      if (Math.hypot(p1.pos.x - c.x, p1.pos.z - c.z) < 2.1) openDungeonChest(c, p1);
     });
   }
 
-  // Active hazards (Room 4 & Final Boss)
+  // ---- ROOM 1: STEALTH LOGIC ----
+  if (def.kind === "stealth" && p1 && !p1.ko) {
+    DUNGEON.guards.forEach(function (gd) {
+      if (!gd.active) return;
+      gd.t += dt;
+      const tgt = gd.pts[gd.idx];
+      const dx = tgt[0] - gd.x, dz = tgt[1] - gd.z, d = Math.hypot(dx, dz) || 0.001;
+      if (d < 0.4) { gd.idx = (gd.idx + 1) % gd.pts.length; }
+      else { gd.x += dx / d * gd.spd * dt; gd.z += dz / d * gd.spd * dt; gd.yaw = Math.atan2(-dz, dx); }
+      gd.model.root.position.set(gd.x, 0, gd.z);
+      gd.model.root.rotation.y = gd.yaw;
+      poseModel(gd.model, animPose("walk", gd.t), 0, gd.t);
+      gd.cone.position.set(gd.x, 0, gd.z);
+      gd.cone.rotation.y = gd.yaw;
+      // Check if player is inside vision cone!
+      if (!DUNGEON.alarmActive) {
+        const pdx = p1.pos.x - gd.x, pdz = p1.pos.z - gd.z, pd = Math.hypot(pdx, pdz);
+        if (pd < 6.7) {
+          const ang = Math.atan2(-pdz, pdx);
+          let diff = ang - gd.yaw;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          if (Math.abs(diff) < 0.44 && !lineBlockedByPillar(gd.x, gd.z, p1.pos.x, p1.pos.z)) {
+            // SPOTTED! Sound alarm and spawn active guards!
+            DUNGEON.alarmActive = true;
+            world.flash = 0.85; world.flashCol = "#ff2244";
+            playSFX("ko");
+            showBigText("🚨 SPOTTED! FIGHT TO THE EXIT!", "#ff4757", true);
+            DUNGEON.guards.forEach(function (g2) {
+              g2.active = false;
+              if (g2.model.root.parent) g2.model.root.parent.remove(g2.model.root);
+              if (g2.cone.parent) g2.cone.parent.remove(g2.cone);
+            });
+            spawnDungeonWave([{ id: "scythe", hp: 0.78, dmg: 0.8 }, { id: "spear", hp: 0.78, dmg: 0.8 }]);
+          }
+        }
+      }
+    });
+    if (DUNGEON.exitGate) {
+      DUNGEON.exitGate.ring.rotation.z += dt * 1.5;
+      if (Math.hypot(p1.pos.x - DUNGEON.exitGate.x, p1.pos.z - DUNGEON.exitGate.z) < DUNGEON.exitGate.r) {
+        if (!DUNGEON.alarmActive) { DUNGEON.stealthBonus = true; showBigText("🥷 UNSEEN! +25 STEALTH BONUS!", "#2ed573", true); }
+        finishMatch(0);
+        return;
+      }
+    }
+  }
+
+  // ---- ROOM 2: PUZZLE & SECRET ROOM LOGIC ----
+  if (def.kind === "puzzle" && p1 && !p1.ko) {
+    let lit = 0;
+    DUNGEON.switches.forEach(function (sw) {
+      sw.gem.rotation.y += dt * 2.5;
+      if (!sw.on && Math.hypot(p1.pos.x - sw.x, p1.pos.z - sw.z) < 2.2) {
+        sw.on = true;
+        sw.gem.material.color.set("#2ed573");
+        sw.ring.material.color.set("#2ed573");
+        playSFX("pickup");
+        burst3(world, sw.x, 1.0, sw.z, 18, { col: "#2ed573", spd: 5, life: 0.5 });
+      }
+      if (sw.on) lit++;
+    });
+    if (DUNGEON.exitGate && DUNGEON.exitGate.locked && lit >= DUNGEON.switches.length) {
+      DUNGEON.exitGate.locked = false;
+      DUNGEON.exitGate.ring.material.color.set("#2ed573");
+      DUNGEON.exitGate.pad.material.color.set("#2ed573");
+      DUNGEON.exitGate.gl.material.color.set("#2ed573");
+      playSFX("unlock");
+      showBigText("🚪 EXIT DOOR UNLOCKED!", "#2ed573", true);
+    }
+    // Hidden secret wall check (walk near or attack near)
+    if (DUNGEON.secretWall && !DUNGEON.secretWall.broken) {
+      const sw = DUNGEON.secretWall;
+      if (Math.hypot(p1.pos.x - sw.x, p1.pos.z - sw.z) < 2.5) {
+        sw.broken = true;
+        if (sw.obj.parent) sw.obj.parent.remove(sw.obj);
+        burst3(world, sw.x, 1.5, sw.z, 26, { col: "#ffd32a", spd: 7, up: 4, life: 0.7, big: true });
+        playSFX("unlock");
+        showBigText("✨ SECRET ALCOVE DISCOVERED!", "#ffd32a", true);
+        // Spawn the secret chest right behind it!
+        const g = new THREE.Group(); g.position.set(sw.x, 0, sw.z - 0.5);
+        const box = new THREE.Mesh(GEO.box, own(matPhong("#ffd32a", { emissive: "#ffa502", emissiveIntensity: 0.45, shininess: 140 })));
+        box.scale.set(1.2, 0.85, 0.85); box.position.y = 0.45; g.add(box);
+        const gl = glowSprite("#ffd32a", 3.2, 0.7); gl.material.userData.own = true; gl.position.y = 0.9; g.add(gl);
+        MATCH.scene.add(g);
+        DUNGEON.chests.push({ x: sw.x, y: 0, z: sw.z - 0.5, obj: g, open: false, kind: "secret" });
+      }
+    }
+    if (DUNGEON.exitGate && !DUNGEON.exitGate.locked) {
+      DUNGEON.exitGate.ring.rotation.z += dt * 1.8;
+      if (Math.hypot(p1.pos.x - DUNGEON.exitGate.x, p1.pos.z - DUNGEON.exitGate.z) < DUNGEON.exitGate.r) {
+        finishMatch(0);
+        return;
+      }
+    }
+  }
+
+  // ---- ROOM 4: MONSTER CHASE LOGIC ----
+  if (def.kind === "chase" && p1 && !p1.ko && DUNGEON.hunter) {
+    DUNGEON.chaseTimer = Math.max(0, DUNGEON.chaseTimer - dt);
+    if (DUNGEON.chaseTimer <= 0) {
+      p1.hp = 0; p1.ko = true; finishMatch(1); return;
+    }
+    const H = DUNGEON.hunter;
+    H.t += dt; if (H.hitCd > 0) H.hitCd -= dt;
+    const dx = p1.pos.x - H.x, dz = p1.pos.z - H.z, d = Math.hypot(dx, dz) || 0.001;
+    H.x += dx / d * H.spd * dt; H.z += dz / d * H.spd * dt;
+    H.yaw = Math.atan2(-dz, dx);
+    H.model.root.position.set(H.x, 0, H.z);
+    H.model.root.rotation.y = H.yaw;
+    H.aura.position.set(H.x, 0.08, H.z);
+    poseModel(H.model, animPose("walk", H.t * 1.45), 1, H.t);
+    if (Math.random() < dt * 12) burst3(world, H.x, 1.4, H.z, 1, { col: "#ff2244", spd: 2.5, life: 0.45 });
+    DUNGEON.dangerPct = Math.max(0, Math.min(100, Math.round((1 - (d - 1.5) / 14) * 100)));
+    if (d < 2.15 && H.hitCd <= 0) {
+      H.hitCd = 0.85;
+      p1.hp = Math.max(0, p1.hp - 28 * (DUNGEON_DIFFS[DUNGEON.diff].dmgMult || 1));
+      p1.hurtT = 0.35; p1.kx = dx / d * 10; p1.kz = dz / d * 10;
+      playSFX("hit"); shake3(world, 0.45);
+      if (p1.hp <= 0) { p1.ko = true; finishMatch(1); return; }
+    }
+    if (DUNGEON.exitGate) {
+      DUNGEON.exitGate.ring.rotation.z += dt * 2.5;
+      if (Math.hypot(p1.pos.x - DUNGEON.exitGate.x, p1.pos.z - DUNGEON.exitGate.z) < DUNGEON.exitGate.r) {
+        showBigText("💨 ESCAPED THE HUNTER!", "#00f5ff", true);
+        finishMatch(0);
+        return;
+      }
+    }
+  }
+
+  // ---- ACTIVE HAZARDS (Puzzle, Chase & Boss) ----
   if (def.hazards) {
     DUNGEON.hazardT -= dt;
     if (DUNGEON.hazardT <= 0) {
-      DUNGEON.hazardT = def.bossRoom ? 2.6 : 1.75;
-      spawnDungeonHazard(world);
+      DUNGEON.hazardT = def.kind === "chase" ? 1.45 : def.bossRoom ? 2.5 : 1.7;
+      spawnDungeonHazard(world, def.kind !== "puzzle");
     }
     for (let i = DUNGEON.hazards.length - 1; i >= 0; i--) {
       const hz = DUNGEON.hazards[i];
@@ -3534,12 +4699,13 @@ function stepDungeon(dt) {
           hz.fired = true;
           if (hz.ring && hz.ring.parent) hz.ring.parent.remove(hz.ring);
           const dummyOwner = { team: 99, ultT: -1, meter: 0, dmgDealt: 0, kos: 0, pos: new THREE.Vector3(hz.x, hz.y, hz.z) };
+          const dMult = (DUNGEON_DIFFS[DUNGEON.diff] || DUNGEON_DIFFS.medium).dmgMult;
           if (hz.kind === "spikes") {
-            world.fx.push({ type: "spike", owner: dummyOwner, team: 99, x: hz.x, y: hz.y, z: hz.z, rad: hz.r * 0.9, h: 2.5, t: 0, life: 0.7, col: "#ff4757", dmg: 14, hitEvery: 9, lastHit: {}, cluster: true });
+            world.fx.push({ type: "spike", owner: dummyOwner, team: 99, x: hz.x, y: hz.y, z: hz.z, rad: hz.r * 0.9, h: 2.5, t: 0, life: 0.7, col: "#ff4757", dmg: 13 * dMult, hitEvery: 9, lastHit: {}, cluster: true });
           } else if (hz.kind === "fire") {
-            world.fx.push({ type: "pillar", owner: dummyOwner, team: 99, x: hz.x, z: hz.z, t: 0, life: 0.75, col: "#ff6b1a", fire: true, big: true, dmg: 15, hitEvery: 0.35, lastHit: {} });
+            world.fx.push({ type: "pillar", owner: dummyOwner, team: 99, x: hz.x, z: hz.z, t: 0, life: 0.75, col: "#ff6b1a", fire: true, big: true, dmg: 14 * dMult, hitEvery: 0.35, lastHit: {} });
           } else {
-            world.fx.push({ type: "proj", owner: dummyOwner, team: 99, kind: "meteor", x: hz.x, y: 12, z: hz.z, vx: 0, vy: -22, vz: 0, g: 12, size: 1.5, t: 0, life: 1.2, col: "#e1b12c", dmg: 16, boom: true, hitEvery: 9, lastHit: {} });
+            world.fx.push({ type: "proj", owner: dummyOwner, team: 99, kind: "meteor", x: hz.x, y: 12, z: hz.z, vx: 0, vy: -22, vz: 0, g: 12, size: 1.5, t: 0, life: 1.2, col: "#e1b12c", dmg: 15 * dMult, boom: true, hitEvery: 9, lastHit: {} });
           }
           DUNGEON.hazards.splice(i, 1);
         }
@@ -3547,22 +4713,24 @@ function stepDungeon(dt) {
     }
   }
 
-  // Final Boss multi-phase pattern: at 50% HP, boss swaps forms & gains full ult!
+  // ---- BOSS PHASE 2 ----
   if (def.bossRoom && DUNGEON.bossPhase === 0) {
     const boss = MATCH.fighters.find(function (f) { return f.isBoss && !f.ko; });
     if (boss && boss.hp < boss.maxHp * 0.55) {
       DUNGEON.bossPhase = 1;
       boss.meter = GAME_DATA.meterMax;
       showBigText("BOSS PHASE 2: ECLIPSE!", "#ff4757", true);
-      spawnDungeonHazard(world); spawnDungeonHazard(world);
+      spawnDungeonHazard(world, true); spawnDungeonHazard(world, true);
     }
   }
 
-  // Multi-wave check: if all enemies in current wave are KO'd and another wave exists, spawn it!
-  const aliveEnemies = MATCH.fighters.filter(function (f) { return f.team === 1 && !isOut(f); });
-  if (aliveEnemies.length === 0 && DUNGEON.wave + 1 < def.waves.length) {
-    DUNGEON.wave++;
-    spawnDungeonWave(def.waves[DUNGEON.wave]);
+  // ---- COMBAT MULTI-WAVE CHECK ----
+  if (def.kind === "combat") {
+    const aliveEnemies = MATCH.fighters.filter(function (f) { return f.team === 1 && !isOut(f); });
+    if (aliveEnemies.length === 0 && DUNGEON.wave + 1 < def.waves.length) {
+      DUNGEON.wave++;
+      spawnDungeonWave(def.waves[DUNGEON.wave]);
+    }
   }
   updateDungeonHud();
 }
@@ -3571,18 +4739,30 @@ function updateDungeonHud() {
   const el = document.getElementById("d-hud"); if (!el) return;
   if (!DUNGEON.active || MODE3 !== "match") { el.style.display = "none"; return; }
   const def = DUNGEON_ROOMS[DUNGEON.room]; if (!def) { el.style.display = "none"; return; }
+  const D = DUNGEON_DIFFS[DUNGEON.diff] || DUNGEON_DIFFS.medium;
   const p1 = MATCH.fighters.find(function (f) { return f.ctrl === "p1"; });
-  const left = MATCH.fighters.filter(function (f) { return f.team === 1 && !isOut(f); }).length;
+  let status = "";
+  if (def.kind === "stealth") status = DUNGEON.alarmActive ? "🚨 ALARM! Reach Green Portal!" : "🥷 Stay hidden · Reach Green Portal";
+  else if (def.kind === "puzzle") {
+    const lit = DUNGEON.switches.filter(function (s) { return s.on; }).length;
+    status = "🔮 Switches: " + lit + "/" + DUNGEON.switches.length + (DUNGEON.secretFound ? " · 🔑 Secret Found!" : " · Hint: check north wall");
+  } else if (def.kind === "chase") {
+    status = '⏱️ ' + Math.ceil(DUNGEON.chaseTimer) + 's · <span style="color:' + (DUNGEON.dangerPct > 65 ? '#ff4757' : '#ffa502') + '">⚠️ DANGER ' + DUNGEON.dangerPct + '%</span>';
+  } else {
+    const left = MATCH.fighters.filter(function (f) { return f.team === 1 && !isOut(f); }).length;
+    status = "⚔️ Enemies: " + left;
+  }
   const buffs = [];
   if (p1 && p1.dmgBuffT > 0) buffs.push("💪 +35% DMG " + Math.ceil(p1.dmgBuffT) + "s");
   if (p1 && p1.spdBuffT > 0) buffs.push("⚡ +35% SPD " + Math.ceil(p1.spdBuffT) + "s");
   el.style.display = "flex";
-  el.innerHTML = '<b>🏰 ' + def.name + ' (' + (DUNGEON.room + 1) + '/7)</b><span>Enemies: ' + left + '</span>' +
+  el.innerHTML = '<b>🏰 ' + def.name + ' (' + (DUNGEON.room + 1) + '/5 · ' + D.name + ')</b><span>' + status + '</span>' +
     (buffs.length ? '<span class="dbuff">' + buffs.join(" · ") + '</span>' : '');
 }
 
 function onDungeonRoomEnd(winner) {
   const p1 = MATCH.fighters.find(function (f) { return f.ctrl === "p1"; });
+  const def = DUNGEON_ROOMS[DUNGEON.room];
   if (winner === 0) {
     DUNGEON.playerHpRatio = p1 ? Math.max(0.65, p1.hp / p1.maxHp) : 1;
     DUNGEON.room++;
@@ -3590,40 +4770,504 @@ function onDungeonRoomEnd(winner) {
       finishDungeonVictory();
     } else {
       showBigText("ROOM CLEARED!", "#2ed573");
-      setTimeout(function () { if (DUNGEON.active) launchDungeonRoom(); }, 1100);
+      setTimeout(function () { if (DUNGEON.active) launchDungeonRoom(); }, 1050);
     }
   } else {
-    // Defeated: show Retry Room / Restart Dungeon / Menu
-    document.getElementById("r-title").textContent = "DEFEATED IN " + DUNGEON_ROOMS[DUNGEON.room].name.toUpperCase();
+    DUNGEON.deaths++;
+    if (def && def.bossRoom) DUNGEON.bossDeaths++;
+    document.getElementById("r-title").textContent = "DEFEATED IN " + def.name.toUpperCase();
     document.getElementById("r-title").style.color = "#ff4757";
-    document.getElementById("r-sub").textContent = "Tip: Open golden chests for potions & boosts, and hold attack to charge ranged shots!";
+    document.getElementById("r-sub").innerHTML = "Tip: Hide behind pillars in Stealth, grab golden chests, and use Q to dash!";
     const btn = document.getElementById("r-rematch");
     btn.textContent = "🔁 Retry Room";
     btn.onclick = function () { launchDungeonRoom(); };
     const chg = document.getElementById("r-change");
     chg.textContent = "🏰 Restart Dungeon";
-    chg.onclick = function () { startDungeonRun(DUNGEON.ch, 0); };
+    chg.onclick = function () { startDungeonRun(DUNGEON.ch, 0, DUNGEON.diff); };
     showScreen3("result", true);
   }
 }
 
 function finishDungeonVictory() {
   DUNGEON.active = false;
-  const firstTime = !isGodUnlocked();
+  const D = DUNGEON_DIFFS[DUNGEON.diff] || DUNGEON_DIFFS.medium;
+  const elapsed = (performance.now() - DUNGEON.startTime) / 1000;
+  const firstGod = !isGodUnlocked();
   unlockGodChar();
+
+  // Record clears & achievements
+  PROG.dungeonClears[D.id] = (PROG.dungeonClears[D.id] || 0) + 1;
+  if (DUNGEON.bossDeaths === 0) PROG.noDeathBoss = true;
+
+  // Calculate itemized coin payout
+  const lines = [];
+  let total = 0;
+  const addLine = function (label, amt) { total += amt; lines.push(label + ": <b>+" + amt + " 🪙</b>"); };
+  addLine(D.name + " Dungeon Clear", D.baseCoins);
+  addLine("Boss Clear Bonus", D.bossBonus);
+  if (elapsed < 210) addLine("⚡ Speed Bonus (" + Math.round(elapsed) + "s)", 25);
+  if (DUNGEON.deaths === 0) addLine("🛡️ No-Deaths Bonus", 40);
+  if (DUNGEON.stealthBonus) addLine("🥷 Stealth Unseen Bonus", 25);
+  if (DUNGEON.secretFound) addLine("🔑 Secret Room Bonus (+1 Token)", 30);
+
+  addCoins(total);
+  const newSkins = checkAchievementUnlocks();
   playSFX("unlock");
-  document.getElementById("r-title").textContent = "🏆 DUNGEON CONQUERED! (7/7)";
+
+  document.getElementById("r-title").textContent = "🏆 DUNGEON CONQUERED! (+" + total + " 🪙)";
   document.getElementById("r-title").style.color = "#ffd32a";
-  document.getElementById("r-sub").textContent = firstTime
-    ? "✨ NEW FIGHTER UNLOCKED: GOD OF LIGHT / GOD OF DARKNESS! Select them in any mode!"
-    : "✨ Reward claimed! God of Light / God of Darkness is unlocked in your roster!";
+  let subHtml = '<div class="payout">' + lines.join("<br>") +
+    '<div class="pay-tot">TOTAL EARNED: +' + total + ' 🪙 (Balance: ' + PROG.coins + ' 🪙 · 🔑 ' + PROG.hiddenTokens + ')</div></div>';
+  if (firstGod) subHtml += '<div class="pay-unl">✨ NEW FIGHTER UNLOCKED: GOD OF LIGHT / GOD OF DARKNESS!</div>';
+  if (newSkins.length) subHtml += '<div class="pay-unl">🎁 BONUS SKIN UNLOCKED: ' + newSkins.join(", ") + '!</div>';
+  document.getElementById("r-sub").innerHTML = subHtml;
+
   const btn = document.getElementById("r-rematch");
-  btn.textContent = "🏰 Play Dungeon Again";
-  btn.onclick = function () { startDungeonRun(DUNGEON.ch, 0); };
+  btn.textContent = "🛍️ Open Skin Shop";
+  btn.onclick = function () { openShop(); };
   const chg = document.getElementById("r-change");
-  chg.textContent = "🌟 Try God of Light / Darkness";
-  chg.onclick = function () { openSetup("1v1"); };
+  chg.textContent = "🏰 Play Dungeon Again";
+  chg.onclick = function () { startDungeonRun(DUNGEON.ch, 0, DUNGEON.diff); };
   showScreen3("result", true);
+}
+
+// ===== matchmake3d.js =====
+// ============================================================
+//  MATCHMAKING (Brawl Stars-style Trophy Ladder) & FRIENDLY HOSTING
+// ============================================================
+const MM_KEY = "su3d_mm_v5";
+
+const RANK_TIERS = [
+  { name: "Bronze",    min: 0,    col: "#cd7f32", icon: "🥉", diff: 3 },
+  { name: "Silver",    min: 100,  col: "#c0c8d8", icon: "🥈", diff: 5 },
+  { name: "Gold",      min: 250,  col: "#ffd32a", icon: "🥇", diff: 6 },
+  { name: "Diamond",   min: 500,  col: "#00e5ff", icon: "💎", diff: 8 },
+  { name: "Mythic",    min: 800,  col: "#e056fd", icon: "🔮", diff: 9 },
+  { name: "Legendary", min: 1200, col: "#ff4757", icon: "👑", diff: 10 }
+];
+
+const RIVAL_TAGS = [
+  "ShadowKeeng", "BlazeStick99", "NeonSamurai", "HyperDash", "VortexKid", "FrostBiteX",
+  "TurboNinj4", "PixelBrawler", "SolarFang", "VoidStriker", "CritMaster", "CyberRonin",
+  "GoldRush77", "ThunderClap", "OmegaStick", "PhantomAce", "StarSlayer", "DragonFist"
+];
+
+function defaultMM() {
+  return { trophies: 0, bestTrophies: 0, winStreak: 0, wins: 0, losses: 0, charTrophies: {} };
+}
+let MM_DATA = loadMM();
+function loadMM() {
+  const d = defaultMM();
+  try {
+    const raw = localStorage.getItem(MM_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p && typeof p === "object") {
+        d.trophies = Math.max(0, Number(p.trophies) || 0);
+        d.bestTrophies = Math.max(d.trophies, Number(p.bestTrophies) || 0);
+        d.winStreak = Math.max(0, Number(p.winStreak) || 0);
+        d.wins = Number(p.wins) || 0;
+        d.losses = Number(p.losses) || 0;
+        d.charTrophies = p.charTrophies && typeof p.charTrophies === "object" ? Object.assign({}, p.charTrophies) : {};
+      }
+    }
+  } catch (e) {}
+  return d;
+}
+function saveMM() { try { localStorage.setItem(MM_KEY, JSON.stringify(MM_DATA)); } catch (e) {} }
+
+function getRankTier(trophies) {
+  let r = RANK_TIERS[0];
+  for (let i = 0; i < RANK_TIERS.length; i++) if (trophies >= RANK_TIERS[i].min) r = RANK_TIERS[i];
+  return r;
+}
+
+const MM_STATE = {
+  tab: "ladder",
+  ch: null,
+  searching: false,
+  timerId: null,
+  rival: null,
+  // Host Friendly Lobby state
+  hostKind: "fight", // "fight" or "tour"
+  fightMode: "1v1",  // "1v1", "duos", "ffa"
+  tourSize: 8,       // 8 or 16
+  arena: 0,
+  stocks: 1,
+  time: 120,
+  bestOf: 1,
+  code: "",
+  slots: []
+};
+
+function genRoomCode() {
+  const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+  let p = ""; for (let i = 0; i < 3; i++) p += abc[Math.floor(Math.random() * abc.length)];
+  const n = Math.floor(100 + Math.random() * 900);
+  return p + "-" + n;
+}
+
+function initHostSlots() {
+  const count = MM_STATE.hostKind === "tour" ? MM_STATE.tourSize : (MM_STATE.fightMode === "1v1" ? 2 : 4);
+  const old = MM_STATE.slots;
+  const slots = [];
+  for (let i = 0; i < count; i++) {
+    const prev = old[i];
+    if (i === 0) {
+      slots.push({ role: "p1", ch: (prev && prev.ch) || MM_STATE.ch || CHARACTERS[0], diff: 5, team: 0 });
+    } else {
+      const team = MM_STATE.fightMode === "duos" ? (i < 2 ? 0 : 1) : (MM_STATE.fightMode === "ffa" ? i : 1);
+      slots.push({
+        role: prev ? prev.role : (i === 1 ? "cpu" : "rand"),
+        ch: (prev && prev.ch) || rndChar(),
+        diff: (prev && prev.diff) || 5,
+        team: team
+      });
+    }
+  }
+  MM_STATE.slots = slots;
+}
+
+function encodeRoomConfig() {
+  const o = {
+    k: MM_STATE.hostKind, m: MM_STATE.fightMode, ts: MM_STATE.tourSize,
+    a: MM_STATE.arena, st: MM_STATE.stocks, tm: MM_STATE.time, bo: MM_STATE.bestOf,
+    c: MM_STATE.code,
+    s: MM_STATE.slots.slice(0, 8).map(function (sl) { return [sl.role, sl.ch ? sl.ch.id : "sword", sl.diff || 5]; })
+  };
+  try { return btoa(JSON.stringify(o)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); } catch (e) { return ""; }
+}
+
+function decodeRoomConfig(str) {
+  try {
+    let s = str.trim();
+    const idx = s.indexOf("room=");
+    if (idx >= 0) s = s.slice(idx + 5).split("&")[0];
+    s = s.replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    const o = JSON.parse(atob(s));
+    if (!o || !o.k) return false;
+    MM_STATE.hostKind = o.k === "tour" ? "tour" : "fight";
+    MM_STATE.fightMode = o.m || "1v1";
+    MM_STATE.tourSize = o.ts === 16 ? 16 : 8;
+    MM_STATE.arena = Number(o.a) || 0;
+    MM_STATE.stocks = Number(o.st) || 1;
+    MM_STATE.time = Number(o.tm) || 120;
+    MM_STATE.bestOf = Number(o.bo) || 1;
+    MM_STATE.code = o.c || genRoomCode();
+    initHostSlots();
+    if (Array.isArray(o.s)) {
+      o.s.forEach(function (arr, i) {
+        if (!MM_STATE.slots[i]) return;
+        if (i > 0) MM_STATE.slots[i].role = arr[0] || "cpu";
+        if (CHAR_BY_ID[arr[1]]) MM_STATE.slots[i].ch = CHAR_BY_ID[arr[1]];
+        MM_STATE.slots[i].diff = Number(arr[2]) || 5;
+      });
+    }
+    return true;
+  } catch (e) { return false; }
+}
+
+function mmInit() {
+  MM_STATE.ch = CHARACTERS[0];
+  MM_STATE.code = genRoomCode();
+  initHostSlots();
+
+  document.querySelectorAll("#matchmake [data-mmtab]").forEach(function (b) {
+    b.onclick = function () { MM_STATE.tab = b.dataset.mmtab; mmRefresh(); };
+  });
+  const playBtn = document.getElementById("mm-play");
+  if (playBtn) playBtn.onclick = startMatchmakingQueue;
+  const cancelBtn = document.getElementById("mm-cancel");
+  if (cancelBtn) cancelBtn.onclick = cancelMatchmakingQueue;
+
+  // Host controls
+  document.querySelectorAll("#matchmake [data-hkind]").forEach(function (b) {
+    b.onclick = function () { MM_STATE.hostKind = b.dataset.hkind; initHostSlots(); mmRefresh(); };
+  });
+  document.querySelectorAll("#matchmake [data-hmode]").forEach(function (b) {
+    b.onclick = function () { MM_STATE.fightMode = b.dataset.hmode; initHostSlots(); mmRefresh(); };
+  });
+  document.querySelectorAll("#matchmake [data-htour]").forEach(function (b) {
+    b.onclick = function () { MM_STATE.tourSize = +b.dataset.htour; initHostSlots(); mmRefresh(); };
+  });
+  const ha = document.getElementById("h-arena");
+  if (ha) ha.onclick = function () { MM_STATE.arena = (MM_STATE.arena + 1) % ARENAS3.length; mmRefresh(); };
+  const hst = document.getElementById("h-stocks");
+  if (hst) hst.onclick = function () { MM_STATE.stocks = (MM_STATE.stocks % 5) + 1; mmRefresh(); };
+  const hbo = document.getElementById("h-bo");
+  if (hbo) hbo.onclick = function () { MM_STATE.bestOf = MM_STATE.bestOf === 1 ? 3 : MM_STATE.bestOf === 3 ? 5 : 1; mmRefresh(); };
+  const hnew = document.getElementById("h-newcode");
+  if (hnew) hnew.onclick = function () { MM_STATE.code = genRoomCode(); mmRefresh(); };
+  const hcopy = document.getElementById("h-copy");
+  if (hcopy) hcopy.onclick = function () {
+    const url = location.origin + location.pathname + "?room=" + encodeRoomConfig();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { showBigText("📋 INVITE LINK COPIED!", "#2ed573", true); }).catch(function () { showBigText("CODE: " + MM_STATE.code, "#ffd32a", true); });
+    } else {
+      showBigText("CODE: " + MM_STATE.code, "#ffd32a", true);
+    }
+  };
+  const hjoin = document.getElementById("h-joinbtn");
+  if (hjoin) hjoin.onclick = function () {
+    const inp = document.getElementById("h-joininp");
+    const val = inp ? inp.value.trim() : "";
+    if (!val) return;
+    if (decodeRoomConfig(val)) {
+      showBigText("✅ JOINED ROOM " + MM_STATE.code + "!", "#2ed573", true);
+      mmRefresh();
+    } else if (/^[A-Za-z]{3}-\d{3}$/.test(val)) {
+      MM_STATE.code = val.toUpperCase();
+      showBigText("✅ JOINED ROOM " + MM_STATE.code + "!", "#2ed573", true);
+      mmRefresh();
+    } else {
+      showBigText("INVALID CODE OR LINK", "#ff4757", true);
+    }
+  };
+  const hstart = document.getElementById("h-start");
+  if (hstart) hstart.onclick = launchHostedLobby;
+
+  // Auto-join ?room=... URL parameter if present
+  try {
+    const params = new URLSearchParams(location.search);
+    const r = params.get("room");
+    if (r && decodeRoomConfig(r)) {
+      MM_STATE.tab = "host";
+      setTimeout(function () { openMatchmake("host"); showBigText("JOINED ROOM " + MM_STATE.code + "!", "#2ed573", true); }, 250);
+    }
+  } catch (e) {}
+}
+
+function openMatchmake(tab) {
+  if (tab) MM_STATE.tab = tab;
+  if (!MM_STATE.ch) MM_STATE.ch = CHARACTERS[0];
+  showScreen3("matchmake");
+  fillCards(document.getElementById("mm-cards"), function (ch) {
+    if (!isCharUnlocked(ch)) { showBigText("BEAT DUNGEON TO UNLOCK!", "#ffd32a", true); return; }
+    MM_STATE.ch = ch;
+    if (MM_STATE.slots[0]) MM_STATE.slots[0].ch = ch;
+    mmRefresh();
+  }, false);
+  mmRefresh();
+}
+
+function mmRefresh() {
+  document.querySelectorAll("#matchmake [data-mmtab]").forEach(function (b) {
+    b.classList.toggle("on", b.dataset.mmtab === MM_STATE.tab);
+  });
+  const lad = document.getElementById("mm-ladder-pane");
+  const hst = document.getElementById("mm-host-pane");
+  if (lad) lad.style.display = MM_STATE.tab === "ladder" ? "" : "none";
+  if (hst) hst.style.display = MM_STATE.tab === "host" ? "" : "none";
+
+  // Ladder header
+  const rank = getRankTier(MM_DATA.trophies);
+  const ch = MM_STATE.ch || CHARACTERS[0];
+  const chTr = MM_DATA.charTrophies[ch.id] || 0;
+  const skin = getEquippedSkin(ch.id);
+  const badge = document.getElementById("mm-badge");
+  if (badge) {
+    badge.innerHTML =
+      '<div class="mm-rank" style="border-color:' + rank.col + '"><span class="mm-ico">' + rank.icon + '</span>' +
+      '<div><b style="color:' + rank.col + '">' + rank.name.toUpperCase() + ' TIER</b><br>' +
+      '<span>🏆 ' + MM_DATA.trophies + ' Trophies</span> · <span>🔥 Streak: ' + MM_DATA.winStreak + '</span> · <span>W/L: ' + MM_DATA.wins + '-' + MM_DATA.losses + '</span></div></div>' +
+      '<div class="mm-pick"><img src="' + renderThumb(ch, false) + '"><div><b>' + ch.name + '</b>' +
+      (skin ? ' <span class="skin-pill">✨ ' + skin.name + '</span>' : '') +
+      '<br><small>Fighter Trophies: 🏆 ' + chTr + ' · Opponent Lv ' + rank.diff + '</small></div></div>';
+  }
+
+  // Host panel
+  document.querySelectorAll("#matchmake [data-hkind]").forEach(function (b) { b.classList.toggle("on", b.dataset.hkind === MM_STATE.hostKind); });
+  document.querySelectorAll("#matchmake [data-hmode]").forEach(function (b) { b.classList.toggle("on", b.dataset.hmode === MM_STATE.fightMode); });
+  document.querySelectorAll("#matchmake [data-htour]").forEach(function (b) { b.classList.toggle("on", +b.dataset.htour === MM_STATE.tourSize); });
+  const hfm = document.getElementById("h-fight-opts"), htm = document.getElementById("h-tour-opts");
+  if (hfm) hfm.style.display = MM_STATE.hostKind === "fight" ? "" : "none";
+  if (htm) htm.style.display = MM_STATE.hostKind === "tour" ? "" : "none";
+  const rc = document.getElementById("h-code"); if (rc) rc.textContent = MM_STATE.code;
+  const ha = document.getElementById("h-arena"); if (ha) ha.textContent = ARENAS3[MM_STATE.arena].name;
+  const hstB = document.getElementById("h-stocks"); if (hstB) hstB.textContent = "❤️ Stocks: " + MM_STATE.stocks;
+  const hboB = document.getElementById("h-bo"); if (hboB) hboB.textContent = "🔁 Best of " + MM_STATE.bestOf;
+  const hstBtn = document.getElementById("h-start");
+  if (hstBtn) hstBtn.textContent = MM_STATE.hostKind === "tour" ? "🏆 START TOURNAMENT ▶" : "⚔️ START MATCH ▶";
+
+  // Host Slots UI
+  const sb = document.getElementById("h-slots");
+  if (sb) {
+    sb.innerHTML = "";
+    const showN = Math.min(MM_STATE.slots.length, 8);
+    for (let i = 0; i < showN; i++) {
+      const sl = MM_STATE.slots[i];
+      const d = document.createElement("div"); d.className = "hslot";
+      const roleLabel = sl.role === "p1" ? "👑 HOST (P1)" : sl.role === "p2" ? "🎮 LOCAL P2" : sl.role === "rand" ? "🎲 RANDOM BOT" : "🤖 CPU BOT (Lv " + sl.diff + ")";
+      d.innerHTML =
+        '<b>Slot ' + (i + 1) + ': ' + roleLabel + '</b>' +
+        '<div class="hslot-ch">' + (sl.role === "rand" ? "Random Fighter" : sl.ch.name) + '</div>' +
+        (i > 0 ? '<div class="hslot-btns"><button data-act="role">Switch Role</button><button data-act="ch">Next Fighter</button></div>' : '');
+      if (i > 0) {
+        d.querySelector('[data-act="role"]').onclick = function () {
+          const order = ["cpu", "p2", "rand"];
+          sl.role = order[(order.indexOf(sl.role) + 1) % order.length];
+          mmRefresh();
+        };
+        d.querySelector('[data-act="ch"]').onclick = function () {
+          const pool = CHARACTERS.filter(isCharUnlocked);
+          const idx = pool.indexOf(sl.ch);
+          sl.ch = pool[(idx + 1) % pool.length];
+          mmRefresh();
+        };
+      }
+      sb.appendChild(d);
+    }
+  }
+}
+
+// ---- 1v1 BRAWL STARS-STYLE MATCHMAKING QUEUE ----
+function startMatchmakingQueue() {
+  if (MM_STATE.searching) return;
+  MM_STATE.searching = true;
+  const ov = document.getElementById("mm-overlay");
+  const st = document.getElementById("mm-q-status");
+  const vs = document.getElementById("mm-vs");
+  if (ov) ov.style.display = "flex";
+  if (st) st.textContent = "Searching for opponent... 1/2";
+  if (vs) vs.innerHTML = '<div class="mm-radar"></div>';
+
+  const ch = MM_STATE.ch || CHARACTERS[0];
+  const rank = getRankTier(MM_DATA.trophies);
+  const rivalCh = rndChar([ch]);
+  const rivalSkins = SKINS_BY_CHAR[rivalCh.id] || [];
+  const rivalSkin = rivalSkins.length && Math.random() < 0.65 ? rivalSkins[Math.floor(Math.random() * rivalSkins.length)] : null;
+  const rivalTag = RIVAL_TAGS[Math.floor(Math.random() * RIVAL_TAGS.length)];
+  const rivalTrophies = Math.max(0, MM_DATA.trophies + Math.round((Math.random() - 0.5) * 60));
+  const arena = Math.floor(Math.random() * ARENAS3.length);
+  MM_STATE.rival = { tag: rivalTag, ch: rivalCh, skin: rivalSkin, trophies: rivalTrophies, arena: arena, diff: rank.diff };
+
+  MM_STATE.timerId = setTimeout(function () {
+    if (!MM_STATE.searching) return;
+    playSFX("unlock");
+    if (st) st.textContent = "2/2 MATCH FOUND!";
+    if (vs) {
+      vs.innerHTML =
+        '<div class="mm-card"><img src="' + renderThumb(ch, false) + '"><b>YOU (' + ch.name + ')</b><small>🏆 ' + MM_DATA.trophies + '</small></div>' +
+        '<div class="mm-vtxt">VS</div>' +
+        '<div class="mm-card"><img src="' + renderThumb(rivalCh, false) + '"><b>' + rivalTag + ' (' + rivalCh.name + ')</b><small>🏆 ' + rivalTrophies + (rivalSkin ? ' · ✨ ' + rivalSkin.name : '') + '</small></div>' +
+        '<div class="mm-arena">Arena: ' + ARENAS3[arena].name + '</div>';
+    }
+    MM_STATE.timerId = setTimeout(function () {
+      if (!MM_STATE.searching) return;
+      MM_STATE.searching = false;
+      if (ov) ov.style.display = "none";
+      launchMatchmade1v1();
+    }, 1150);
+  }, 1550);
+}
+
+function cancelMatchmakingQueue() {
+  MM_STATE.searching = false;
+  if (MM_STATE.timerId) { clearTimeout(MM_STATE.timerId); MM_STATE.timerId = null; }
+  const ov = document.getElementById("mm-overlay");
+  if (ov) ov.style.display = "none";
+}
+
+function launchMatchmade1v1() {
+  const ch = MM_STATE.ch || CHARACTERS[0];
+  const rv = MM_STATE.rival;
+  GAME_DATA.cpuDifficulty = rv.diff;
+  DUNGEON.active = false;
+  const cfg = {
+    roster: [
+      { ch: ch, team: 0, ctrl: "p1", name: "YOU" },
+      { ch: rv.ch, team: 1, ctrl: "cpu", name: rv.tag }
+    ],
+    arena: rv.arena, mode: "1v1", title: "🏆 RANKED 1v1", stocks: 1, time: 120,
+    onEnd: function (winner) { finishMatchmade1v1(winner); }
+  };
+  showScreen3("match");
+  startMatch(cfg);
+  // Apply rival themed skin visually if rolled
+  if (rv.skin && MATCH.fighters[1] && typeof applySkinToModel === "function") {
+    applySkinToModel(MATCH.fighters[1].model, rv.skin);
+  }
+}
+
+function finishMatchmade1v1(winner) {
+  const won = winner === 0;
+  const oldTier = getRankTier(MM_DATA.trophies);
+  const ch = MM_STATE.ch || CHARACTERS[0];
+  let delta = 0, coins = 0;
+  if (won) {
+    MM_DATA.winStreak++;
+    MM_DATA.wins++;
+    delta = 10 + (MM_DATA.winStreak >= 3 ? 2 : 0);
+    coins = 20 + Math.min(10, MM_DATA.winStreak * 2);
+  } else {
+    MM_DATA.winStreak = 0;
+    MM_DATA.losses++;
+    delta = -(MM_DATA.trophies >= 250 ? 6 : 4);
+    coins = 15;
+  }
+  MM_DATA.trophies = Math.max(0, MM_DATA.trophies + delta);
+  MM_DATA.bestTrophies = Math.max(MM_DATA.bestTrophies, MM_DATA.trophies);
+  MM_DATA.charTrophies[ch.id] = Math.max(0, (MM_DATA.charTrophies[ch.id] || 0) + delta);
+  saveMM();
+  addCoins(coins);
+
+  const newTier = getRankTier(MM_DATA.trophies);
+  const rankedUp = newTier.min > oldTier.min;
+  if (rankedUp) playSFX("unlock");
+
+  document.getElementById("r-title").textContent = won ? "🏆 VICTORY!" : "💥 DEFEAT";
+  document.getElementById("r-title").style.color = won ? "#2ed573" : "#ff4757";
+  let sub = '<div class="payout">' +
+    'Trophies: <b style="color:' + (delta >= 0 ? '#2ed573' : '#ff4757') + '">' + (delta >= 0 ? '+' : '') + delta + ' 🏆</b> (Total: ' + MM_DATA.trophies + ' · ' + newTier.icon + ' ' + newTier.name + ')<br>' +
+    'Match Reward: <b>+' + coins + ' 🪙</b>' + (won && MM_DATA.winStreak >= 2 ? ' · 🔥 ' + MM_DATA.winStreak + ' Win Streak!' : '') +
+    '</div>';
+  if (rankedUp) sub += '<div class="pay-unl">🎉 RANK UP! YOU REACHED ' + newTier.icon + ' ' + newTier.name.toUpperCase() + ' TIER!</div>';
+  document.getElementById("r-sub").innerHTML = sub;
+
+  const btn = document.getElementById("r-rematch");
+  btn.textContent = "⚔️ Play Again (Queue)";
+  btn.onclick = function () { openMatchmake("ladder"); startMatchmakingQueue(); };
+  const chg = document.getElementById("r-change");
+  chg.textContent = "🏟️ Matchmaking Lobby";
+  chg.onclick = function () { openMatchmake("ladder"); };
+  showScreen3("result", true);
+}
+
+// ---- LAUNCH HOSTED FRIENDLY FIGHT / TOURNAMENT ----
+function launchHostedLobby() {
+  DUNGEON.active = false;
+  if (MM_STATE.hostKind === "tour") {
+    SETUP.mode = "tour";
+    SETUP.tourSize = MM_STATE.tourSize;
+    SETUP.arena = MM_STATE.arena;
+    SETUP.rules.stocks = MM_STATE.stocks;
+    SETUP.rules.time = MM_STATE.time;
+    SETUP.rules.bestOf = MM_STATE.bestOf;
+    SETUP.spectate = false;
+    SETUP.p2 = MM_STATE.slots.some(function (s) { return s.role === "p2"; }) ? "rival" : "none";
+    SETUP.slots = [{ team: 0, ctrl: "p1", key: "p10", ch: MM_STATE.slots[0].ch }];
+    if (SETUP.p2 === "rival") {
+      const p2s = MM_STATE.slots.find(function (s) { return s.role === "p2"; });
+      SETUP.slots.push({ team: 1, ctrl: "p2", key: "p20", ch: p2s ? p2s.ch : rndChar() });
+    }
+    startTournament();
+    return;
+  }
+  const used = [];
+  const roster = MM_STATE.slots.map(function (sl, idx) {
+    const ch = sl.role === "rand" ? rndChar(used) : sl.ch;
+    used.push(ch);
+    const team = MM_STATE.fightMode === "duos" ? (idx < 2 ? 0 : 1) : (MM_STATE.fightMode === "ffa" ? idx : (idx === 0 ? 0 : 1));
+    return { ch: ch, team: team, ctrl: sl.role === "p1" ? "p1" : sl.role === "p2" ? "p2" : "cpu" };
+  });
+  const cfg = {
+    roster: roster, arena: MM_STATE.arena, mode: MM_STATE.fightMode,
+    title: "ROOM " + MM_STATE.code, stocks: MM_STATE.stocks, time: MM_STATE.time,
+    onEnd: function (w) { showResult(cfg, w); }
+  };
+  showScreen3("match");
+  startMatch(cfg);
 }
 
 // ===== main3d.js =====
@@ -3631,7 +5275,7 @@ function finishDungeonVictory() {
 //  MAIN 3D: screens, overlays, attract-mode demo, game loop
 // ============================================================
 let MODE3 = "menu";
-const SCREENS3 = ["menu", "setup", "rules", "gallery", "bracket", "result", "champion", "match"];
+const SCREENS3 = ["menu", "setup", "rules", "gallery", "shop", "matchmake", "bracket", "result", "champion", "match"];
 function showScreen3(name) {
   MODE3 = name;
   SCREENS3.forEach(function (s) { const el = document.getElementById(s); if (el) el.classList.toggle("show", s === name); });
@@ -3640,7 +5284,8 @@ function showScreen3(name) {
   applyBg();
   INPUT.active = name === "match";
   if (name === "gallery") { galReset3(); if (!document.querySelector("#g-cards .card")) fillCards(document.getElementById("g-cards"), galSelect3, true); galSelect3(GAL3.ch); }
-  if ((name === "menu" || name === "setup" || name === "rules" || name === "bracket") && (!MATCH.cfg || !MATCH.cfg.demo || !MATCH.active)) startDemo();
+  if ((name === "menu" || name === "setup" || name === "rules" || name === "bracket" || name === "matchmake") && (!MATCH.cfg || !MATCH.cfg.demo || !MATCH.active)) startDemo();
+  if (typeof updateCoinDisplays === "function") updateCoinDisplays();
   if (name !== "champion" && CHAMP.scene) { disposeScene(CHAMP.scene); CHAMP.scene = null; }
   onResize();
 }
@@ -3679,7 +5324,7 @@ function showBigText(txt, col, small) {
 function startDemo() {
   const a = rndChar(), b = rndChar([a]);
   const cfg = { roster: [{ ch: a, team: 0, ctrl: "cpu" }, { ch: b, team: 1, ctrl: "cpu" }], arena: Math.floor(Math.random() * 3), demo: true, title: " " };
-  cfg.onEnd = function () { if (MODE3 === "menu" || MODE3 === "setup" || MODE3 === "rules" || MODE3 === "bracket") startDemo(); };
+  cfg.onEnd = function () { if (MODE3 === "menu" || MODE3 === "setup" || MODE3 === "rules" || MODE3 === "bracket" || MODE3 === "matchmake") startDemo(); };
   startMatch(cfg); INPUT.active = false; MATCH.fighters.forEach(function (f) { f.meter = 60 + Math.random() * 40; });
 }
 
@@ -3687,7 +5332,7 @@ function onResize() {
   if (!VIEW.renderer) return;
   const w = window.innerWidth, h = window.innerHeight; VIEW.renderer.setSize(w, h);
   const cam = VIEW.camera; cam.aspect = w / h;
-  if (MODE3 === "gallery") { const land = w > h * 1.05; if (land) cam.setViewOffset(w, h, Math.min(190, w * 0.18), 0, w, h); else cam.setViewOffset(w, h, 0, Math.min(h * 0.22, 260), w, h); }
+  if (MODE3 === "gallery" || MODE3 === "shop") { const land = w > h * 1.05; if (land) cam.setViewOffset(w, h, Math.min(190, w * 0.18), 0, w, h); else cam.setViewOffset(w, h, 0, Math.min(h * 0.22, 260), w, h); }
   else cam.clearViewOffset();
   cam.updateProjectionMatrix();
 }
@@ -3702,12 +5347,14 @@ function boot3() {
   const nav = function (id, fn) { document.getElementById(id).onclick = fn; };
   nav("nav-home", function () { disposeMatch(); showScreen3("menu"); });
   nav("nav-gallery", function () { showScreen3("gallery"); });
+  if (document.getElementById("nav-shop")) nav("nav-shop", function () { openShop(); });
+  if (document.getElementById("nav-mm")) nav("nav-mm", function () { openMatchmake("ladder"); });
   nav("nav-play", function () { openSetup(SETUP.mode); });
-  document.querySelectorAll("#menu [data-go]").forEach(function (b) { b.onclick = function () { if (b.dataset.go === "gallery") showScreen3("gallery"); else if (b.dataset.go === "tour44") { SETUP.tourSize = 44; openSetup("tour"); } else { if (b.dataset.go === "tour") SETUP.tourSize = 8; openSetup(b.dataset.go); } }; });
+  document.querySelectorAll("#menu [data-go]").forEach(function (b) { b.onclick = function () { if (b.dataset.go === "gallery") showScreen3("gallery"); else if (b.dataset.go === "shop") openShop(); else if (b.dataset.go === "matchmake") openMatchmake("ladder"); else if (b.dataset.go === "tour44") { SETUP.tourSize = 44; openSetup("tour"); } else { if (b.dataset.go === "tour") SETUP.tourSize = 8; openSetup(b.dataset.go); } }; });
   nav("m-menu", function () { DUNGEON.active = false; updateDungeonHud(); disposeMatch(); showScreen3("menu"); });
   nav("r-change", function () { openSetup(SETUP.mode); }); nav("r-menu", function () { DUNGEON.active = false; updateDungeonHud(); disposeMatch(); showScreen3("menu"); });
   nav("c-again", function () { openSetup("tour"); }); nav("c-menu", function () { showScreen3("menu"); });
-  galInit3(); setupInit(); tourInit(); tutInit();
+  galInit3(); shopInit(); setupInit(); tourInit(); mmInit(); tutInit();
   showScreen3("menu"); onResize();
   let last = performance.now();
   function frame(now) {
@@ -3720,6 +5367,7 @@ function boot3() {
 function tick(real) {
   if (window.PAUSE3) return; // test hook: tests step the game by hand
   if (MODE3 === "gallery") { galUpdate3(real); galRender3(); return; }
+  if (MODE3 === "shop") { shopUpdate(real); return; }
   if (MODE3 === "champion") { champUpdate(real); return; }
   if (!MATCH.active || !MATCH.world) return;
   const W = MATCH.world; let dt = real;
