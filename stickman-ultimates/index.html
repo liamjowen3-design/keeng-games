@@ -140,7 +140,7 @@ body.touch.m-match #touch { display: flex; }
 .diff-wrap{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.08);padding:4px 10px;border-radius:8px}
 .diff-wrap input{width:84px;accent-color:#ffd32a}
 .card.locked{opacity:.58;filter:grayscale(.55);position:relative}
-.card.locked::after{content:"🔒 Beat Dungeon";position:absolute;top:6px;right:6px;background:rgba(0,0,0,.82);color:#ffd32a;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px}
+.card.locked::after{content:"🔒 Locked";position:absolute;top:6px;right:6px;background:rgba(0,0,0,.82);color:#ffd32a;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px}
 .tut-bg{position:fixed;inset:0;z-index:99;background:rgba(8,6,20,.82);display:flex;align-items:center;justify-content:center;padding:16px}
 .tut-card{max-width:460px;width:100%;background:#181432;border:2px solid #ffd32a;border-radius:16px;padding:20px;color:#fff;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.6)}
 .tut-card h2{margin:0 0 10px;color:#ffd32a;font-size:20px}
@@ -189,6 +189,67 @@ body.touch.m-match #touch { display: flex; }
 
 #shop { position: fixed; top: 52px; right: 0; bottom: 0; width: min(420px, 46vw); z-index: 20; }
 @media (orientation: portrait) { #shop { top: auto; left: 0; width: 100%; height: 50vh; } #shop .gpanel { border-left: 0; border-top: 3px solid #111; } }
+
+/* ===== v6 Stickmen Arena ===== */
+#v6-topbar{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:40;display:flex;gap:10px;align-items:center;background:rgba(10,8,25,.78);border:1px solid #3b3566;border-radius:20px;padding:4px 12px;font-size:.85rem;color:#fff;pointer-events:auto}
+#v6-topbar .v6-acc-btn{background:#2a2550;border:1px solid #5a5290;color:#fff;border-radius:14px;padding:2px 10px;cursor:pointer}
+.rb-badge{background:#ffd32a;color:#222;border-radius:8px;padding:0 5px;font-size:.75rem;margin-left:3px}
+body.m-match #v6-topbar,body.m-gallery #v6-topbar,body.m-shop #v6-topbar{display:none}
+.v6-modal{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:rgba(5,4,15,.72);padding:10px}
+.v6-card{background:linear-gradient(160deg,#1d1940,#120f28);border:2px solid #5a5290;border-radius:18px;max-width:980px;width:96%;max-height:92vh;overflow:auto;padding:14px 16px;color:#fff;box-shadow:0 10px 40px #000a}
+.v6-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.v6-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.v6-tabs button,.v6-card button{cursor:pointer}
+.v6-tabs button.on,.v6-card button.on{outline:2px solid #ffd32a;background:#3a3370}
+.v6-close{background:#ff4757;color:#fff;border:0;border-radius:8px;padding:4px 10px}
+.v6-wallet{display:flex;gap:12px;margin:8px 0;flex-wrap:wrap;font-size:.9rem}
+.v6-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.v6-row.center{justify-content:center}
+.v6-card input[type=text],.v6-card input:not([type]),.v6-card select,.v6-card textarea{background:#0e0c22;color:#fff;border:1px solid #5a5290;border-radius:8px;padding:5px 8px}
+.v6-card textarea{width:100%;font-family:monospace;font-size:.75rem}
+.v6-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:8px 0}
+.v6-stats span{background:#221d45;border-radius:8px;padding:5px 8px}
+.v6-list{display:flex;flex-direction:column;gap:6px}
+.v6-item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#221d45;border-radius:10px;padding:7px 10px}
+.v6-item small,.v6-node small,.v6-unit small{display:block;opacity:.8;font-size:.78rem}
+.pbar{height:8px;background:#0e0c22;border-radius:6px;overflow:hidden;margin:4px 0;min-width:180px}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,#2ed573,#ffd32a)}
+.v6-units{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.v6-unit{background:#221d45;border:1px solid #3b3566;border-radius:10px;padding:6px;color:#fff;text-align:left}
+.v6-unit.owned{border-color:#2ed573}
+.v6-unit.pick.on{outline:2px solid #ffd32a}
+.v6-tree{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.v6-branch{background:#1a1638;border-radius:12px;padding:8px}
+.v6-node{background:#262050;border-radius:10px;padding:7px;margin:6px 0;opacity:.6}
+.v6-node.next{opacity:1;border:1px solid #ffd32a}
+.v6-node.owned{opacity:1;border:1px solid #2ed573}
+.wheel-wrap{position:relative;width:320px;margin:6px auto}
+.wheel-ptr{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:26px;color:#ffd32a;z-index:2}
+.starter-opts{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.starter-opts button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:150px;padding:16px;font-size:1rem;background:#262050;color:#fff;border:2px solid #5a5290;border-radius:14px}
+.starter-opts .st-ic{font-size:3rem}
+.v6-relic-opts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.v6-relic-opts button{display:flex;flex-direction:column;gap:4px;min-width:170px;padding:14px;background:#262050;color:#fff;border:2px solid #e056fd;border-radius:14px}
+.cu-grid{display:grid;grid-template-columns:1fr 270px;gap:14px}
+.cu-form{display:flex;flex-direction:column;gap:7px}
+.cu-prev{display:flex;flex-direction:column;align-items:center}
+.cu-prev canvas{background:#0e0c22;border-radius:12px;border:1px solid #5a5290}
+.prem{background:#e056fd;border-radius:6px;padding:1px 6px;font-size:.7rem}
+@media (max-width:720px){.cu-grid{grid-template-columns:1fr}}
+#v6-toast{position:fixed;top:48px;left:50%;transform:translateX(-50%) translateY(-20px);z-index:95;background:rgba(12,10,30,.92);border:2px solid #ffd32a;border-radius:12px;padding:8px 16px;color:#fff;opacity:0;transition:.25s;pointer-events:none;max-width:92vw;text-align:center}
+#v6-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.v6-reward{margin-top:6px;font-size:.92rem;color:#d6f5ff}
+.streak-badge{display:inline-block;border-radius:10px;padding:1px 8px;margin-left:4px;font-size:.82rem;background:#333}
+.st-spark{background:#5a4a20;color:#ffe9a8}
+.st-flame{background:#7a3410;color:#ffd0a0;box-shadow:0 0 6px #ff7a18}
+.st-blaze{background:#8f2408;color:#ffe0b0;box-shadow:0 0 12px #ff4d00;animation:v6pulse 1s infinite alternate}
+.st-blue{background:#0b2f6b;color:#bfe6ff;box-shadow:0 0 14px #2e86ff;animation:v6pulse .8s infinite alternate}
+.st-white{background:#444;color:#fff;box-shadow:0 0 18px #fff;animation:v6pulse .6s infinite alternate}
+.st-rainbow{color:#fff;background:linear-gradient(90deg,#ff0040,#ff9900,#fff000,#33ff33,#00ccff,#9933ff);background-size:300% 100%;animation:v6rainbow 2s linear infinite;box-shadow:0 0 18px #fff}
+@keyframes v6pulse{from{filter:brightness(1)}to{filter:brightness(1.45)}}
+@keyframes v6rainbow{from{background-position:0% 50%}to{background-position:300% 50%}}
+.v6-mmrec{margin:6px 0;font-size:.92rem}
+#s-dtype button.on{outline:2px solid #ffd32a}
 </style>
 </head>
 <body class="m-menu">
@@ -201,7 +262,7 @@ body.touch.m-match #touch { display: flex; }
 <div id="nogl"><div>😢 This device couldn't start 3D (WebGL). Try Safari or Chrome with hardware acceleration on.</div></div>
 
 <header id="topbar">
-  <h1>⚡ Stickman Ultimates <span>3D · v5.4</span></h1>
+  <h1>⚡ Stickman Ultimates <span>3D · v6 Stickmen Arena</span></h1>
   <div class="coin-pill">🪙 <b class="coin-val">0</b> · 🔑 <b class="tok-val">0</b></div>
   <nav><button id="nav-home">🏠</button><button id="nav-play">🥊 Play</button><button id="nav-mm">⚔️ Matchmaking</button><button id="nav-shop">🛍️ Shop</button><button id="nav-gallery">🖼️ Gallery</button></nav>
 </header>
@@ -215,7 +276,7 @@ body.touch.m-match #touch { display: flex; }
     <button data-go="ffa">💥<b>FREE-FOR-ALL</b><small>3 or 4 fighters, every stickman for themselves</small></button>
     <button data-go="dungeon">🏰<b>DUNGEON MODE</b><small>5-part stealth/puzzle/chase/boss · earn Coins!</small></button>
     <button data-go="matchmake">⚔️<b>MATCHMAKING</b><small>1v1 Trophy Ladder + Host Fight / Tournament</small></button>
-    <button data-go="shop">🛍️<b>SKIN SHOP</b><small>50 themed 3D skins · spend Dungeon Coins!</small></button>
+    <button data-go="shop">🛍️<b>SKIN SHOP</b><small>themed 3D skins · spend Dungeon Coins!</small></button>
     <button data-go="tour">🏆<b>TOURNAMENT</b><small>8-fighter bracket</small></button>
     <button id="menu-tut" type="button">📖<b>TUTORIAL</b><small>Controls, charge aim &amp; Super Forms</small></button>
     <button data-go="tour44">🌟<b>ALL-44 TOURNAMENT</b><small>every fighter, one champion</small></button>
@@ -271,7 +332,7 @@ body.touch.m-match #touch { display: flex; }
 <section id="shop" class="screen">
   <div class="gpanel">
     <div class="row" style="justify-content:space-between;align-items:center">
-      <h2>🛍️ SKIN SHOP (50 Skins)</h2>
+      <h2>🛍️ SKIN SHOP</h2>
       <div class="coin-pill">🪙 <b class="coin-val">0</b> · 🔑 <b class="tok-val">0</b></div>
     </div>
     <div id="sh-info"></div>
@@ -2787,7 +2848,7 @@ function updateFighterFX3(f, world, dt, superHold) {
       burst3(world, cx, cy + 0.5, cz, 16, { col: "#ffd76a", spd: 3, life: 0.4 });
     }
     if (prev < G.attackAt && f.ultT >= G.attackAt) { playSFX("ultBlast"); if (!(typeof runSpecialUlt3 === "function" && runSpecialUlt3(f, world))) spawnUltSteps3(f, world); }
-    if (f.ultT >= G.ultDuration) { f.ultT = -1; f.animT = 0; f.superT = superHold; }
+    if (f.ultT >= G.ultDuration) { f.ultT = -1; f.animT = 0; f.superT = superHold + (f.superBonus || 0); }
   } else if (f.superT > 0) {
     f.superT -= dt;
     if (f.superT <= 0) { f.reverting = true; burst3(world, cx, cy, cz, 26, { col: ch.color, spd: 4, life: 0.6, big: true }); }
@@ -3942,7 +4003,7 @@ function stepFighterMatch(f, inp, dt) {
   let vx = 0, vz = 0;
   if (!busy && !stunned) {
     const chgSlow = f.atkCharge > 0 ? 0.72 : 1;
-    const sp = G3.moveSpeed * f.ch.stats.spd * (f.slowT > 0 ? 0.45 : 1) * (f.spdBuffT > 0 ? 1.35 : 1) * (f.sup > 0.5 ? 1.15 : 1) * (f.atkT >= 0 && f.onGround ? 0.3 : 1) * chgSlow;
+    const sp = G3.moveSpeed * f.ch.stats.spd * (f.skillSpd || 1) * (f.v6SpdT > 0 ? 1.4 : 1) * (f.slowT > 0 ? 0.45 : 1) * (f.spdBuffT > 0 ? 1.35 : 1) * (f.sup > 0.5 ? 1.15 : 1) * (f.atkT >= 0 && f.onGround ? 0.3 : 1) * chgSlow;
     if (f.dashT > 0) {
       const isGod = f.ch.id === "godduality", ds = G3.dashSpeed * (isGod ? 1.28 : 1);
       vx = f.fwd.x * ds; vz = f.fwd.z * ds;
@@ -3990,12 +4051,16 @@ function applyHits3(target) {
     if (target.dashT > G3.dashTime - G3.dashInvuln) continue; // dodged with a dash!
     if (target.invT > 0) continue; // just respawned: blinking = can't be hit
     if (target.ultT >= 0 && target.ultT < G.attackAt) { burst3(world, _p.x, _p.y, _p.z, 6, { col: "#ffffff", spd: 4, life: 0.25 }); continue; }
-    const dmg = f.dmg * (f.owner.dungeonDmg || 1); target.hp = Math.max(0, target.hp - dmg); f.owner.dmgDealt += dmg;
+    let dmg = f.dmg * (f.owner.dungeonDmg || 1) * (f.owner.skillDmg || 1);
+    if (typeof v6PreDamage === "function") dmg = v6PreDamage(f, target, dmg);
+    if (target.v6ShieldT > 0) dmg *= 0.5;
+    if (target.v6InfHp) dmg = 0;
+    target.hp = Math.max(0, target.hp - dmg); f.owner.dmgDealt += dmg;
     if (f.type === "puddle") target.slowT = Math.max(target.slowT, 0.5);
     if (f.slow) target.slowT = Math.max(target.slowT, f.slow);
     if (f.weaken) target.weakenT = Math.max(target.weakenT, f.weaken);
     if (f.stun && target.ultT < 0) target.stunT = Math.max(target.stunT, f.stun);
-    if (target.ultT < 0) { target.hurtT = 0.22; target.atkT = -1; target.atkCharge = 0; let dx = target.pos.x - f.owner.pos.x, dz = target.pos.z - f.owner.pos.z; const d = Math.hypot(dx, dz) || 1; const kb = (f.extraKb || G3.knockback) * Math.min(2.2, 0.5 + dmg / 6); target.kx = dx / d * kb; target.kz = dz / d * kb; if (f.knockUp) { target.vy = f.knockUp; target.onGround = false; } else if (dmg > 5 && target.onGround) target.vy = 4; }
+    if (target.ultT < 0) { target.hurtT = 0.22; target.atkT = -1; target.atkCharge = 0; let dx = target.pos.x - f.owner.pos.x, dz = target.pos.z - f.owner.pos.z; const d = Math.hypot(dx, dz) || 1; const kb = (f.extraKb || G3.knockback) * Math.min(2.2, 0.5 + dmg / 6) * (f.owner.skillKb || 1); target.kx = dx / d * kb; target.kz = dz / d * kb; if (f.knockUp) { target.vy = f.knockUp; target.onGround = false; } else if (dmg > 5 && target.onGround) target.vy = 4; }
     if (f.owner.ultT < 0) f.owner.meter = Math.min(G.meterMax, f.owner.meter + G.meterPerHit * dmg / G.attackDamage);
     target.meter = Math.min(G.meterMax, target.meter + G.meterPerHurt * dmg / G.attackDamage);
     burst3(world, _p.x, _p.y, _p.z, dmg > 5 ? 18 : 9, { col: "#ffffff", spd: dmg > 5 ? 9 : 6, life: 0.3 });
@@ -4009,7 +4074,10 @@ function applyHits3(target) {
         else f.dead = true;
       } else f.dead = true;
     }
+    if (typeof v6OnHit === "function") v6OnHit(f, target, dmg);
+    if (target.hp <= 0 && typeof v6BeforeKO === "function") v6BeforeKO(target, f.owner);
     if (target.hp <= 0) { target.ko = true; target.koT = 0; f.owner.kos++; target.falls++; target.stocks--; target.respawnT = target.stocks > 0 ? 2.0 : 0; world.slow = Math.max(world.slow, 0.6); shake3(world, 0.6); burst3(world, _p.x, _p.y, _p.z, 30, { col: target.ch.color, spd: 6, life: 0.8, big: true }); playSFX("ko"); if (!MATCH.fast) showBigText("K.O.!", "#ff4757", true); }
+    if (target.ko && typeof v6AfterKO === "function") v6AfterKO(target, f.owner);
   }
 }
 
@@ -4020,6 +4088,7 @@ function respawn3(f) {
   if (typeof resetWillyMask === "function") resetWillyMask(f);
   f.willySlam = null;
   f.ko = false; f.koT = 0; f.hp = f.maxHp; f.pos.set(sp.x, sp.y + 6, sp.z); f.vy = 0; f.kx = f.kz = 0; f.invT = 2; f.ultT = -1; f.atkT = -1; f.hurtT = 0; f.respawnT = 0; setYaw(f, f.spawn.yaw);
+  if (typeof v6AfterRespawn === "function") v6AfterRespawn(f);
   if (MATCH.world) burst3(MATCH.world, f.pos.x, 1, f.pos.z, 20, { col: f.ch.color, dir: [0, 4, 0], spread: 1, spd: 3, life: 0.8, big: true });
 }
 // Smash-style score: KOs you scored minus times you got KO'd
@@ -5794,6 +5863,1445 @@ function launchHostedLobby() {
   startMatch(cfg);
 }
 
+// ===== units_v6.js =====
+// ============================================================
+//  v6 NEW UNITS: Shotgun, Obsidian Warrior, Astral Sovereign
+//  + shared v6 helpers (custom weapons, body tints, dummy owners)
+// ============================================================
+const V6_UNITS = [
+  { id: "shotgun", name: "Shotgun", group: "special", color: "#7a1428", weapon: "shotgunfx",
+    attack: { anim: "shoot", kind: "proj", proj: "pellet", range: 420 }, stats: { hp: 1.05, spd: 0.98, dmg: 1.0 },
+    ult: { name: "Redline Blast", steps: [{ at: 0, fx: "ring", r: 200 }] } },
+  { id: "obsidianwarrior", name: "Obsidian Warrior", group: "special", color: "#1b1622", weapon: "obsidianfx", locked: true, lockText: "Defeat the Obsidian boss (Obsidian Dungeon)",
+    attack: { anim: "cast", kind: "proj", proj: "water", range: 520 }, stats: { hp: 1.08, spd: 1.0, dmg: 1.0 },
+    ult: { name: "Hydro-Magma Cataclysm", steps: [{ at: 0, fx: "ring", r: 220 }] } },
+  { id: "astralsovereign", name: "Astral Sovereign", group: "special", color: "#6c5ce7", weapon: "astralfx", locked: true, lockText: "Win the Daily Spin jackpot (1.5%) or reach Rebirth II",
+    attack: { anim: "cast", kind: "proj", proj: "star", range: 600 }, stats: { hp: 1.0, spd: 1.06, dmg: 1.04 },
+    ult: { name: "Supernova Coronation", steps: [{ at: 0, fx: "ring", r: 230 }] } }
+];
+V6_UNITS.forEach(function (c) { if (!CHAR_BY_ID[c.id]) { c.index = CHARACTERS.length; CHARACTERS.push(c); CHAR_BY_ID[c.id] = c; } });
+
+// ---------- tiny helpers ----------
+function v6El(id) { return document.getElementById(id); }
+function v6Esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "\u0026amp;", "<": "\u0026lt;", ">": "\u0026gt;", '"': "\u0026quot;", "'": "&#39;" }[c]; }); }
+function v6DummyOwner(team, x, z) { return { team: team, ultT: -1, meter: 0, dmgDealt: 0, kos: 0, pos: new THREE.Vector3(x || 0, 0, z || 0), dungeonDmg: 1 }; }
+function v6Toast(html, col, ms) {
+  let el = v6El("v6-toast");
+  if (!el) { el = document.createElement("div"); el.id = "v6-toast"; document.body.appendChild(el); }
+  el.innerHTML = html; el.style.borderColor = col || "#ffd32a"; el.classList.add("show");
+  clearTimeout(v6Toast._t); v6Toast._t = setTimeout(function () { el.classList.remove("show"); }, ms || 2600);
+}
+function v6FloatText(world, x, y, z, txt, col) {
+  try {
+    const c = document.createElement("canvas"); c.width = 256; c.height = 64; const g = c.getContext("2d");
+    g.font = "bold 34px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 6; g.strokeStyle = "#000"; g.strokeText(txt, 128, 32); g.fillStyle = col || "#fff"; g.fillText(txt, 128, 32);
+    const tex = new THREE.CanvasTexture(c); const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+    sp.scale.set(3.2, 0.8, 1); sp.position.set(x, y, z); world.scene && world.scene.add(sp);
+    if (world.fxGroup && world.fxGroup.parent) world.fxGroup.parent.add(sp);
+    FLOATERS.push({ sp: sp, t: 0, life: 1.3 });
+  } catch (e) {}
+}
+const FLOATERS = [];
+function v6UpdateFloaters(dt) {
+  for (let i = FLOATERS.length - 1; i >= 0; i--) {
+    const f = FLOATERS[i]; f.t += dt; f.sp.position.y += dt * 1.2; f.sp.material.opacity = Math.max(0, 1 - f.t / f.life);
+    if (f.t >= f.life) { if (f.sp.parent) f.sp.parent.remove(f.sp); f.sp.material.map && f.sp.material.map.dispose(); f.sp.material.dispose(); FLOATERS.splice(i, 1); }
+  }
+}
+
+// ---------- custom 3D weapons for v6 units ----------
+const _buildWeapon3_v6 = buildWeapon3;
+buildWeapon3 = function (ch, sup, M, gm) {
+  const w = ch && ch.weapon;
+  if (w !== "shotgunfx" && w !== "obsidianfx" && w !== "astralfx") {
+    const g0 = _buildWeapon3_v6(ch, sup, M, gm);
+    if (ch && ch.custom && ch.custom.weapon && ch.custom.weapon !== ch.weapon) { /* base weapon already drawn */ }
+    return g0;
+  }
+  const g = new THREE.Group();
+  const mat = function (c, o) { return gm || matPhong(c, o); };
+  const add = function (geo, m, x, y, z) { const o = new THREE.Mesh(geo, m); o.position.set(x || 0, y || 0, z || 0); g.add(o); return o; };
+  if (w === "shotgunfx") {
+    // pump-action shotgun: wooden stock + two dark barrels + pump
+    const stock = add(GEO.box, mat("#3b2416"), -20, -3, 0); stock.scale.set(18, 7, 4); stock.rotation.z = -0.15;
+    const body = add(GEO.box, mat("#1c1c22", { shininess: 120 }), -3, 0, 0); body.scale.set(18, 6, 4.5);
+    [1.6, -1.6].forEach(function (z) { const b = add(GEO.cyl, mat(sup ? "#ff3b3b" : "#2b2b33", { shininess: 160, specular: 0x888888 }), 6, 0.8, z); b.rotation.z = -Math.PI / 2; b.scale.set(1.7, 34, 1.7); });
+    const pump = add(GEO.box, mat("#5a3a22"), 14, -2.6, 0); pump.scale.set(9, 4, 5.5);
+    const muzzle = add(GEO.cyl, mat("#111116"), 39.5, 0.8, 0); muzzle.rotation.z = -Math.PI / 2; muzzle.scale.set(2.4, 2, 2.4);
+    g.userData.muzzleX = 41;
+    if (!gm) { const gl = glowSprite(sup ? "#ff2e2e" : "#ff6b6b", sup ? 22 : 10, sup ? 0.9 : 0.35); gl.position.set(42, 0.8, 0); g.add(gl); g.userData.muzzleGlow = gl; }
+  } else if (w === "obsidianfx") {
+    // jagged obsidian gauntlet-blade with water + lava cores
+    const shard = add(GEO.cone4, mat("#14101a", { shininess: 180, specular: 0xaaaacc }), 24, 0, 0); shard.rotation.z = -Math.PI / 2; shard.scale.set(6, 40, 3);
+    const grip = add(GEO.cyl, mat("#2a2233"), -4, 0, 0); grip.rotation.z = -Math.PI / 2; grip.scale.set(2.4, 14, 2.4);
+    const water = add(GEO.octa, gm || matGlow("#22d3ee"), 12, 6.5, 0); water.scale.setScalar(3.6);
+    const lava = add(GEO.octa, gm || matGlow("#ff6b1a"), 12, -6.5, 0); lava.scale.setScalar(3.6);
+    if (!gm) { const a = glowSprite("#22d3ee", 16, 0.6); a.position.set(12, 6.5, 0); g.add(a); const b = glowSprite("#ff6b1a", 16, 0.6); b.position.set(12, -6.5, 0); g.add(b); }
+    if (sup) { const r = add(GEO.torus, gm || matGlow("#a855f7"), 20, 0, 0); r.scale.setScalar(12); g.userData.spin = r; }
+  } else {
+    // astral scepter: starlight staff with orbiting stars
+    const pole = add(GEO.cyl, mat("#2d2560", { shininess: 120 }), -10, 0, 0); pole.rotation.z = -Math.PI / 2; pole.scale.set(1.8, 46, 1.8);
+    const star = add(GEO.octa, gm || matGlow("#fff3a1"), 38, 0, 0); star.scale.set(6, 9, 6);
+    const ring = add(GEO.torus, gm || matGlow("#74f9ff"), 38, 0, 0); ring.scale.setScalar(9); ring.rotation.y = 0.6; g.userData.spin = ring;
+    if (!gm) { const gl = glowSprite("#c4b5fd", sup ? 40 : 26, 0.85); gl.position.set(38, 0, 0); g.add(gl); }
+  }
+  if (sup) g.scale.setScalar(1.3);
+  return g;
+};
+
+// ---------- body tints & accessories for v6 units ----------
+function v6TintBody(m, bodyCol, jointCol, eyeCol) {
+  if (!m || m.ghost) return;
+  const bm = own(matPhong(bodyCol, { shininess: 90, specular: 0x555555 }));
+  [m.head, m.torso, m.handF, m.handB, m.footF, m.footB].forEach(function (x) { if (x) x.material = bm; });
+  Object.keys(m.limbs || {}).forEach(function (k) { m.limbs[k].material = bm; });
+  if (jointCol) { const jm = own(matGlow(jointCol)); Object.keys(m.bands || {}).forEach(function (k) { m.bands[k].material = jm; }); }
+  if (eyeCol && m.eyes) { const em = own(matGlow(eyeCol)); m.eyes.forEach(function (e) { e.material = em; }); }
+}
+function v6AddAccessory(m, kind) {
+  const body = m.body;
+  if (kind === "obsidian") {
+    const spikes = [];
+    [[-3, 1], [2, -1], [6, 1]].forEach(function (p, i) { const s = new THREE.Mesh(GEO.cone4, own(matPhong(i % 2 ? "#2a1f33" : "#0d0a12", { shininess: 160 }))); s.scale.set(3, 9 + i * 2, 3); s.position.set(p[0] - 6, 34 + i, p[1] * 7); s.rotation.z = 0.4 * p[1]; body.add(s); spikes.push(s); });
+    const a = glowSprite("#22d3ee", 1.6, 0.35); a.position.set(0, 1.0, 0.6); m.root.add(a);
+    const b = glowSprite("#ff6b1a", 1.6, 0.35); b.position.set(0, 1.0, -0.6); m.root.add(b);
+  } else if (kind === "astral") {
+    const crown = new THREE.Group(); m.headG.add(crown);
+    for (let i = 0; i < 5; i++) { const p = new THREE.Mesh(GEO.cone4, own(matGlow(i % 2 ? "#fff3a1" : "#c4b5fd"))); const a = -0.9 + i * 0.45; p.scale.set(1.8, 7 + (i === 2 ? 4 : 0), 1.8); p.position.set(Math.sin(a) * 9, 12 + Math.cos(a) * 1.5, Math.cos(a) * 0.2); p.rotation.z = -a; crown.add(p); }
+    const stars = [0, 1, 2].map(function (i) { const s = new THREE.Mesh(GEO.octa, own(matGlow(["#fff3a1", "#74f9ff", "#ff79c6"][i]))); s.scale.setScalar(2.2); m.root.add(s); return s; });
+    m.v6Orbit = stars;
+  } else if (kind === "custom:" ) {}
+}
+const _buildStickman_v6 = buildStickman;
+buildStickman = function (ch, opts) {
+  const m = _buildStickman_v6(ch, opts);
+  try {
+    if (!m.ghost && ch) {
+      if (ch.id === "shotgun" && !m.skin) v6TintBody(m, "#7a1428", "#111116", "#ff8fa3");
+      else if (ch.id === "obsidianwarrior" && !m.skin) { v6TintBody(m, "#15111c", "#22d3ee", "#ff8a3d"); v6AddAccessory(m, "obsidian");
+        if (m.bands) { ["sh2", "el2", "hp2", "kn2"].forEach(function (k) { if (m.bands[k]) m.bands[k].material = own(matGlow("#ff6b1a")); }); } }
+      else if (ch.id === "astralsovereign" && !m.skin) { v6TintBody(m, "#3b2f8f", "#fff3a1", "#74f9ff"); v6AddAccessory(m, "astral"); }
+      if (ch.custom) { v6TintBody(m, ch.color, ch.custom.joint || lighten(ch.color, 0.4), lighten(ch.custom.joint || ch.color, 0.3)); }
+      if (typeof v6ApplyCosmetics === "function") v6ApplyCosmetics(m, ch);
+    }
+  } catch (e) { console.error("v6 model hook", e); }
+  return m;
+};
+
+// ---------- SHOTGUN ----------
+function shotgunPellets(f, world, baseDmg, chargeMult, spreadRad) {
+  const h = handPos(f), sup = f.sup > 0.5;
+  const n = sup ? 7 : 6;
+  for (let i = 0; i < n; i++) {
+    const off = (i - (n - 1) / 2) / ((n - 1) / 2);
+    const a = f.yaw + off * 0.26 + (Math.random() - 0.5) * 0.05 + (Math.random() - 0.5) * (spreadRad || 0) * 0.5;
+    const sp = 21 + Math.random() * 2, vy = (Math.random() - 0.5) * 1.2;
+    world.fx.push(fxBase3(f, "proj", { kind: "spark", x: h.x, y: h.y, z: h.z, vx: Math.cos(a) * sp, vy: vy, vz: -Math.sin(a) * sp, g: 0,
+      size: 1.25, life: 0.34, col: "#ffb347", dmg: baseDmg * 0.46 * (chargeMult || 1) }));
+  }
+  burst3(world, h.x + f.fwd.x * 0.6, h.y, h.z + f.fwd.z * 0.6, 12, { col: "#ffd32a", spd: 5, life: 0.22 });
+  burst3(world, h.x, h.y - 0.2, h.z, 5, { col: "#999999", spd: 1.5, life: 0.5 });
+  shake3(world, 0.18); playSFX("attack", "shoot");
+}
+function startRedlineCharge(f, world) {
+  f.redline = { t: 0 };
+  world.fx.push({ type: "ring", x: f.pos.x, y: f.pos.y + 0.05, z: f.pos.z, r: 2.4, t: 0, life: 0.5, col: "#ff2e2e" });
+}
+function fireRedline(f, world) {
+  const sup = f.sup > 0.5;
+  const buff = (f.dmgBuffT > 0 ? 1.35 : 1) * (f.weakenT > 0 ? 0.72 : 1);
+  const dmg = GAME_DATA.attackDamage * f.ch.stats.dmg * 4.2 * buff * (sup ? 1.2 : 1);
+  const h = handPos(f);
+  const beam = fxBase3(f, "beam", { x: h.x, y: h.y, z: h.z, len: 13, w: 1.25, life: 0.42, col: "#ff1f3d", dmg: dmg, extraKb: 30, knockUp: 7 });
+  world.fx.push(beam);
+  for (let i = -2; i <= 2; i++) { if (!i) continue; const a = f.yaw + i * 0.12; world.fx.push(fxBase3(f, "proj", { kind: "spark", x: h.x, y: h.y, z: h.z, vx: Math.cos(a) * 24, vy: 0, vz: -Math.sin(a) * 24, size: 1.6, life: 0.4, col: "#ff4757", dmg: dmg * 0.18 })); }
+  world.fx.push(fxBase3(f, "boom", { x: h.x + f.fwd.x * 1.2, y: h.y, z: h.z + f.fwd.z * 1.2, r: 1.8, life: 0.4, col: "#ff2e2e", dmg: 0 }));
+  burst3(world, h.x + f.fwd.x, h.y, h.z + f.fwd.z, 40, { col: "#ff2e2e", spd: 12, life: 0.5, big: true });
+  // slight backward recoil on the user
+  f.kx = -f.fwd.x * 9; f.kz = -f.fwd.z * 9;
+  world.flash = Math.max(world.flash, 0.35); world.flashCol = "#ff2e2e";
+  shake3(world, 0.8); playSFX("ultBlast");
+  f.redline = null;
+}
+
+// ---------- OBSIDIAN WARRIOR (balanced boss kit) ----------
+const OBS_WATER = "#22d3ee", OBS_LAVA = "#ff6b1a";
+function obsWaterBall(world, owner, x, y, z, a, dmg, sp) {
+  world.fx.push({ type: "proj", owner: owner, team: owner.team, kind: "orb", x: x, y: y, z: z, vx: Math.cos(a) * (sp || 16), vy: 0, vz: -Math.sin(a) * (sp || 16), g: 0, size: 1.35, t: 0, life: 1.5, col: OBS_WATER, dmg: dmg, hitEvery: 9, lastHit: {} });
+}
+function obsGeyser(world, owner, x, z, dmg, delay, col) {
+  const gy = groundAt(world, x, z, 4);
+  const ring = new THREE.Mesh(GEO.ring, own(addMat(col || OBS_WATER, 0.85))); ring.rotation.x = -Math.PI / 2; ring.scale.setScalar(2.0); ring.position.set(x, gy + 0.07, z);
+  if (world.fxGroup && world.fxGroup.parent) world.fxGroup.parent.add(ring);
+  later3(world, delay == null ? 0.75 : delay, function () {
+    if (ring.parent) ring.parent.remove(ring);
+    world.fx.push({ type: "pillar", owner: owner, team: owner.team, x: x, z: z, t: 0, life: 0.7, col: col || OBS_WATER, water: (col || OBS_WATER) === OBS_WATER, fire: (col || OBS_WATER) !== OBS_WATER, big: true, dmg: dmg, knockUp: 13, hitEvery: 0.5, lastHit: {} });
+    burst3(world, x, gy + 1, z, 24, { col: col || OBS_WATER, dir: [0, 6, 0], spread: 0.5, spd: 5, life: 0.6, big: true });
+    shake3(world, 0.3);
+  });
+}
+function obsLavaZone(world, owner, x, z, r, dur, dmg, delay) {
+  const gy = groundAt(world, x, z, 4);
+  const disc = new THREE.Mesh(GEO.disc, own(addMat(OBS_LAVA, 0.35))); disc.rotation.x = -Math.PI / 2; disc.scale.setScalar(r); disc.position.set(x, gy + 0.06, z);
+  if (world.fxGroup && world.fxGroup.parent) world.fxGroup.parent.add(disc);
+  later3(world, delay || 0, function () {
+    disc.material.opacity = 0.8;
+    world.fx.push({ type: "puddle", owner: owner, team: owner.team, x: x, y: gy, z: z, w: r * 2, t: 0, life: dur, col: OBS_LAVA, dmg: dmg, hitEvery: 0.5, lastHit: {}, lava: true });
+    later3(world, dur, function () { if (disc.parent) disc.parent.remove(disc); });
+  });
+}
+function obsLavaSpit(world, owner, x, y, z, tx, tz, dmg) {
+  const dx = tx - x, dz = tz - z, d = Math.hypot(dx, dz) || 1, T = Math.max(0.45, Math.min(1.1, d / 12));
+  world.fx.push({ type: "proj", owner: owner, team: owner.team, kind: "meteor", x: x, y: y, z: z, vx: dx / T, vy: 0.5 * 18 * T, vz: dz / T, g: 18, size: 1.3, t: 0, life: T + 0.6, col: OBS_LAVA, dmg: dmg, boom: false, hitEvery: 9, lastHit: {} });
+  later3(world, T, function () { obsLavaZone(world, owner, tx, tz, 1.9, 5.0, dmg * 0.45, 0); });
+}
+function obsidianBasic(f, world, baseDmg, chargeMult) {
+  const e = nearestEnemy(f, world.fighters || []), h = handPos(f);
+  f.obsCount = (f.obsCount || 0) + 1;
+  const n = f.obsCount;
+  if (n % 4 === 0) {
+    // every 4th attack: Lava Spit (lobbed) that leaves a molten zone
+    let tx = f.pos.x + f.fwd.x * 7, tz = f.pos.z + f.fwd.z * 7;
+    if (e) { tx = e.pos.x; tz = e.pos.z; faceToward(f, tx, tz); }
+    obsLavaSpit(world, f, h.x, h.y, h.z, tx, tz, baseDmg * 1.25 * (chargeMult || 1));
+    v6FloatText(world, f.pos.x, f.pos.y + 3, f.pos.z, "LAVA SPIT!", OBS_LAVA);
+    return;
+  }
+  if (n % 2 === 0 && e && Math.hypot(e.pos.x - f.pos.x, e.pos.z - f.pos.z) < 11) {
+    // Water Geyser under the enemy: knock-up
+    obsGeyser(world, f, e.pos.x, e.pos.z, baseDmg * 1.05, 0.6);
+    return;
+  }
+  // Water Balls
+  const sup = f.sup > 0.5, cnt = sup ? 3 : 2;
+  for (let i = 0; i < cnt; i++) { const a = f.yaw + (i - (cnt - 1) / 2) * 0.14; obsWaterBall(world, f, h.x, h.y, h.z, a, baseDmg * 0.8 * (chargeMult || 1), 17); }
+  // Lava Trail while moving (balanced: small puddles behind)
+  if (f.moving) obsLavaZone(world, f, f.pos.x - f.fwd.x * 0.8, f.pos.z - f.fwd.z * 0.8, 1.0, 2.2, baseDmg * 0.25, 0.1);
+}
+
+// ---------- dispatch basics & ults ----------
+const _spawnSpecialBasic3_v6 = spawnSpecialBasic3;
+spawnSpecialBasic3 = function (f, world, chargeMult, spreadRad, spdMult) {
+  const id = f.ch.id;
+  if (id === "shotgun" || id === "obsidianwarrior" || id === "astralsovereign" || f.ch.custom) {
+    const sup = f.sup > 0.5;
+    const buff = (f.dmgBuffT > 0 ? 1.35 : 1) * (f.weakenT > 0 ? 0.72 : 1);
+    const baseDmg = GAME_DATA.attackDamage * f.ch.stats.dmg * (sup ? GAME_DATA.superDamageBonus : 1) * buff;
+    if (id === "shotgun") { shotgunPellets(f, world, baseDmg, chargeMult, spreadRad); return true; }
+    if (id === "obsidianwarrior") { obsidianBasic(f, world, baseDmg, chargeMult); return true; }
+    if (id === "astralsovereign") {
+      const h = handPos(f), n = sup ? 3 : 1;
+      for (let i = 0; i < n; i++) { const a = f.yaw + (i - (n - 1) / 2) * 0.12 + (Math.random() - 0.5) * (spreadRad || 0); world.fx.push(fxBase3(f, "proj", { kind: "star", x: h.x, y: h.y, z: h.z, vx: Math.cos(a) * 19 * (spdMult || 1), vy: 0, vz: -Math.sin(a) * 19 * (spdMult || 1), size: 1.6, life: 1.4 * 1.1, col: "#c4b5fd", dmg: baseDmg * (chargeMult || 1) * (sup ? 0.8 : 1.05), spin: 12 })); }
+      return true;
+    }
+    if (f.ch.custom && typeof customBasic3 === "function") return customBasic3(f, world, baseDmg, chargeMult, spreadRad, spdMult);
+  }
+  return _spawnSpecialBasic3_v6(f, world, chargeMult, spreadRad, spdMult);
+};
+
+const _runSpecialUlt3_v6 = runSpecialUlt3;
+runSpecialUlt3 = function (f, world) {
+  const id = f.ch.id;
+  const buff = f.dmgBuffT > 0 ? 1.35 : 1;
+  const baseDmg = GAME_DATA.attackDamage * f.ch.stats.dmg * 2.12 * buff;
+  if (id === "shotgun") {
+    // Redline Blast: the charge already glowed during the Ultimate wind-up; fire the crimson blast now
+    const e = nearestEnemy(f, world.fighters || []); if (e) faceToward(f, e.pos.x, e.pos.z);
+    fireRedline(f, world);
+    return true;
+  }
+  if (id === "obsidianwarrior") {
+    const e = nearestEnemy(f, world.fighters || []); if (e) faceToward(f, e.pos.x, e.pos.z);
+    const cx = e ? e.pos.x : f.pos.x + f.fwd.x * 6, cz = e ? e.pos.z : f.pos.z + f.fwd.z * 6;
+    for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; obsGeyser(world, f, cx + Math.cos(a) * 2.6, cz + Math.sin(a) * 2.6, baseDmg * 0.55, 0.35 + i * 0.12, i % 2 ? OBS_LAVA : OBS_WATER); }
+    obsGeyser(world, f, cx, cz, baseDmg * 0.8, 0.3, OBS_WATER);
+    for (let i = 0; i < 4; i++) later3(world, 0.3 + i * 0.15, function () { const a = i / 4 * Math.PI * 2 + 0.4; obsLavaZone(world, f, cx + Math.cos(a) * 4.2, cz + Math.sin(a) * 4.2, 1.8, 4.5, baseDmg * 0.22, 0); });
+    world.fx.push(fxBase3(f, "boom", { x: cx, y: 1, z: cz, r: 4.5, life: 0.6, col: "#a855f7", dmg: baseDmg * 0.6 }));
+    shake3(world, 0.7);
+    return true;
+  }
+  if (id === "astralsovereign") {
+    const e = nearestEnemy(f, world.fighters || []); if (e) faceToward(f, e.pos.x, e.pos.z);
+    world.fx.push(fxBase3(f, "orbit", { n: 8, r: 2.6, dur: 0.8, launch: true, kind: "star", dmg: baseDmg * 0.25, hitEvery: 0.25, lastHit: {} }));
+    later3(world, 0.8, function () { const tx = e ? e.pos.x : f.pos.x + f.fwd.x * 6, tz = e ? e.pos.z : f.pos.z + f.fwd.z * 6;
+      world.fx.push(fxBase3(f, "pillar", { x: tx, z: tz, life: 0.9, big: true, col: "#c4b5fd", dmg: baseDmg * 0.9, hitEvery: 0.3, lastHit: {} }));
+      world.fx.push(fxBase3(f, "boom", { x: tx, y: 1, z: tz, r: 4.2, life: 0.6, col: "#fff3a1", dmg: baseDmg * 0.6, nova: true })); });
+    return true;
+  }
+  if (f.ch.custom && typeof customUlt3 === "function") return customUlt3(f, world, baseDmg);
+  return _runSpecialUlt3_v6(f, world);
+};
+
+// Redline charge glow: during the Ultimate wind-up the shotgun barrel turns bright red
+const _updateFighterFX3_v6 = updateFighterFX3;
+updateFighterFX3 = function (f, world, dt, superHold) {
+  _updateFighterFX3_v6(f, world, dt, superHold);
+  try {
+    const m = f.model;
+    if (f.ch && f.ch.id === "shotgun" && m) {
+      const charging = f.ultT >= 0 && f.ultT < GAME_DATA.attackAt + 0.05;
+      [m.wBasic, m.wSuper].forEach(function (w) { if (w && w.userData && w.userData.muzzleGlow) { w.userData.muzzleGlow.material.opacity = charging ? 0.6 + 0.4 * Math.sin(f.ultT * 40) : (f.sup > 0.5 ? 0.8 : 0.35); w.userData.muzzleGlow.scale.setScalar(charging ? 22 + f.ultT * 30 : (f.sup > 0.5 ? 22 : 10)); } });
+      if (charging && Math.random() < 0.8) { const h = handPos(f); burst3(world, h.x + f.fwd.x * 0.8, h.y, h.z + f.fwd.z * 0.8, 2, { col: Math.random() < 0.5 ? "#ff2e2e" : "#ff9f1a", spd: 3, life: 0.3 }); }
+    }
+    if (m && m.v6Orbit) { const t = world.time || 0; m.v6Orbit.forEach(function (s, i) { const a = t * 1.8 + i * 2.09; s.position.set(Math.cos(a) * 1.1, 1.2 + Math.sin(t * 2 + i) * 0.3, Math.sin(a) * 1.1); s.rotation.y = t * 3; }); }
+    if (m && m.v6CosUpdate) m.v6CosUpdate(world.time || 0);
+  } catch (e) {}
+};
+
+// ===== progress3d.js =====
+// ============================================================
+//  v6 PROGRESSION & ACCOUNT: Gems, Keys, Starter pick, Tasks,
+//  Daily Spin, Rebirth cosmetics, Sandbox, Save Export/Import
+// ============================================================
+const ACC_KEY = "su3d_account_v6";
+const STARTERS = ["sword", "bow", "staff"];
+const BASE_UNLOCKS = ["sword", "bow", "staff", "dagger", "spear"];
+
+function defaultAcc() {
+  return { v: 6, name: "Player", avatar: "🥷", gems: 0, keys: 1, skillPts: 0, roguePts: 0,
+    kills: 0, wins: 0, losses: 0, matches: 0, streak: 0, bestStreak: 0,
+    starter: null, legacy: false, unlocked: [], tasks: {}, claimed: [],
+    spinAt: 0, spinCount: 0, astralWon: false, obsidianBeaten: false, forestClears: 0, dndPlayed: 0, rogueDone: 0,
+    rebirths: 0, cosmetics: [], cosEquip: null, rainbowOwned: false, rainbowEquip: false,
+    customUnits: [], skills: {}, rogueSkills: {}, sandbox: false };
+}
+let ACC = defaultAcc();
+let ACC_EXISTED = false;
+function loadAcc() {
+  const d = defaultAcc();
+  try {
+    const raw = localStorage.getItem(ACC_KEY);
+    if (raw) { const p = JSON.parse(raw); if (p && typeof p === "object") { ACC_EXISTED = true; Object.keys(d).forEach(function (k) { if (p[k] !== undefined) d[k] = p[k]; }); } }
+  } catch (e) {}
+  ["unlocked", "claimed", "cosmetics", "customUnits"].forEach(function (k) { if (!Array.isArray(d[k])) d[k] = []; });
+  ["tasks", "skills", "rogueSkills"].forEach(function (k) { if (!d[k] || typeof d[k] !== "object") d[k] = {}; });
+  return d;
+}
+function saveAcc() { try { localStorage.setItem(ACC_KEY, JSON.stringify(ACC)); } catch (e) {} updateV6Displays(); }
+ACC = loadAcc();
+
+// Backward compatible: players who already played v5 keep all their old fighters
+function v6DetectLegacy() {
+  if (ACC.starter) return;
+  let legacy = false;
+  try {
+    if ((PROG.coins || 0) > 0 || (PROG.ownedSkins || []).length || (PROG.hiddenTokens || 0) > 0) legacy = true;
+    if (PROG.dungeonClears && (PROG.dungeonClears.easy + PROG.dungeonClears.medium + PROG.dungeonClears.hard) > 0) legacy = true;
+    if (localStorage.getItem("su3d_god_unlock") === "1") legacy = true;
+    if (typeof MM_DATA !== "undefined" && ((MM_DATA.wins || 0) + (MM_DATA.losses || 0) > 0 || MM_DATA.trophies > 0)) legacy = true;
+  } catch (e) {}
+  if (legacy) { ACC.legacy = true; ACC.starter = "legacy"; ACC.gems += 60; saveAcc(); }
+}
+v6DetectLegacy();
+
+function isUnitUnlockedV6(ch) {
+  if (!ch) return true;
+  if (ACC.sandbox) return true;
+  if (ch.custom) return true;
+  if (ACC.unlocked.indexOf(ch.id) >= 0) return true;
+  if (ch.id === "godduality") return isGodUnlocked();
+  if (ch.id === "obsidianwarrior") return !!ACC.obsidianBeaten;
+  if (ch.id === "astralsovereign") return !!ACC.astralWon;
+  if (ch.locked) return false;
+  if (ACC.legacy) return true;
+  if (!ACC.starter) return BASE_UNLOCKS.indexOf(ch.id) >= 0;
+  return BASE_UNLOCKS.indexOf(ch.id) >= 0;
+}
+// replace the v5 lock check (God stays dungeon-locked; new units use the account)
+isCharUnlocked = function (ch) { try { return isUnitUnlockedV6(ch); } catch (e) { return !(ch && ch.locked); } };
+function v6LockText(ch) {
+  if (!ch) return "";
+  if (ch.id === "godduality") return "Beat Dungeon Mode to unlock";
+  if (ch.lockText) return ch.lockText;
+  const t = TASKS.filter(function (x) { return x.unit === ch.id; })[0];
+  return "🔒 " + (gemCostFor(ch)) + " 💎" + (t ? " or: " + t.text : "");
+}
+function gemCostFor(ch) {
+  if (!ch) return 50;
+  if (ch.id === "astralsovereign") return 9999;
+  if (ch.group === "special") return 150;
+  if (ch.group === "block") return 70;
+  return 50;
+}
+function unlockUnitV6(id) { if (ACC.unlocked.indexOf(id) < 0) ACC.unlocked.push(id); saveAcc(); }
+
+// ---------- currencies ----------
+function addGems(n) { ACC.gems = Math.max(0, ACC.gems + Math.round(n || 0)); saveAcc(); }
+function addKeys(n) { ACC.keys = Math.max(0, ACC.keys + Math.round(n || 0)); saveAcc(); }
+function addSkillPts(n) { ACC.skillPts = Math.max(0, ACC.skillPts + Math.round(n || 0)); saveAcc(); }
+function updateV6Displays() {
+  try {
+    document.querySelectorAll(".gem-val").forEach(function (el) { el.textContent = String(ACC.gems || 0); });
+    document.querySelectorAll(".key-val").forEach(function (el) { el.textContent = String(ACC.keys || 0); });
+    document.querySelectorAll(".sp-val").forEach(function (el) { el.textContent = String(ACC.skillPts || 0); });
+    const bar = v6El("v6-topbar"); if (bar) bar.innerHTML = v6TopbarHtml();
+  } catch (e) {}
+}
+function rebirthBadge() { return ACC.rebirths > 0 ? ' <span class="rb-badge" title="Rebirth ' + ACC.rebirths + '">♻️R' + ACC.rebirths + "</span>" : ""; }
+function v6TopbarHtml() {
+  return '<button class="v6-acc-btn" id="v6-acc-open" type="button">' + ACC.avatar + " " + v6Esc(ACC.name) + rebirthBadge() + '</button>' +
+    '<span>💎 <b class="gem-val">' + ACC.gems + '</b></span><span>🪙 <b class="coin-val">' + (PROG.coins || 0) + '</b></span><span>🔑 <b class="key-val">' + ACC.keys + '</b></span><span>✨ <b class="sp-val">' + ACC.skillPts + "</b></span>";
+}
+
+// ---------- tasks ----------
+const TASKS = [
+  { id: "kills25", text: "Get 25 Kills", stat: "kills", goal: 25, unit: "axe" },
+  { id: "wins10", text: "Win 10 Matches", stat: "wins", goal: 10, unit: "katana" },
+  { id: "streak5", text: "Reach a 5-Win Streak", stat: "bestStreak", goal: 5, unit: "speedy" },
+  { id: "forest", text: "Clear the Forest Dungeon", stat: "forestClears", goal: 1, unit: "bow" },
+  { id: "obsidian", text: "Defeat the Obsidian Boss", stat: "obsidianBeaten", goal: 1, unit: "obsidianwarrior" },
+  { id: "dnd3", text: "Play 3 Dodge-n-Dash Matches", stat: "dndPlayed", goal: 3, unit: "splodey" },
+  { id: "rogue1", text: "Complete a Roguelike Run", stat: "rogueDone", goal: 1, unit: "gravitron" },
+  { id: "kills60", text: "Get 60 Kills", stat: "kills", goal: 60, unit: "scythe" },
+  { id: "matches20", text: "Play 20 Matches", stat: "matches", goal: 20, unit: "hammer" },
+  { id: "wins25", text: "Win 25 Matches", stat: "wins", goal: 25, unit: "grower" }
+];
+function taskValue(t) { const v = ACC[t.stat]; return typeof v === "boolean" ? (v ? 1 : 0) : (Number(v) || 0); }
+function taskDone(t) { return taskValue(t) >= t.goal; }
+function claimTask(id) {
+  const t = TASKS.filter(function (x) { return x.id === id; })[0]; if (!t || !taskDone(t) || ACC.claimed.indexOf(id) >= 0) return false;
+  ACC.claimed.push(id);
+  const ch = CHAR_BY_ID[t.unit];
+  if (ch && !isUnitUnlockedV6(ch)) { ACC.unlocked.push(ch.id); v6Toast("🎉 Unlocked <b>" + v6Esc(ch.name) + "</b>!", "#2ed573"); }
+  else { ACC.gems += 25; v6Toast("✅ Task claimed! +25 💎", "#2ed573"); }
+  saveAcc(); playSFX("unlock"); return true;
+}
+function buyUnitGems(id) {
+  const ch = CHAR_BY_ID[id]; if (!ch || isUnitUnlockedV6(ch)) return false;
+  if (ch.id === "godduality" || ch.id === "astralsovereign") return false;
+  const cost = gemCostFor(ch); if (ACC.gems < cost) { v6Toast("Not enough Gems! Need " + cost + " 💎", "#ff4757"); return false; }
+  ACC.gems -= cost; ACC.unlocked.push(id); saveAcc(); playSFX("unlock"); v6Toast("🎉 Unlocked <b>" + v6Esc(ch.name) + "</b>!", "#2ed573"); return true;
+}
+
+// ---------- match rewards ----------
+// info: { mode, win (bool|null), kills, bonus:{gems,coins} }
+function recordMatchV6(info) {
+  info = info || {};
+  const kills = Math.max(0, Math.round(info.kills || 0));
+  const win = info.win;
+  ACC.matches++; ACC.kills += kills;
+  if (win === true) { ACC.wins++; ACC.streak++; ACC.bestStreak = Math.max(ACC.bestStreak, ACC.streak); }
+  else if (win === false) { ACC.losses++; ACC.streak = 0; }
+  if (info.mode === "dnd") ACC.dndPlayed++;
+  let gems = 4 + Math.min(6, kills) + (win ? 6 : 0) + ((info.bonus && info.bonus.gems) || 0);
+  let coins = 5 + kills * 2 + (win ? 10 : 0) + ((info.bonus && info.bonus.coins) || 0);
+  const sp = 1 + (win ? 1 : 0);
+  ACC.gems += gems; ACC.skillPts += sp;
+  if (ACC.matches % 3 === 0) { ACC.keys++; }
+  if (info.noCoins) coins = 0; else addCoins(coins);
+  if (ACC.streak >= 100 && !ACC.rainbowOwned) unlockRainbowFire();
+  saveAcc();
+  return { gems: gems, coins: coins, sp: sp };
+}
+function rewardLineHtml(r) {
+  if (!r) return "";
+  return '<div class="v6-reward">+' + r.gems + ' 💎 Gems' + (r.coins ? ' · +' + r.coins + ' 🪙' : '') + ' · +' + r.sp + ' ✨ Skill Pts &nbsp;|&nbsp; W ' + ACC.wins + ' - L ' + ACC.losses + streakBadgeHtml(ACC.streak) + '</div>';
+}
+function appendReward(r) { const sub = v6El("r-sub"); if (sub && r) sub.insertAdjacentHTML("beforeend", rewardLineHtml(r)); }
+
+function p1Kills() { return MATCH.fighters.filter(function (f) { return f.team === 0; }).reduce(function (a, f) { return a + (f.kos || 0); }, 0); }
+
+// ---------- starter selection ----------
+function chooseStarter(id) {
+  if (STARTERS.indexOf(id) < 0) return false;
+  ACC.starter = id; BASE_UNLOCKS.forEach(function (u) { if (ACC.unlocked.indexOf(u) < 0) ACC.unlocked.push(u); });
+  ACC.gems += 30; saveAcc();
+  const el = v6El("v6-starter"); if (el) el.style.display = "none";
+  playSFX("unlock"); v6Toast("Welcome! You unlocked your starter + base fighters. +30 💎", "#2ed573", 3500);
+  return true;
+}
+function maybeShowStarter() {
+  if (ACC.starter) return;
+  const tut = v6El("tutorial");
+  if (tut && tut.style.display !== "none") {
+    // wait until the first-visit tutorial is closed so the starter picker is clickable
+    if (!maybeShowStarter._iv) maybeShowStarter._iv = setInterval(function () { const t = v6El("tutorial"); if (!t || t.style.display === "none") { clearInterval(maybeShowStarter._iv); maybeShowStarter._iv = null; maybeShowStarter(); } }, 400);
+    return;
+  }
+  const el = v6El("v6-starter"); if (el) el.style.display = "flex";
+}
+
+// ---------- Daily Spin ----------
+const SPIN_PRIZES = [
+  { t: "coins", n: 50, label: "50 🪙", col: "#f1c40f", w: 22 },
+  { t: "gems", n: 10, label: "10 💎", col: "#00b4d8", w: 18 },
+  { t: "coins", n: 120, label: "120 🪙", col: "#e1a800", w: 14 },
+  { t: "key", n: 1, label: "1 🔑", col: "#95a5a6", w: 10 },
+  { t: "sp", n: 3, label: "3 ✨", col: "#9b59b6", w: 12 },
+  { t: "gems", n: 30, label: "30 💎", col: "#0077b6", w: 9 },
+  { t: "coins", n: 250, label: "250 🪙", col: "#d4ac0d", w: 8 },
+  { t: "jackpot", n: 1, label: "★ RARE ★", col: "#ff2e93", w: 1.5 },
+  { t: "key", n: 2, label: "2 🔑", col: "#7f8c8d", w: 5.5 }
+];
+const SPIN = { angle: 0, spinning: false };
+function spinFreeReady(now) { return (now || Date.now()) - (ACC.spinAt || 0) >= 24 * 3600 * 1000; }
+function pickSpinPrize(rnd) {
+  const tot = SPIN_PRIZES.reduce(function (a, p) { return a + p.w; }, 0);
+  let r = (rnd == null ? Math.random() : rnd) * tot;
+  for (let i = 0; i < SPIN_PRIZES.length; i++) { r -= SPIN_PRIZES[i].w; if (r < 0) return i; }
+  return 0;
+}
+function doDailySpin(useKey, rnd) {
+  if (SPIN.spinning) return null;
+  if (useKey) { if (ACC.keys < 1) { v6Toast("No Keys! Finish matches to earn 🔑", "#ff4757"); return null; } ACC.keys--; }
+  else { if (!spinFreeReady()) { v6Toast("Free spin not ready — use a 🔑 Key!", "#ff4757"); return null; } ACC.spinAt = Date.now(); }
+  ACC.spinCount++;
+  const idx = pickSpinPrize(rnd), p = SPIN_PRIZES[idx];
+  saveAcc();
+  return { idx: idx, prize: p };
+}
+function grantSpinPrize(p) {
+  let msg = "";
+  if (p.t === "coins") { addCoins(p.n); msg = "+" + p.n + " 🪙 Coins!"; }
+  else if (p.t === "gems") { addGems(p.n); msg = "+" + p.n + " 💎 Gems!"; }
+  else if (p.t === "key") { addKeys(p.n); msg = "+" + p.n + " 🔑 Key!"; }
+  else if (p.t === "sp") { addSkillPts(p.n); msg = "+" + p.n + " ✨ Skill Points!"; }
+  else if (p.t === "jackpot") {
+    if (!ACC.astralWon) { ACC.astralWon = true; msg = "🌟 SUPER RARE JACKPOT! ASTRAL SOVEREIGN UNLOCKED!"; }
+    else { addGems(150); addCoins(500); msg = "🌟 JACKPOT! +150 💎 +500 🪙"; }
+    playSFX("unlock");
+  }
+  saveAcc(); return msg;
+}
+
+// ---------- Rebirth ----------
+const REBIRTH_COS = [
+  { n: 1, id: "halo", name: "Golden Halo", icon: "😇" },
+  { n: 2, id: "wings", name: "Celestial Wings", icon: "🪽" },
+  { n: 3, id: "galaxy", name: "Galaxy Aura", icon: "🌌" },
+  { n: 5, id: "crown", name: "Divine Crown", icon: "👑" },
+  { n: 10, id: "eternal", name: "Eternal Flame Flex", icon: "🔥" }
+];
+function rebirthEligible() { return countUnlockedUnits() >= 10 || (typeof MM_DATA !== "undefined" && MM_DATA.trophies >= 500) || ACC.wins >= 15; }
+function countUnlockedUnits() { return CHARACTERS.filter(function (c) { const s = ACC.sandbox; ACC.sandbox = false; const ok = isUnitUnlockedV6(c); ACC.sandbox = s; return ok; }).length; }
+function doRebirth() {
+  if (!rebirthEligible()) return false;
+  ACC.rebirths++;
+  ACC.unlocked = BASE_UNLOCKS.slice(); ACC.claimed = []; ACC.gems = 50;
+  REBIRTH_COS.forEach(function (c) { if (ACC.rebirths >= c.n && ACC.cosmetics.indexOf(c.id) < 0) ACC.cosmetics.push(c.id); });
+  if (ACC.rebirths >= 2) ACC.astralWon = true;
+  ACC.skillPts += 5 * ACC.rebirths;
+  saveAcc(); playSFX("unlock");
+  return true;
+}
+
+// ---------- Rainbow Fire (100 winstreak) ----------
+function unlockRainbowFire() {
+  ACC.rainbowOwned = true; ACC.rainbowEquip = true;
+  v6Toast("🌈🔥 100 WIN STREAK! RAINBOW FIRE unlocked!", "#ff79c6", 5000);
+  saveAcc();
+}
+
+// ---------- cosmetics on models (rebirth flex + rainbow fire) ----------
+function v6ApplyCosmetics(m, ch) {
+  const isGod = ch && ch.id === "godduality";
+  if (ACC.rainbowEquip && ACC.rainbowOwned) {
+    const flames = [];
+    for (let i = 0; i < 8; i++) { const f = new THREE.Mesh(GEO.cone, own(addMat("#ff0000", 0.45))); f.userData.a = i / 8 * Math.PI * 2; m.root.add(f); flames.push(f); }
+    const gl = glowSprite("#ff79c6", 3.4, 0.5); gl.position.y = 1.1; m.root.add(gl);
+    m.v6Rainbow = { flames: flames, gl: gl };
+  }
+  const cos = ACC.cosEquip;
+  if (cos && ACC.cosmetics.indexOf(cos) >= 0) {
+    if (cos === "halo" || cos === "eternal") { const h = new THREE.Mesh(GEO.torus, own(matGlow(cos === "halo" ? "#ffd32a" : "#ff6b1a"))); h.scale.set(12, 12, 12); h.rotation.x = Math.PI / 2; h.position.y = 17; m.headG.add(h); }
+    if (cos === "crown") { for (let i = 0; i < 5; i++) { const p = new THREE.Mesh(GEO.cone4, own(matGlow("#ffe66d"))); const a = -0.8 + i * 0.4; p.scale.set(1.8, 7, 1.8); p.position.set(Math.sin(a) * 8.5, 13, 0); p.rotation.z = -a; m.headG.add(p); } }
+    if (cos === "wings") { [-1, 1].forEach(function (s) { const w = new THREE.Mesh(GEO.cone, own(addMat("#eaf6ff", 0.75))); w.scale.set(5, 26, 1.5); w.position.set(-7, 32, s * 8); w.rotation.set(s * 0.9, 0, 0.9); m.body.add(w); }); }
+    if (cos === "galaxy" || cos === "eternal") { const g = glowSprite(cos === "galaxy" ? "#7d5fff" : "#ff4757", 4.2, 0.55); g.position.y = 1.1; m.root.add(g); }
+  }
+  const prev = m.v6CosUpdate;
+  m.v6CosUpdate = function (t) {
+    if (prev) prev(t);
+    if (m.v6Rainbow) { m.v6Rainbow.flames.forEach(function (f, i) { const a = f.userData.a + t * 2.5; f.position.set(Math.cos(a) * 0.75, 0.5 + ((t * 1.5 + i * 0.3) % 1) * 1.4, Math.sin(a) * 0.75); f.scale.set(0.22, 0.9 + 0.3 * Math.sin(t * 9 + i), 0.22); f.material.color.setHSL((t * 0.35 + i / 8) % 1, 1, 0.55); }); m.v6Rainbow.gl.material.color.setHSL((t * 0.3) % 1, 1, 0.6); }
+  };
+}
+
+// ---------- Save export / import ----------
+function exportSaveCode() {
+  const data = { acc: ACC, prog: PROG, mm: typeof MM_DATA !== "undefined" ? MM_DATA : null, god: isGodUnlocked() };
+  const json = JSON.stringify(data);
+  try { return btoa(unescape(encodeURIComponent(json))); } catch (e) { return btoa(json); }
+}
+function importSaveCode(code) {
+  try {
+    let json; try { json = decodeURIComponent(escape(atob(String(code).trim()))); } catch (e) { json = atob(String(code).trim()); }
+    const d = JSON.parse(json); if (!d || !d.acc) return false;
+    localStorage.setItem(ACC_KEY, JSON.stringify(d.acc));
+    if (d.prog) localStorage.setItem(PROG_KEY, JSON.stringify(d.prog));
+    if (d.mm) localStorage.setItem(MM_KEY, JSON.stringify(d.mm));
+    if (d.god) localStorage.setItem(GOD_UNLOCK_KEY, "1");
+    ACC = loadAcc(); PROG = loadProg(); if (typeof loadMM === "function") MM_DATA = loadMM();
+    if (typeof registerSavedCustomUnits === "function") registerSavedCustomUnits();
+    saveAcc(); return true;
+  } catch (e) { return false; }
+}
+
+// ===== skills3d.js =====
+// ============================================================
+//  v6 SKILL TREES: per-unit 3-branch trees + Roguelike classes
+//  with 4 separate permanent Class Skill Trees
+// ============================================================
+const UNIT_TREE = [
+  { br: "power", name: "⚔️ Power", nodes: [
+    { n: "+10% Damage", d: "All attacks hit harder" }, { n: "+15% Knockback & Crits", d: "Launch enemies further; 15% chance of a critical hit" }, { n: "Longer Super Form", d: "Stay in Super Form +3s" }] },
+  { br: "mobility", name: "🛡️ Mobility / Defense", nodes: [
+    { n: "+10% HP", d: "More health" }, { n: "+8% Speed", d: "Move faster" }, { n: "Quick Dash", d: "Dash cooldown -30%" }] },
+  { br: "alt", name: "✨ Alt Ability / Effect", nodes: [
+    { n: "Element Hit", d: "Hits Burn, Frost or Shock enemies (depends on unit)" }, { n: "Shockwave Dash", d: "Dashing releases a damaging shockwave" }, { n: "Lifesteal Strike", d: "Heal 12% of damage dealt" }] }
+];
+const UNIT_MAX = 3;
+function unitSkills(id) { const s = ACC.skills[id] || (ACC.skills[id] = { power: 0, mobility: 0, alt: 0 }); ["power", "mobility", "alt"].forEach(function (k) { s[k] = Math.max(0, Math.min(UNIT_MAX, s[k] | 0)); }); return s; }
+function unitNodeCost(level) { return { sp: 2 + level * 2, gems: 10 + level * 15 }; } // cost to buy level+1
+function buyUnitSkill(id, br) {
+  const s = unitSkills(id), lv = s[br]; if (lv >= UNIT_MAX) return false;
+  const c = unitNodeCost(lv);
+  if (ACC.skillPts >= c.sp) ACC.skillPts -= c.sp; else if (ACC.gems >= c.gems) ACC.gems -= c.gems; else { v6Toast("Need " + c.sp + " ✨ or " + c.gems + " 💎", "#ff4757"); return false; }
+  s[br] = lv + 1; saveAcc(); playSFX("unlock"); return true;
+}
+function resetUnitSkills(id) {
+  const s = unitSkills(id); let refund = 0;
+  ["power", "mobility", "alt"].forEach(function (k) { for (let l = 0; l < s[k]; l++) refund += unitNodeCost(l).sp; s[k] = 0; });
+  ACC.skillPts += refund; saveAcc(); return refund;
+}
+function elementFor(ch) { const i = (ch && ch.index) || 0; return ["burn", "frost", "shock"][i % 3]; }
+
+// Apply unit tree to a freshly created fighter (only player-controlled fighters)
+function applyUnitSkills(f) {
+  if (!f || !f.ch || !(f.ctrl === "p1" || f.ctrl === "p2")) return;
+  const s = unitSkills(f.ch.id);
+  f.sk = { power: s.power, mobility: s.mobility, alt: s.alt, elem: elementFor(f.ch) };
+  if (s.power >= 1) f.skillDmg = (f.skillDmg || 1) * 1.10;
+  if (s.power >= 2) { f.skillKb = 1.15; f.skillCrit = 0.15; }
+  if (s.mobility >= 1) { f.maxHp = Math.round(f.maxHp * 1.10); f.hp = f.maxHp; }
+  if (s.mobility >= 2) f.skillSpd = 1.08;
+  f.superBonus = s.power >= 3 ? 3 : 0;
+}
+
+// ---------- Roguelike classes ----------
+const ROGUE_CLASSES = {
+  striker:  { name: "Striker", icon: "👊", units: ["unarmed", "dagger", "speedy", "willymask"], desc: "Fast melee combos" },
+  ranger:   { name: "Ranger", icon: "🏹", units: ["bow", "shuriken", "crossbow", "boomerang", "shotgun"], desc: "Ranged shots" },
+  arcane:   { name: "Arcane", icon: "🔮", units: ["staff", "orb", "grimoire", "scroll"], desc: "Magic blasts" },
+  vanguard: { name: "Vanguard", icon: "🛡️", units: ["shield", "hammer", "grower", "axe"], desc: "Tough tanks" }
+};
+const ROGUE_TREE = {
+  striker: [
+    { id: "vamp", name: "Vampiric Strikes", d: "Heal 8% of damage dealt per level", max: 3, cost: 2 },
+    { id: "ddash", name: "Double Dash", d: "Dash cooldown -25% per level", max: 2, cost: 3 },
+    { id: "meteor", name: "Meteor Landing", d: "Landing after a jump makes a shockwave", max: 1, cost: 4 },
+    { id: "glass", name: "Glass Cannon", d: "+30% damage, -15% HP", max: 1, cost: 4 }],
+  ranger: [
+    { id: "chain", name: "Chain Lightning", d: "Hits zap a nearby extra enemy", max: 2, cost: 3 },
+    { id: "rapid", name: "Rapid Fire", d: "+8% speed & faster shots per level", max: 3, cost: 2 },
+    { id: "potion", name: "Potion Alchemist", d: "Start each room with a random buff", max: 1, cost: 3 },
+    { id: "boss", name: "Boss Slayer", d: "+25% damage to bosses per level", max: 2, cost: 3 }],
+  arcane: [
+    { id: "chain", name: "Chain Lightning", d: "Hits zap a nearby extra enemy", max: 3, cost: 2 },
+    { id: "meteor", name: "Meteor Landing", d: "Landing after a jump makes a shockwave", max: 1, cost: 4 },
+    { id: "second", name: "Second Wind", d: "Survive a KO once per run with 40% HP", max: 1, cost: 5 },
+    { id: "vamp", name: "Vampiric Strikes", d: "Heal 6% of damage dealt per level", max: 2, cost: 3 }],
+  vanguard: [
+    { id: "second", name: "Second Wind", d: "Survive a KO once per run with 40% HP", max: 1, cost: 4 },
+    { id: "tank", name: "Iron Body", d: "+12% HP per level", max: 3, cost: 2 },
+    { id: "meteor", name: "Meteor Landing", d: "Landing after a jump makes a shockwave", max: 1, cost: 3 },
+    { id: "boss", name: "Boss Slayer", d: "+25% damage to bosses per level", max: 2, cost: 3 }]
+};
+function rogueSkills(cls) { const s = ACC.rogueSkills[cls] || (ACC.rogueSkills[cls] = {}); return s; }
+function rogueNodeLv(cls, id) { return rogueSkills(cls)[id] | 0; }
+function buyRogueSkill(cls, id) {
+  const node = (ROGUE_TREE[cls] || []).filter(function (n) { return n.id === id; })[0]; if (!node) return false;
+  const lv = rogueNodeLv(cls, id); if (lv >= node.max) return false;
+  const cost = node.cost * (lv + 1); if (ACC.roguePts < cost) { v6Toast("Need " + cost + " Roguelike Points", "#ff4757"); return false; }
+  ACC.roguePts -= cost; rogueSkills(cls)[id] = lv + 1; saveAcc(); playSFX("unlock"); return true;
+}
+function applyRogueSkills(f, cls) {
+  if (!f || !cls) return;
+  f.rg = { cls: cls };
+  const lv = function (id) { return rogueNodeLv(cls, id); };
+  f.rg.vamp = lv("vamp") * (cls === "arcane" ? 0.06 : 0.08);
+  f.rg.chain = lv("chain"); f.rg.meteor = lv("meteor") > 0; f.rg.second = lv("second") > 0; f.rg.boss = lv("boss");
+  f.rg.ddash = lv("ddash"); f.rg.rapid = lv("rapid");
+  if (lv("glass")) { f.skillDmg = (f.skillDmg || 1) * 1.3; f.maxHp = Math.round(f.maxHp * 0.85); f.hp = f.maxHp; }
+  if (lv("tank")) { f.maxHp = Math.round(f.maxHp * (1 + 0.12 * lv("tank"))); f.hp = f.maxHp; }
+  if (f.rg.rapid) f.skillSpd = (f.skillSpd || 1) * (1 + 0.08 * f.rg.rapid);
+}
+
+// ---------- hooks into fighter creation / dash ----------
+const _makeFighter3_sk = makeFighter3;
+makeFighter3 = function (ch, opts) {
+  const f = _makeFighter3_sk(ch, opts);
+  try {
+    const cfg = MATCH.cfg;
+    if (cfg && !cfg.demo) {
+      applyUnitSkills(f);
+      if (cfg.roguelike && cfg.rogueClass && f.ctrl === "p1") applyRogueSkills(f, cfg.rogueClass);
+    }
+  } catch (e) { console.error("skill apply", e); }
+  return f;
+};
+const _startDash3_sk = startDash3;
+startDash3 = function (f, world, dx, dz) {
+  const ok = _startDash3_sk(f, world, dx, dz);
+  try {
+    if (ok) {
+      if (f.sk && f.sk.mobility >= 3) f.dashCd *= 0.7;
+      if (f.rg && f.rg.ddash) f.dashCd *= Math.pow(0.75, f.rg.ddash);
+      if (f.sk && f.sk.alt >= 2) {
+        world.fx.push(fxBase3(f, "boom", { x: f.pos.x, y: f.pos.y + 0.8, z: f.pos.z, r: 2.4, life: 0.35, col: "#74f9ff", dmg: GAME_DATA.attackDamage * 0.6 * f.ch.stats.dmg }));
+      }
+    }
+  } catch (e) {}
+  return ok;
+};
+
+// ===== custom_unit3d.js =====
+// ============================================================
+//  v6 CUSTOM UNIT GENERATOR (premium): design your own stickman
+// ============================================================
+const CUSTOM_COST = { gems: 500, coins: 1000 };
+const CUSTOM_WEAPONS = [
+  ["sword", "Sword"], ["bow", "Bow"], ["shotgunfx", "Shotgun"], ["staff", "Staff"], ["scythe", "Scythe"], ["hammer", "Hammer"],
+  ["katana", "Katana"], ["dagger", "Dagger"], ["spear", "Spear"], ["axe", "Axe"], ["trident", "Trident"], ["orb", "Orb"],
+  ["grimoire", "Grimoire"], ["crossbow", "Crossbow"], ["shield", "Shield"], ["fists", "Unarmed"] ];
+const CUSTOM_BASICS = [
+  ["weapon", "Weapon Style", "Uses the chosen weapon's normal attack"],
+  ["cone", "Cone Shot", "Shotgun-style spread of pellets"],
+  ["rapid", "Rapid Fire", "3 fast bolts"],
+  ["dashslash", "Dash Slash", "Dash forward with a slash"],
+  ["geyser", "Water Geyser", "Geyser erupts under the nearest enemy"],
+  ["spikes", "Thorn Spikes", "Spikes burst from the ground"],
+  ["drain", "Vampire Drain", "Life-draining bolt (heals you)"] ];
+const CUSTOM_PERKS = [
+  ["none", "No Perk", ""], ["lava", "Lava Trail", "Leave small lava patches while moving"],
+  ["swift", "Swift Feet", "+10% speed"], ["tough", "Iron Skin", "+10% HP"], ["magnet", "Meter Magnet", "Gain ult meter faster"] ];
+const CUSTOM_ULTS = [
+  ["redline", "Redline Blast", "Huge crimson blast + recoil"], ["meteor", "Meteor Drop", "Leap and slam down"],
+  ["solar", "Solar Beam", "Giant beam"], ["vortex", "Vortex Pull", "Pull enemies in, then blast"],
+  ["cataclysm", "Cataclysm Slam", "Massive shockwave ring"] ];
+
+function weaponIsRanged(w) { return ["bow", "staff", "orb", "grimoire", "scroll", "crossbow", "shotgunfx"].indexOf(w) >= 0; }
+function makeCustomChar(def) {
+  const w = def.weapon || "sword";
+  const base = CHARACTERS.filter(function (c) { return c.weapon === w && !c.custom; })[0];
+  const ranged = weaponIsRanged(w) || def.basic === "cone" || def.basic === "rapid" || def.basic === "drain";
+  const ch = { id: def.id, name: def.name || "Custom", group: "custom", color: def.color || "#3498db", weapon: w, custom: def,
+    attack: { anim: ranged ? "shoot" : (base ? base.attack.anim : "swing"), kind: ranged ? "proj" : "melee", proj: base && base.attack.proj ? base.attack.proj : "orb", range: base ? base.attack.range : 70 },
+    stats: { hp: def.perk === "tough" ? 1.1 : 1.0, spd: def.perk === "swift" ? 1.1 : 1.0, dmg: 1.0 },
+    ult: { name: (CUSTOM_ULTS.filter(function (u) { return u[0] === def.ult; })[0] || CUSTOM_ULTS[4])[1], steps: [{ at: 0, fx: "ring", r: 200 }] } };
+  return ch;
+}
+function registerCustomUnit(def) {
+  if (!def || !def.id) return null;
+  if (CHAR_BY_ID[def.id]) { Object.assign(CHAR_BY_ID[def.id], makeCustomChar(def)); return CHAR_BY_ID[def.id]; }
+  const ch = makeCustomChar(def); ch.index = CHARACTERS.length; CHARACTERS.push(ch); CHAR_BY_ID[ch.id] = ch; return ch;
+}
+function registerSavedCustomUnits() { (ACC.customUnits || []).forEach(registerCustomUnit); }
+registerSavedCustomUnits();
+
+function canAffordCustom(pay) { return pay === "coins" ? (PROG.coins || 0) >= CUSTOM_COST.coins : ACC.gems >= CUSTOM_COST.gems; }
+function forgeCustomUnit(def, pay) {
+  if (!def || !String(def.name || "").trim()) return { ok: false, msg: "Give your unit a name!" };
+  if ((ACC.customUnits || []).length >= 8) return { ok: false, msg: "Max 8 custom units." };
+  if (!canAffordCustom(pay)) return { ok: false, msg: pay === "coins" ? "Need 1,000 🪙" : "Need 500 💎" };
+  if (pay === "coins") addCoins(-CUSTOM_COST.coins); else ACC.gems -= CUSTOM_COST.gems;
+  const d = Object.assign({}, def, { id: "custom_" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36), name: String(def.name).trim().slice(0, 18) });
+  ACC.customUnits.push(d); saveAcc();
+  const ch = registerCustomUnit(d); playSFX("unlock");
+  return { ok: true, ch: ch };
+}
+function deleteCustomUnit(id) {
+  ACC.customUnits = ACC.customUnits.filter(function (d) { return d.id !== id; });
+  const i = CHARACTERS.findIndex(function (c) { return c.id === id; }); if (i >= 0) CHARACTERS.splice(i, 1);
+  delete CHAR_BY_ID[id]; saveAcc();
+}
+
+// ---------- custom abilities ----------
+function customBasic3(f, world, baseDmg, chargeMult, spreadRad, spdMult) {
+  const c = f.ch.custom, h = handPos(f), e = nearestEnemy(f, world.fighters || []);
+  const cm = chargeMult || 1;
+  if (c.perk === "lava" && f.moving) obsLavaZone(world, f, f.pos.x - f.fwd.x * 0.8, f.pos.z - f.fwd.z * 0.8, 0.9, 2.0, baseDmg * 0.22, 0.1);
+  switch (c.basic) {
+    case "cone": shotgunPellets(f, world, baseDmg * 0.95, cm, spreadRad); return true;
+    case "rapid": for (let i = 0; i < 3; i++) later3(world, i * 0.08, function () { const hh = handPos(f); const a = f.yaw + (Math.random() - 0.5) * 0.08; world.fx.push(fxBase3(f, "proj", { kind: "orb", x: hh.x, y: hh.y, z: hh.z, vx: Math.cos(a) * 20, vy: 0, vz: -Math.sin(a) * 20, size: 0.9, life: 1.3, dmg: baseDmg * 0.42 * cm })); }); return true;
+    case "dashslash": f.kx = f.fwd.x * 14; f.kz = f.fwd.z * 14; world.fx.push(fxBase3(f, "slash", { x: f.pos.x + f.fwd.x * 1.4, y: f.pos.y + 1.05, z: f.pos.z + f.fwd.z * 1.4, r: 1.9, arc: 2.6, w: 0.32, life: 0.25, dmg: baseDmg * 1.1 })); return true;
+    case "geyser": { let tx = f.pos.x + f.fwd.x * 5, tz = f.pos.z + f.fwd.z * 5; if (e && Math.hypot(e.pos.x - f.pos.x, e.pos.z - f.pos.z) < 13) { tx = e.pos.x; tz = e.pos.z; } obsGeyser(world, f, tx, tz, baseDmg * 1.0, 0.55); return true; }
+    case "spikes": { let tx = f.pos.x + f.fwd.x * 4.5, tz = f.pos.z + f.fwd.z * 4.5; if (e && Math.hypot(e.pos.x - f.pos.x, e.pos.z - f.pos.z) < 13) { tx = e.pos.x; tz = e.pos.z; } world.fx.push(fxBase3(f, "spike", { x: tx, y: groundAt(world, tx, tz, 4), z: tz, rad: 1.25, h: 2.1, life: 0.7, col: f.ch.custom.joint || f.ch.color, dmg: baseDmg * 1.0, slow: 1.0, cluster: f.sup > 0.5 })); return true; }
+    case "drain": { const a = f.yaw; world.fx.push(fxBase3(f, "proj", { kind: "orb", x: h.x, y: h.y, z: h.z, vx: Math.cos(a) * 15, vy: 0, vz: -Math.sin(a) * 15, size: 1.4, life: 1.5, col: "#c0392b", dmg: baseDmg * 0.9 * cm, drain: 0.5 })); return true; }
+    default: return false; // "weapon": normal weapon attack
+  }
+}
+function customUlt3(f, world, baseDmg) {
+  const c = f.ch.custom, e = nearestEnemy(f, world.fighters || []); if (e) faceToward(f, e.pos.x, e.pos.z);
+  const tx = e ? e.pos.x : f.pos.x + f.fwd.x * 6, tz = e ? e.pos.z : f.pos.z + f.fwd.z * 6;
+  switch (c.ult) {
+    case "redline": fireRedline(f, world); return true;
+    case "meteor": if (e) { const dx = e.pos.x - f.pos.x, dz = e.pos.z - f.pos.z, d = Math.hypot(dx, dz) || 1; f.kx = dx / d * Math.min(12, d * 2); f.kz = dz / d * Math.min(12, d * 2); } f.vy = 9; f.onGround = false; f.willySlam = { dmg: baseDmg * 1.15, big: true }; return true;
+    case "solar": { const h = handPos(f); world.fx.push(fxBase3(f, "beam", { x: h.x, y: h.y, z: h.z, len: 22, w: 1.6, life: 1.0, col: "#ffd32a", dmg: baseDmg * 0.32, hitEvery: 0.12, mega: true })); return true; }
+    case "vortex": world.fx.push(fxBase3(f, "vortex", { x: tx, y: 1.4, z: tz, r: 3.2, life: 1.5, pull: 7, dark: true, dmg: baseDmg * 0.18, hitEvery: 0.25 })); later3(world, 1.4, function () { world.fx.push(fxBase3(f, "boom", { x: tx, y: 1, z: tz, r: 4, life: 0.6, col: f.ch.color, dmg: baseDmg * 0.9, nova: true })); }); return true;
+    default: world.fx.push(fxBase3(f, "wave", { x: f.pos.x, z: f.pos.z, speed: 14, h: 1.4, life: 0.9, both: true, rocks: true, dmg: baseDmg * 0.8, extraKb: 12 })); world.fx.push(fxBase3(f, "boom", { x: f.pos.x, y: 0.6, z: f.pos.z, r: 4.5, life: 0.5, col: f.ch.color, dmg: baseDmg * 0.6 })); shake3(world, 0.8); return true;
+  }
+}
+
+// ===== dungeons_v6.js =====
+// ============================================================
+//  v6 DUNGEONS: Dungeon Picker + Forest Dungeon + Obsidian Dungeon
+//  (the original 5-part Abyssal Dungeon is untouched)
+// ============================================================
+const DUNGEON_TYPES = {
+  abyssal:  { name: "Abyssal Dungeon", icon: "🏰", desc: "Original 5-part loop: Stealth → Puzzle → Combat → Chase → Boss" },
+  forest:   { name: "Forest Dungeon", icon: "🌲", desc: "Emerald woods, mossy vine pillars & Forest Sentinels → Elder Thorn Boss" },
+  obsidian: { name: "Obsidian Dungeon", icon: "🌋", desc: "Volcanic cavern → OBSIDIAN (Water Warlord + Lava Berserk). Unlocks Obsidian Warrior!" }
+};
+SETUP.dungeonType = "abyssal";
+const XD = { active: false, type: null, ch: null, diff: "medium", room: 0, wave: 0, rooms: [], pillars: [], sentinels: [], exitGate: null,
+  boss: null, phase: "", phaseT: 0, geyserT: 0, trailT: 0, zoneT: 0, punches: 0, trail: [], startTime: 0, deaths: 0, camOverride: null };
+
+const FOREST_MOOD = { sky: "#0b2a1a", fog: "#123d24", hemi: ["#8dffb0", "#0a2414", 0.85], sun: ["#eaffc2", 0.9], amb: 0.2 };
+const OBSID_MOOD = { sky: "#1a0a0c", fog: "#2a0f14", hemi: ["#ff7a45", "#061a2e", 0.8], sun: ["#22d3ee", 0.55], amb: 0.18 };
+const FOREST_ROOMS = [
+  { id: "f1", name: "Forest 1: Whispering Grove", kind: "combat", arena: 0, mood: FOREST_MOOD, pillars: [[-7, -4], [-7, 4], [6, 0], [0, 6.5], [0, -6.5]],
+    waves: [[{ id: "bow", hp: 0.85, dmg: 0.8, name: "Forest Sentinel" }, { id: "spear", hp: 0.9, dmg: 0.82, name: "Forest Sentinel" }], [{ id: "splake", hp: 1.1, dmg: 0.9, name: "Thorn Sentinel", elite: true, scale: 1.12 }]] },
+  { id: "f2", name: "Forest 2: Thornwood Ambush", kind: "combat", arena: 1, mood: FOREST_MOOD, pillars: [[-9, 0], [9, 0], [0, 5], [0, -5]], chests: 2,
+    waves: [[{ id: "dagger", hp: 0.9, dmg: 0.85, name: "Vine Stalker" }, { id: "boomerang", hp: 0.9, dmg: 0.85, name: "Vine Stalker" }, { id: "splake", hp: 0.95, dmg: 0.88, name: "Thorn Sentinel" }], [{ id: "axe", hp: 1.2, dmg: 0.95, elite: true, scale: 1.15, name: "Grove Brute" }, { id: "bow", hp: 1.0, dmg: 0.9, name: "Forest Sentinel" }]] },
+  { id: "f3", name: "Forest 3: Elder Thorn Boss", kind: "boss", arena: 2, mood: FOREST_MOOD, bossRoom: true, chests: 1, pillars: [[-10, -6], [10, 6]],
+    waves: [[{ id: "splake", name: "ELDER THORN", hp: 3.0, dmg: 1.05, boss: true, scale: 1.6 }]] }
+];
+const OBSIDIAN_ROOMS = [
+  { id: "o1", name: "Obsidian 1: Magma Tunnels", kind: "combat", arena: 2, mood: OBSID_MOOD, pillars: [[-8, -5], [8, 5], [-8, 5], [8, -5]], hazards: true,
+    waves: [[{ id: "torch", hp: 0.9, dmg: 0.85, name: "Magma Imp" }, { id: "trident", hp: 0.9, dmg: 0.85, name: "Tide Guard" }], [{ id: "hammer", hp: 1.2, dmg: 0.95, elite: true, scale: 1.15, name: "Obsidian Brute" }]] },
+  { id: "o2", name: "Obsidian 2: Tide & Fire Bridge", kind: "combat", arena: 1, mood: OBSID_MOOD, pillars: [[-5, 0], [5, 0]], chests: 2, hazards: true,
+    waves: [[{ id: "trident", hp: 1.0, dmg: 0.9, name: "Tide Guard" }, { id: "flask", hp: 0.9, dmg: 0.9, name: "Magma Imp" }, { id: "torch", hp: 0.9, dmg: 0.85, name: "Magma Imp" }], [{ id: "scimitar", hp: 1.2, dmg: 1.0, elite: true, scale: 1.15, name: "Lava Berserker" }, { id: "trident", hp: 1.1, dmg: 0.95, elite: true, scale: 1.1, name: "Water Warlord Guard" }]] },
+  { id: "o3", name: "Obsidian 3: OBSIDIAN", kind: "boss", arena: 2, mood: OBSID_MOOD, bossRoom: true, obsidianBoss: true,
+    waves: [[{ id: "obsidianwarrior", name: "OBSIDIAN", hp: 4.2, dmg: 1.0, boss: true, scale: 1.7 }]] }
+];
+
+function startXdRun(type, ch, diff) {
+  DUNGEON.active = false;
+  XD.active = true; XD.type = type; XD.ch = ch || CHARACTERS[0]; XD.diff = DUNGEON_DIFFS[diff] ? diff : "medium";
+  XD.rooms = type === "forest" ? FOREST_ROOMS : OBSIDIAN_ROOMS; XD.room = 0; XD.startTime = performance.now(); XD.deaths = 0;
+  launchXdRoom();
+}
+function xdAddPillar(x, z, col, vine) {
+  const m = new THREE.Mesh(GEO.cyl, own(matPhong(col, { shininess: 40 }))); m.scale.set(1.35, 3.4, 1.35); m.position.set(x, 1.7, z); MATCH.scene.add(m);
+  if (vine) { const v = new THREE.Mesh(GEO.torus, own(matPhong("#3f8f3f"))); v.scale.set(1.45, 1.45, 1.45); v.rotation.x = Math.PI / 2; v.position.set(x, 2.2, z); MATCH.scene.add(v); }
+  XD.pillars.push({ x: x, z: z, r: 1.35 });
+  DUNGEON.pillars.push({ x: x, z: z, r: 1.35, obj: m }); // shared obstacle list => wall-safe spawns + CPU obstacle avoidance
+}
+function launchXdRoom() {
+  const def = XD.rooms[XD.room]; if (!def) { finishXdVictory(); return; }
+  const D = DUNGEON_DIFFS[XD.diff] || DUNGEON_DIFFS.medium;
+  GAME_DATA.cpuDifficulty = D.cpuDiff;
+  XD.wave = 0; XD.pillars = []; XD.boss = null; XD.phase = ""; XD.trail = []; XD.punches = 0; XD.geyserT = 3; XD.zoneT = 4; XD.trailT = 0;
+  DUNGEON.pillars = [];
+  const roster = [{ ch: XD.ch, team: 0, ctrl: "p1", name: XD.ch.name }];
+  (def.waves[0] || []).forEach(function (e) { roster.push({ ch: CHAR_BY_ID[e.id] || CHARACTERS[0], team: 1, ctrl: "cpu", name: e.name }); });
+  const cfg = { roster: roster, arena: def.arena, mode: "dungeon", dungeon: true, xdungeon: true, title: def.name.toUpperCase(), stocks: 1, time: 0,
+    onEnd: function (w) { onXdRoomEnd(w); } };
+  showScreen3("match"); startMatch(cfg);
+  applyDungeonMood(def);
+  const p1 = MATCH.fighters.find(function (f) { return f.ctrl === "p1"; });
+  if (p1 && XD.playerHpRatio) p1.hp = Math.max(p1.maxHp * 0.65, Math.min(p1.maxHp, p1.maxHp * XD.playerHpRatio));
+  applyDungeonEnemyOpts(MATCH.fighters.filter(function (f) { return f.team === 1; }), def.waves[0] || []);
+  (def.pillars || []).forEach(function (p) { xdAddPillar(p[0], p[1], XD.type === "forest" ? "#3b5d33" : "#1c1418", XD.type === "forest"); });
+  MATCH.fighters.forEach(function (f) { const sp = safeSpawnPos(MATCH.world, f.pos.x, f.pos.z); f.pos.x = sp.x; f.pos.z = sp.z; });
+  if (def.chests) { DUNGEON.chests = []; DUNGEON.active = false; spawnDungeonChests(def.chests); }
+  if (def.bossRoom) XD.boss = MATCH.fighters.filter(function (f) { return f.team === 1; })[0] || null;
+  if (XD.boss && def.obsidianBoss) { XD.phase = "water"; XD.boss.obsBoss = true; showBigText("OBSIDIAN: WATER WARLORD!", "#22d3ee", true); }
+  showBigText(def.name.toUpperCase(), XD.type === "forest" ? "#7bed9f" : "#ff7a45", true);
+}
+function spawnXdWave(specs) {
+  const before = MATCH.fighters.length;
+  const keepActive = DUNGEON.active, keepDiff = DUNGEON.diff;
+  DUNGEON.active = false; DUNGEON.diff = XD.diff;
+  spawnDungeonWave(specs);
+  DUNGEON.active = keepActive; DUNGEON.diff = keepDiff;
+  applyDungeonEnemyOpts(MATCH.fighters.slice(before), specs);
+}
+
+// ---------- Elder Thorn boss (forest) ----------
+function stepElderThorn(boss, p1, dt, dmgMult) {
+  XD.phaseT -= dt;
+  if (XD.phaseT <= 0 && p1 && !p1.ko) {
+    XD.phaseT = boss.hp < boss.maxHp * 0.5 ? 2.6 : 3.6;
+    for (let i = 0; i < 3; i++) { const a = Math.random() * 6.28, r = i === 0 ? 0 : 2.5; const x = p1.pos.x + Math.cos(a) * r, z = p1.pos.z + Math.sin(a) * r;
+      later3(MATCH.world, i * 0.18, function () { MATCH.world.fx.push({ type: "spike", owner: boss, team: 1, x: x, y: 0, z: z, rad: 1.4, h: 2.4, t: 0, life: 0.7, col: "#2ecc71", dmg: 9 * dmgMult, slow: 1.0, cluster: true, hitEvery: 9, lastHit: {} }); }); }
+  }
+}
+
+// ---------- OBSIDIAN boss: Water Warlord + Lava Berserk + Combined ----------
+function obsidianPhaseFor(boss) {
+  const r = boss.hp / boss.maxHp;
+  return r > 0.66 ? "water" : r > 0.33 ? "lava" : "combined";
+}
+function stepObsidianBoss(boss, p1, dt, dmgMult) {
+  const world = MATCH.world;
+  const ph = obsidianPhaseFor(boss);
+  if (ph !== XD.phase) {
+    XD.phase = ph;
+    showBigText(ph === "lava" ? "OBSIDIAN: LAVA BERSERK!" : "OBSIDIAN: COMBINED FORM!", ph === "lava" ? "#ff6b1a" : "#a855f7", true);
+    burst3(world, boss.pos.x, 1.5, boss.pos.z, 40, { col: ph === "lava" ? "#ff6b1a" : "#a855f7", spd: 8, life: 0.7, big: true });
+    boss.invT = 0.8;
+  }
+  if (!p1 || p1.ko) return;
+  const water = ph === "water" || ph === "combined", lava = ph === "lava" || ph === "combined";
+  // Water Warlord: stomp -> telegraphed geyser under the player, launches them up
+  if (water) {
+    XD.geyserT -= dt;
+    if (XD.geyserT <= 0) {
+      XD.geyserT = ph === "combined" ? 4.2 : 3.4;
+      obsGeyser(world, boss, p1.pos.x, p1.pos.z, 11 * dmgMult, 0.9, OBS_WATER);
+      v6FloatText(world, boss.pos.x, boss.pos.y + 4, boss.pos.z, "STOMP!", OBS_WATER);
+      shake3(world, 0.3);
+    }
+  }
+  // count boss punches (basic attacks) -> spit lava every 4 punches
+  if (boss.atkT >= 0 && !boss._atkSeen) { boss._atkSeen = true; if (lava) { XD.punches++; if (XD.punches % 4 === 0) { obsLavaSpit(world, boss, boss.pos.x + boss.fwd.x, boss.pos.y + 2.2, boss.pos.z + boss.fwd.z, p1.pos.x, p1.pos.z, 10 * dmgMult); v6FloatText(world, boss.pos.x, boss.pos.y + 4, boss.pos.z, "LAVA SPIT!", OBS_LAVA); } } }
+  if (boss.atkT < 0) boss._atkSeen = false;
+  // Lava trail while walking
+  if (lava) {
+    XD.trailT -= dt;
+    const moved = Math.hypot(boss.pos.x - (boss._lx == null ? boss.pos.x : boss._lx), boss.pos.z - (boss._lz == null ? boss.pos.z : boss._lz));
+    boss._lx = boss.pos.x; boss._lz = boss.pos.z;
+    if (XD.trailT <= 0 && moved > 0.01) { XD.trailT = 0.55; obsLavaZone(world, boss, boss.pos.x, boss.pos.z, 1.15, 4.0, 3.2 * dmgMult, 0); }
+    // molten danger zones
+    XD.zoneT -= dt;
+    if (XD.zoneT <= 0) { XD.zoneT = ph === "combined" ? 4.5 : 3.8; const a = Math.random() * 6.28, rr = Math.random() * 3; obsLavaZone(world, boss, p1.pos.x + Math.cos(a) * rr, p1.pos.z + Math.sin(a) * rr, 2.2, 6.0, 4 * dmgMult, 1.0); }
+  }
+  // Water Warlord base attack: water balls (override its normal special attack look by adding water balls on attacks)
+  if (water && boss.atkT >= 0 && !boss._wbSeen) { boss._wbSeen = true; const a = Math.atan2(-(p1.pos.z - boss.pos.z), p1.pos.x - boss.pos.x); [-0.12, 0.12].forEach(function (o) { obsWaterBall(world, boss, boss.pos.x, boss.pos.y + 1.8, boss.pos.z, a + o, 6 * dmgMult, 13); }); }
+  if (boss.atkT < 0) boss._wbSeen = false;
+}
+
+function stepXd(dt) {
+  if (!XD.active || !MATCH.active || MATCH.over) return;
+  const def = XD.rooms[XD.room]; if (!def) return;
+  const D = DUNGEON_DIFFS[XD.diff] || DUNGEON_DIFFS.medium;
+  const p1 = MATCH.fighters.find(function (f) { return f.ctrl === "p1"; });
+  if (p1 && !p1.ko) {
+    XD.pillars.forEach(function (pl) { const dx = p1.pos.x - pl.x, dz = p1.pos.z - pl.z, d = Math.hypot(dx, dz) || 0.001; if (d < pl.r + 0.55) { p1.pos.x = pl.x + dx / d * (pl.r + 0.55); p1.pos.z = pl.z + dz / d * (pl.r + 0.55); } });
+    (DUNGEON.chests || []).forEach(function (c) { if (!c.open && Math.hypot(p1.pos.x - c.x, p1.pos.z - c.z) < 2.1) openDungeonChest(c, p1); });
+  }
+  if (def.kind === "combat") {
+    const alive = MATCH.fighters.filter(function (f) { return f.team === 1 && !isOut(f); });
+    if (alive.length === 0 && XD.wave + 1 < def.waves.length) { XD.wave++; spawnXdWave(def.waves[XD.wave]); }
+  }
+  if (def.bossRoom && XD.boss && !XD.boss.ko) {
+    if (def.obsidianBoss) stepObsidianBoss(XD.boss, p1, dt, D.dmgMult); else stepElderThorn(XD.boss, p1, dt, D.dmgMult);
+  }
+  updateXdHud();
+}
+function updateXdHud() {
+  const el = v6El("d-hud"); if (!el) return;
+  if (!XD.active || MODE3 !== "match") { if (!DUNGEON.active) el.style.display = "none"; return; }
+  const def = XD.rooms[XD.room]; if (!def) return;
+  let status = "⚔️ Enemies: " + MATCH.fighters.filter(function (f) { return f.team === 1 && !isOut(f); }).length;
+  if (def.obsidianBoss && XD.boss) status = "🌋 Phase: " + (XD.phase === "water" ? "💧 Water Warlord" : XD.phase === "lava" ? "🔥 Lava Berserk" : "🌋 Combined Obsidian") + " · Boss HP " + Math.ceil(XD.boss.hp / XD.boss.maxHp * 100) + "%";
+  el.style.display = "flex";
+  el.innerHTML = "<b>" + DUNGEON_TYPES[XD.type].icon + " " + v6Esc(def.name) + " (" + (XD.room + 1) + "/" + XD.rooms.length + ")</b><span>" + status + "</span>";
+}
+function onXdRoomEnd(winner) {
+  const p1 = MATCH.fighters.find(function (f) { return f.ctrl === "p1"; });
+  const def = XD.rooms[XD.room];
+  if (winner === 0) {
+    XD.playerHpRatio = p1 ? Math.max(0.65, p1.hp / p1.maxHp) : 1;
+    XD.room++;
+    if (XD.room >= XD.rooms.length) finishXdVictory();
+    else { showBigText("ROOM CLEARED!", "#2ed573"); setTimeout(function () { if (XD.active) launchXdRoom(); }, 1050); }
+  } else {
+    XD.deaths++;
+    v6El("r-title").textContent = "DEFEATED IN " + def.name.toUpperCase(); v6El("r-title").style.color = "#ff4757";
+    v6El("r-sub").innerHTML = "Tip: Dash (Q) through geysers' landing spots and stay off glowing lava zones!";
+    const btn = v6El("r-rematch"); btn.textContent = "🔁 Retry Room"; btn.onclick = function () { launchXdRoom(); };
+    const chg = v6El("r-change"); chg.textContent = "🏰 Dungeon Select"; chg.onclick = function () { XD.active = false; openSetup("dungeon"); };
+    showScreen3("result", true);
+  }
+}
+function finishXdVictory() {
+  const D = DUNGEON_DIFFS[XD.diff] || DUNGEON_DIFFS.medium;
+  const T = DUNGEON_TYPES[XD.type];
+  let coins = Math.round(D.baseCoins * (XD.type === "obsidian" ? 1.5 : 1.1)) + D.bossBonus;
+  if (XD.deaths === 0) coins += 40;
+  addCoins(coins);
+  let gems = XD.type === "obsidian" ? 40 : 22;
+  ACC.gems += gems; ACC.skillPts += 2;
+  let unlockMsg = "";
+  if (XD.type === "forest") ACC.forestClears++;
+  if (XD.type === "obsidian") { const first = !ACC.obsidianBeaten; ACC.obsidianBeaten = true; if (first) unlockMsg = '<div class="pay-unl">✨ NEW FIGHTER UNLOCKED: OBSIDIAN WARRIOR!</div>'; }
+  XD.active = false;
+  const r = recordMatchV6({ mode: "dungeon", win: true, kills: 3, noCoins: true });
+  saveAcc(); playSFX("unlock");
+  v6El("r-title").textContent = "🏆 " + T.name.toUpperCase() + " CONQUERED!"; v6El("r-title").style.color = "#ffd32a";
+  v6El("r-sub").innerHTML = '<div class="payout">' + T.icon + " Clear: <b>+" + coins + " 🪙</b> · <b>+" + gems + " 💎</b>" + (XD.deaths === 0 ? "<br>🛡️ No-Deaths Bonus included" : "") + "</div>" + unlockMsg + rewardLineHtml(r);
+  const btn = v6El("r-rematch"); btn.textContent = "🔁 Play Again"; btn.onclick = function () { startXdRun(XD.type, XD.ch, XD.diff); };
+  const chg = v6El("r-change"); chg.textContent = "🏰 Dungeon Select"; chg.onclick = function () { openSetup("dungeon"); };
+  showScreen3("result", true);
+}
+
+// route dungeon launches
+const _startDungeonRun_v6 = startDungeonRun;
+startDungeonRun = function (ch, startRoom, diff) { XD.active = false; XD.playerHpRatio = 1; return _startDungeonRun_v6(ch, startRoom, diff); };
+const _launchFromSetup_v6 = launchFromSetup;
+launchFromSetup = function () {
+  if (SETUP.mode === "dungeon" && SETUP.dungeonType && SETUP.dungeonType !== "abyssal") { startXdRun(SETUP.dungeonType, SETUP.slots[0].ch, SETUP.dungeonDiff); return; }
+  return _launchFromSetup_v6();
+};
+
+// XD pillars count as solid obstacles for spawns + CPU avoidance
+const _obstaclesNow_v6 = obstaclesNow;
+obstaclesNow = function (world) {
+  const list = _obstaclesNow_v6(world);
+  if (XD.active && XD.pillars) XD.pillars.forEach(function (pl) { if (!list.some(function (o) { return o.kind === "circle" && o.x === pl.x && o.z === pl.z; })) list.push({ kind: "circle", x: pl.x, z: pl.z, r: pl.r, h: 3.4 }); });
+  return list;
+};
+
+// ===== modes_v6.js =====
+// ============================================================
+//  v6 MODES: Dodge-n-Dash, Sandbox, Roguelike + combat hooks
+//  (skills, lifesteal, element hits, potions, revives)
+// ============================================================
+
+// ---------------- combat hooks ----------------
+function v6PreDamage(fx, target, dmg) {
+  const o = fx.owner;
+  if (o && o.skillCrit && Math.random() < o.skillCrit) { dmg *= 1.6; if (MATCH.world) v6FloatText(MATCH.world, target.pos.x, target.pos.y + 2.8, target.pos.z, "CRIT!", "#ffd32a"); }
+  if (o && o.rg && o.rg.boss && target.isBoss) dmg *= 1 + 0.25 * o.rg.boss;
+  if (o && o.v6PowT > 0) dmg *= 1.35;
+  return dmg;
+}
+function v6OnHit(fx, target, dmg) {
+  const o = fx.owner; if (!o || !o.ch || dmg <= 0) return;
+  // lifesteal
+  let heal = 0;
+  if (o.sk && o.sk.alt >= 3) heal += dmg * 0.12;
+  if (o.rg && o.rg.vamp) heal += dmg * o.rg.vamp;
+  if (fx.drain) heal += dmg * fx.drain;
+  if (heal > 0 && !o.ko) { o.hp = Math.min(o.maxHp, o.hp + heal); }
+  // element hit (alt branch level 1)
+  if (o.sk && o.sk.alt >= 1 && !target.ko) {
+    if (o.sk.elem === "frost") target.slowT = Math.max(target.slowT, 1.2);
+    else if (o.sk.elem === "shock" && Math.random() < 0.25 && target.ultT < 0) target.stunT = Math.max(target.stunT, 0.35);
+    else if (o.sk.elem === "burn") target.v6Burn = { t: 2.0, dps: 1.6, owner: o };
+  }
+  // chain lightning (roguelike)
+  if (o.rg && o.rg.chain && !fx.chain && MATCH.world) {
+    const others = MATCH.fighters.filter(function (x) { return x !== target && x.team !== o.team && !x.ko && Math.hypot(x.pos.x - target.pos.x, x.pos.z - target.pos.z) < 7; });
+    if (others.length && Math.random() < 0.35 * o.rg.chain) {
+      const t2 = others[0]; t2.hp = Math.max(0, t2.hp - dmg * 0.4);
+      burst3(MATCH.world, t2.pos.x, t2.pos.y + 1.2, t2.pos.z, 10, { col: "#74f9ff", spd: 6, life: 0.3 });
+      if (t2.hp <= 0) { t2.ko = true; t2.koT = 0; t2.stocks = 0; o.kos++; v6AfterKO(t2, o); }
+    }
+  }
+}
+function v6BeforeKO(target, owner) {
+  // Roguelike Second Wind
+  if (target.rg && target.rg.second && !target.rg.secondUsed) { target.rg.secondUsed = true; target.hp = target.maxHp * 0.4; target.invT = 1.5; if (MATCH.world) v6FloatText(MATCH.world, target.pos.x, target.pos.y + 3, target.pos.z, "SECOND WIND!", "#2ed573"); return; }
+  // Dodge-n-Dash: eliminated fighters become ghosts until a teammate gets a kill
+  if (MATCH.cfg && MATCH.cfg.dnd) { target.dndGhost = true; target.dndElimAt = MATCH.time; }
+}
+const DND_REVIVED = [];
+function v6AfterKO(target, owner) {
+  if (!MATCH.cfg) return;
+  if (MATCH.cfg.dnd && owner && owner.team !== target.team && owner.ch) dndOnKill(owner, target);
+}
+function v6AfterRespawn(f) { f.dndGhost = false; }
+
+// burn + timers tick
+function v6TickFighters(dt) {
+  MATCH.fighters.forEach(function (f) {
+    ["v6SpdT", "v6PowT", "v6ShieldT", "v6JumpT"].forEach(function (k) { if (f[k] > 0) f[k] -= dt; });
+    if (f.v6Burn && !f.ko) { f.v6Burn.t -= dt; f.hp = Math.max(1, f.hp - f.v6Burn.dps * dt); if (f.v6Burn.t <= 0) f.v6Burn = null; if (MATCH.world && Math.random() < 0.3) burst3(MATCH.world, f.pos.x, f.pos.y + 1, f.pos.z, 1, { col: "#ff6b1a", spd: 1.5, life: 0.4 }); }
+    if (f.v6JumpT > 0) f.v6JumpMul = 1.25; else f.v6JumpMul = 1;
+    // meteor landing (roguelike)
+    if (f.rg && f.rg.meteor) {
+      if (!f.onGround) f._wasAir = true;
+      else if (f._wasAir) { f._wasAir = false; if (MATCH.world) { MATCH.world.fx.push(fxBase3(f, "wave", { x: f.pos.x, z: f.pos.z, speed: 9, h: 0.7, life: 0.45, both: true, rocks: true, dmg: 6, extraKb: 6 })); } }
+    }
+    // sandbox instant ult
+    if (MATCH.cfg && MATCH.cfg.sandbox && MATCH.cfg.sbInstant && f.ctrl === "p1") f.meter = GAME_DATA.meterMax;
+    if (MATCH.cfg && MATCH.cfg.sandbox && MATCH.cfg.sbInfHp && (f.ctrl === "p1" || f.ctrl === "p2")) { f.v6InfHp = true; f.hp = f.maxHp; }
+    if (f.ch && f.ch.custom && f.ch.custom.perk === "magnet" && f.ultT < 0) f.meter = Math.min(GAME_DATA.meterMax, f.meter + dt * 1.5);
+  });
+}
+
+// jump boost potion
+const _stepFighterMatch_v6 = stepFighterMatch;
+stepFighterMatch = function (f, inp, dt) {
+  const before = f.vy;
+  _stepFighterMatch_v6(f, inp, dt);
+  if (f.v6JumpT > 0 && before <= 0 && f.vy > 5 && !f.onGround) f.vy *= 1.22;
+};
+
+// ============================================================
+//  DODGE-N-DASH
+// ============================================================
+const DND = { active: false, potions: [], potionT: 5, size: 3, revived: 0, ghosts: [] };
+const POTION_TYPES = [
+  { id: "speed", name: "Speed Potion", col: "#00e5ff", txt: "⚡ SPEED!" },
+  { id: "power", name: "Power Potion", col: "#ff4757", txt: "💪 POWER!" },
+  { id: "shield", name: "Shield Potion", col: "#2ed573", txt: "🛡️ SHIELD + HEAL!" },
+  { id: "ult", name: "Ult Surge Potion", col: "#e056fd", txt: "🌟 ULT SURGE!" },
+  { id: "jump", name: "Jump Potion", col: "#ffd32a", txt: "🦘 HIGH JUMP!" }
+];
+function makePotionMesh(col) {
+  const g = new THREE.Group();
+  const glass = new THREE.Mesh(GEO.sphere, own(new THREE.MeshPhongMaterial({ color: col, transparent: true, opacity: 0.8, shininess: 150, emissive: col, emissiveIntensity: 0.35 }))); glass.scale.set(0.42, 0.5, 0.42); glass.position.y = 0.5; g.add(glass);
+  const neck = new THREE.Mesh(GEO.cyl, matPhong("#dfe6e9")); neck.scale.set(0.14, 0.3, 0.14); neck.position.y = 0.9; g.add(neck);
+  const cork = new THREE.Mesh(GEO.cyl, matPhong("#8b5a2b")); cork.scale.set(0.17, 0.14, 0.17); cork.position.y = 1.18; g.add(cork);
+  const gl = glowSprite(col, 2.2, 0.7); gl.position.y = 0.6; g.add(gl);
+  const ring = new THREE.Mesh(GEO.ring, own(addMat(col, 0.7))); ring.rotation.x = -Math.PI / 2; ring.scale.setScalar(1.1); ring.position.y = 0.05; g.add(ring);
+  return g;
+}
+function spawnDndPotion() {
+  const world = MATCH.world; if (!world || DND.potions.length >= 5) return null;
+  const pt = safeSpawnPos(world, (Math.random() - 0.5) * 32, (Math.random() - 0.5) * 18);
+  const type = POTION_TYPES[Math.floor(Math.random() * POTION_TYPES.length)];
+  const obj = makePotionMesh(type.col); obj.position.set(pt.x, pt.y, pt.z); MATCH.scene.add(obj);
+  const p = { x: pt.x, y: pt.y, z: pt.z, type: type, obj: obj, t: 0 };
+  DND.potions.push(p); return p;
+}
+function applyPotion(f, p) {
+  const t = p.type.id;
+  if (t === "speed") f.v6SpdT = 8;
+  else if (t === "power") f.v6PowT = 8;
+  else if (t === "shield") { f.v6ShieldT = 8; f.hp = Math.min(f.maxHp, f.hp + f.maxHp * 0.2); }
+  else if (t === "ult") f.meter = Math.min(GAME_DATA.meterMax, f.meter + 50);
+  else if (t === "jump") f.v6JumpT = 8;
+  burst3(MATCH.world, f.pos.x, f.pos.y + 1, f.pos.z, 22, { col: p.type.col, spd: 5, life: 0.6, big: true });
+  v6FloatText(MATCH.world, f.pos.x, f.pos.y + 3, f.pos.z, p.type.txt, p.type.col);
+  playSFX("unlock");
+}
+function dndAliveOnTeam(team) { return MATCH.fighters.filter(function (f) { return f.team === team && !f.ko; }).length; }
+function dndOnKill(killer, victim) {
+  // revive the longest-waiting eliminated teammate of the killer
+  const ghosts = MATCH.fighters.filter(function (f) { return f.team === killer.team && f.ko && f.dndGhost; }).sort(function (a, b) { return (a.dndElimAt || 0) - (b.dndElimAt || 0); });
+  if (!ghosts.length) return null;
+  // don't revive if the killer's team is fully eliminated (match over)
+  if (dndAliveOnTeam(killer.team) === 0) return null;
+  const g = ghosts[0];
+  g.dndGhost = false; g.stocks = 1;
+  respawn3(g);
+  DND.revived++;
+  const beam = new THREE.Mesh(GEO.openCyl, own(addMat(g.team === 0 ? "#3b82f6" : "#ff4757", 0.55))); beam.scale.set(1.1, 14, 1.1); beam.position.set(g.pos.x, 0, g.pos.z); MATCH.scene.add(beam);
+  DND.beams = DND.beams || []; DND.beams.push({ obj: beam, t: 0 });
+  burst3(MATCH.world, g.pos.x, 1, g.pos.z, 40, { col: "#ffffff", dir: [0, 5, 0], spread: 0.4, spd: 5, life: 0.9, big: true });
+  v6Toast("✨ <b>" + v6Esc(killer.name) + "</b> got a kill → <b>" + v6Esc(g.name) + "</b> REVIVED!", g.team === 0 ? "#3b82f6" : "#ff4757");
+  return g;
+}
+function startDodgeDash(ch, size, p2) {
+  DUNGEON.active = false; XD.active = false;
+  size = size === 4 ? 4 : 3;
+  DND.active = true; DND.potions = []; DND.potionT = 4; DND.size = size; DND.revived = 0; DND.beams = [];
+  const roster = [{ ch: ch, team: 0, ctrl: "p1", name: ch.name }];
+  if (p2) roster.push({ ch: rndChar([ch]), team: 0, ctrl: "p2", name: "P2 Ally" });
+  while (roster.filter(function (r) { return r.team === 0; }).length < size) { const c = rndChar(); roster.push({ ch: c, team: 0, ctrl: "cpu", name: "Blue " + c.name }); }
+  for (let i = 0; i < size; i++) { const c = rndChar(); roster.push({ ch: c, team: 1, ctrl: "cpu", name: "Red " + c.name }); }
+  const cfg = { roster: roster, arena: 1, mode: "dnd", dnd: true, title: "DODGE-N-DASH!", stocks: 1, time: 0,
+    onEnd: function (w) { finishDnd(w); } };
+  showScreen3("match"); startMatch(cfg);
+  MATCH.fighters.forEach(function (f) { f.ring && f.ring.material && f.ring.material.color.set(f.team === 0 ? "#3b82f6" : "#ff4757"); });
+}
+function stepDnd(dt) {
+  if (!MATCH.cfg || !MATCH.cfg.dnd || !MATCH.active) return;
+  const world = MATCH.world;
+  // potions
+  DND.potionT -= dt;
+  if (DND.potionT <= 0 && !MATCH.over) { DND.potionT = 6 + Math.random() * 3; spawnDndPotion(); }
+  for (let i = DND.potions.length - 1; i >= 0; i--) {
+    const p = DND.potions[i]; p.t += dt; p.obj.rotation.y += dt * 2; p.obj.position.y = p.y + 0.15 + Math.sin(p.t * 3) * 0.12;
+    const taker = MATCH.fighters.find(function (f) { return !f.ko && Math.hypot(f.pos.x - p.x, f.pos.z - p.z) < 1.3; });
+    if (taker || p.t > 22) { if (taker) applyPotion(taker, p); MATCH.scene.remove(p.obj); DND.potions.splice(i, 1); }
+  }
+  if (DND.beams) for (let i = DND.beams.length - 1; i >= 0; i--) { const b = DND.beams[i]; b.t += dt; b.obj.material.opacity = Math.max(0, 0.55 * (1 - b.t / 1.2)); if (b.t > 1.2) { MATCH.scene.remove(b.obj); DND.beams.splice(i, 1); } }
+  // ghosts: hide eliminated bodies slightly + show ghost marker
+  MATCH.fighters.forEach(function (f) { if (f.ko && f.dndGhost) { f.model.root.visible = true; } });
+  // win check: a team fully eliminated at the same time
+  if (!MATCH.over) {
+    const b = dndAliveOnTeam(0), r = dndAliveOnTeam(1);
+    if (b === 0 || r === 0) finishMatch(b === 0 && r === 0 ? -1 : (b === 0 ? 1 : 0));
+  }
+  updateDndHud();
+}
+function updateDndHud() {
+  const el = v6El("d-hud"); if (!el) return;
+  if (!MATCH.cfg || !MATCH.cfg.dnd || MODE3 !== "match") return;
+  const p1 = MATCH.fighters.find(function (f) { return f.ctrl === "p1"; });
+  const buffs = [];
+  if (p1) { if (p1.v6SpdT > 0) buffs.push("⚡" + Math.ceil(p1.v6SpdT)); if (p1.v6PowT > 0) buffs.push("💪" + Math.ceil(p1.v6PowT)); if (p1.v6ShieldT > 0) buffs.push("🛡️" + Math.ceil(p1.v6ShieldT)); if (p1.v6JumpT > 0) buffs.push("🦘" + Math.ceil(p1.v6JumpT)); }
+  const gh = function (t) { return MATCH.fighters.filter(function (f) { return f.team === t && f.ko; }).length; };
+  el.style.display = "flex";
+  el.innerHTML = '<b>⚡ DODGE-N-DASH</b><span style="color:#3b82f6">🔵 BLUE alive ' + dndAliveOnTeam(0) + (gh(0) ? " (👻" + gh(0) + ")" : "") + '</span><span style="color:#ff4757">🔴 RED alive ' + dndAliveOnTeam(1) + (gh(1) ? " (👻" + gh(1) + ")" : "") + '</span><span>🧪 Potions: ' + DND.potions.length + '</span>' + (buffs.length ? '<span class="dbuff">' + buffs.join(" ") + "</span>" : "") + '<span>Get a kill to revive a 👻 teammate!</span>';
+}
+function finishDnd(w) {
+  DND.active = false;
+  const win = w === 0;
+  const r = recordMatchV6({ mode: "dnd", win: win, kills: p1Kills(), bonus: { gems: win ? 6 : 0 } });
+  v6El("r-title").textContent = win ? "🔵 BLUE TEAM WINS!" : w < 0 ? "DRAW!" : "🔴 RED TEAM WINS!";
+  v6El("r-title").style.color = win ? "#3b82f6" : "#ff4757";
+  v6El("r-sub").innerHTML = "Revives this match: <b>" + DND.revived + "</b>" + rewardLineHtml(r);
+  const rm = v6El("r-rematch"); rm.textContent = "🔁 Rematch"; rm.onclick = function () { startDodgeDash(SETUP.dndCh || CHARACTERS[0], DND.size, false); };
+  const rc = v6El("r-change"); rc.textContent = "⚡ Dodge-n-Dash Setup"; rc.onclick = function () { openV6Panel("dnd"); };
+  showScreen3("result", true);
+}
+
+// ============================================================
+//  SANDBOX
+// ============================================================
+const SB = { ch: null, mode: "1v1", instant: false, infHp: false, enemy: null };
+function startSandbox() {
+  DUNGEON.active = false; XD.active = false;
+  const ch = SB.ch || CHARACTERS[0];
+  const roster = [{ ch: ch, team: 0, ctrl: "p1", name: ch.name }];
+  if (SB.mode === "1v1") roster.push({ ch: SB.enemy || rndChar([ch]), team: 1, ctrl: "cpu" });
+  else if (SB.mode === "1v4") for (let i = 0; i < 4; i++) roster.push({ ch: rndChar(), team: 1, ctrl: "cpu" });
+  else roster.push({ ch: SB.enemy || CHAR_BY_ID.grower || CHARACTERS[1], team: 1, ctrl: "dummy", name: "Dummy" });
+  const cfg = { roster: roster, arena: 0, mode: "sandbox", sandbox: true, sbInstant: SB.instant, sbInfHp: SB.infHp, title: "SANDBOX", stocks: SB.mode === "practice" ? 1 : 3, time: 0,
+    onEnd: function (w) { finishSandbox(w); } };
+  ACC.sandbox = true; // allow locked units while building
+  showScreen3("match"); startMatch(cfg);
+  MATCH.fighters.forEach(function (f) { if (f.ctrl === "dummy") { f.dummy = true; } });
+}
+function finishSandbox(w) {
+  ACC.sandbox = false;
+  v6El("r-title").textContent = "SANDBOX OVER"; v6El("r-title").style.color = "#ffd32a";
+  v6El("r-sub").textContent = "Sandbox is practice — no rewards, but every unit is free to try!";
+  const rm = v6El("r-rematch"); rm.textContent = "🔁 Again"; rm.onclick = function () { startSandbox(); };
+  const rc = v6El("r-change"); rc.textContent = "🧪 Sandbox Setup"; rc.onclick = function () { openV6Panel("sandbox"); };
+  showScreen3("result", true);
+}
+
+// ============================================================
+//  ROGUELIKE
+// ============================================================
+const ROGUE = { active: false, cls: "striker", ch: null, room: 0, rooms: 6, relics: [], hpRatio: 1, kills: 0, ptsEarned: 0 };
+const RELICS = [
+  { id: "dmg", name: "⚔️ Sharpened Edge", d: "+15% damage", apply: function (f) { f.skillDmg = (f.skillDmg || 1) * 1.15; } },
+  { id: "hp", name: "❤️ Heart Crystal", d: "+20% max HP & heal", apply: function (f) { f.maxHp = Math.round(f.maxHp * 1.2); f.hp = f.maxHp; } },
+  { id: "spd", name: "⚡ Wind Boots", d: "+12% speed", apply: function (f) { f.skillSpd = (f.skillSpd || 1) * 1.12; } },
+  { id: "vamp", name: "🧛 Leech Fang", d: "Heal 8% of damage dealt", apply: function (f) { f.rg = f.rg || {}; f.rg.vamp = (f.rg.vamp || 0) + 0.08; } },
+  { id: "ult", name: "🌟 Star Fragment", d: "Start with full Ultimate meter", apply: function (f) { f.meter = GAME_DATA.meterMax; } },
+  { id: "kb", name: "💥 Heavy Hands", d: "+25% knockback", apply: function (f) { f.skillKb = (f.skillKb || 1) * 1.25; } }
+];
+function rogueClassUnit(cls) {
+  const c = ROGUE_CLASSES[cls]; const pool = c.units.map(function (id) { return CHAR_BY_ID[id]; }).filter(Boolean);
+  return pool[0] || CHARACTERS[0];
+}
+function startRoguelike(cls, ch) {
+  DUNGEON.active = false; XD.active = false;
+  ROGUE.active = true; ROGUE.cls = cls; ROGUE.ch = ch || rogueClassUnit(cls); ROGUE.room = 0; ROGUE.relics = []; ROGUE.hpRatio = 1; ROGUE.kills = 0; ROGUE.ptsEarned = 0;
+  launchRogueRoom();
+}
+function rogueWaveSpecs(room) {
+  const ids = ["sword", "bow", "spear", "axe", "dagger", "katana", "hammer", "scythe"];
+  const n = Math.min(4, 1 + Math.floor(room / 1.5) + (room > 2 ? 1 : 0));
+  const arr = [];
+  for (let i = 0; i < n; i++) arr.push({ id: ids[(room * 3 + i * 2) % ids.length], hp: 0.8 + room * 0.14, dmg: 0.75 + room * 0.06 });
+  if (room === ROGUE.rooms - 1) return [{ id: "grower", name: "ROGUE TITAN BOSS", hp: 3.2, dmg: 1.05, boss: true, scale: 1.6 }];
+  if (room === 3) arr.push({ id: "slammy", name: "Elite Slammy", hp: 1.5, dmg: 0.95, elite: true, scale: 1.15 });
+  return arr;
+}
+function launchRogueRoom() {
+  const specs = rogueWaveSpecs(ROGUE.room);
+  const roster = [{ ch: ROGUE.ch, team: 0, ctrl: "p1", name: ROGUE.ch.name }];
+  specs.forEach(function (e) { roster.push({ ch: CHAR_BY_ID[e.id] || CHARACTERS[0], team: 1, ctrl: "cpu", name: e.name }); });
+  const cfg = { roster: roster, arena: ROGUE.room % 3, mode: "rogue", roguelike: true, rogueClass: ROGUE.cls, title: "ROGUELIKE ROOM " + (ROGUE.room + 1), stocks: 1, time: 0, onEnd: function (w) { onRogueEnd(w); } };
+  GAME_DATA.cpuDifficulty = Math.min(10, 3 + ROGUE.room);
+  showScreen3("match"); startMatch(cfg);
+  applyDungeonEnemyOpts(MATCH.fighters.filter(function (f) { return f.team === 1; }), specs);
+  const p1 = MATCH.fighters.find(function (f) { return f.ctrl === "p1"; });
+  if (p1) {
+    ROGUE.relics.forEach(function (r) { r.apply(p1); });
+    p1.hp = Math.max(p1.maxHp * 0.35, p1.maxHp * ROGUE.hpRatio);
+    if (ROGUE.room > 0 && rogueNodeLv(ROGUE.cls, "potion")) { const p = { type: POTION_TYPES[Math.floor(Math.random() * POTION_TYPES.length)] }; applyPotion(p1, p); }
+  }
+  updateRogueHud();
+}
+function updateRogueHud() {
+  const el = v6El("d-hud"); if (!el || !ROGUE.active || MODE3 !== "match") return;
+  el.style.display = "flex";
+  el.innerHTML = "<b>🌀 ROGUELIKE · " + ROGUE_CLASSES[ROGUE.cls].icon + " " + ROGUE_CLASSES[ROGUE.cls].name + "</b><span>Room " + (ROGUE.room + 1) + "/" + ROGUE.rooms + "</span><span>Relics: " + (ROGUE.relics.map(function (r) { return r.name.split(" ")[0]; }).join(" ") || "none") + "</span>";
+}
+function onRogueEnd(w) {
+  const p1 = MATCH.fighters.find(function (f) { return f.ctrl === "p1"; });
+  ROGUE.kills += p1Kills() > ROGUE.kills ? 0 : 0;
+  if (w === 0) {
+    ROGUE.hpRatio = p1 ? Math.max(0.3, p1.hp / p1.maxHp) : 1;
+    ROGUE.kills += MATCH.fighters.filter(function (f) { return f.team === 1; }).length;
+    ROGUE.room++;
+    ACC.roguePts += 1; ROGUE.ptsEarned += 1;
+    if (ROGUE.room >= ROGUE.rooms) { finishRogue(true); return; }
+    saveAcc();
+    showRogueRelicPick();
+  } else finishRogue(false);
+}
+function showRogueRelicPick() {
+  const pool = RELICS.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 3);
+  const el = v6El("v6-relic"); if (!el) { launchRogueRoom(); return; }
+  el.style.display = "flex";
+  el.querySelector(".v6-relic-opts").innerHTML = pool.map(function (r, i) { return '<button data-relic="' + r.id + '"><b>' + r.name + "</b><small>" + r.d + "</small></button>"; }).join("");
+  el.querySelectorAll("[data-relic]").forEach(function (b) { b.onclick = function () { const r = RELICS.filter(function (x) { return x.id === b.dataset.relic; })[0]; if (r) ROGUE.relics.push(r); el.style.display = "none"; launchRogueRoom(); }; });
+}
+function finishRogue(won) {
+  ROGUE.active = false;
+  if (won) { ACC.rogueDone++; ACC.roguePts += 4; ROGUE.ptsEarned += 4; }
+  const r = recordMatchV6({ mode: "rogue", win: won, kills: ROGUE.kills, bonus: { gems: won ? 10 : 0 } });
+  saveAcc();
+  v6El("r-title").textContent = won ? "🌀 ROGUELIKE RUN COMPLETE!" : "🌀 RUN OVER — Room " + (ROGUE.room + 1); v6El("r-title").style.color = won ? "#2ed573" : "#ff4757";
+  v6El("r-sub").innerHTML = "Earned <b>" + ROGUE.ptsEarned + " Roguelike Points</b> (Total: " + ACC.roguePts + "). Spend them in the Class Skill Trees!" + rewardLineHtml(r);
+  const rm = v6El("r-rematch"); rm.textContent = "🔁 New Run"; rm.onclick = function () { startRoguelike(ROGUE.cls, ROGUE.ch); };
+  const rc = v6El("r-change"); rc.textContent = "🌳 Class Skill Trees"; rc.onclick = function () { openV6Panel("rogue"); };
+  showScreen3("result", true);
+}
+
+// ============================================================
+//  stepMatch wrapper
+// ============================================================
+const _stepMatch_v6 = stepMatch;
+stepMatch = function (dt) {
+  _stepMatch_v6(dt);
+  try {
+    if (!MATCH.active) return;
+    v6TickFighters(dt);
+    v6UpdateFloaters(dt);
+    if (MATCH.cfg && MATCH.cfg.dnd) stepDnd(dt);
+    if (XD.active) stepXd(dt);
+    if (ROGUE.active) updateRogueHud();
+    // dummy AI: stands still
+  } catch (e) { if (!stepMatch._err) { stepMatch._err = true; console.error("v6 step", e); } }
+};
+const _cpuThink3_v6 = cpuThink3;
+cpuThink3 = function (f, fighters, dt) { if (f.dummy) return { mx: 0, mz: 0 }; return _cpuThink3_v6(f, fighters, dt); };
+
+// ---------------- rewards for normal matches ----------------
+function v6AwardResult(cfg, winner) {
+  try {
+    if (!cfg || cfg.demo || cfg.sandbox || cfg.dnd) return;
+    const p1 = (cfg.roster || []).find(function (r) { return r.ctrl === "p1" || r.ctrl === "p2"; });
+    const myTeam = p1 ? p1.team : 0;
+    const r = recordMatchV6({ mode: cfg.mode || "match", win: winner < 0 ? null : winner === myTeam, kills: p1Kills() });
+    appendReward(r);
+  } catch (e) { console.error("reward", e); }
+}
+const _showResult_v6 = showResult;
+showResult = function (cfg, w) { _showResult_v6(cfg, w); v6AwardResult(cfg, w); };
+const _finishMatchmade1v1_v6 = finishMatchmade1v1;
+finishMatchmade1v1 = function (winner) {
+  _finishMatchmade1v1_v6(winner);
+  try {
+    const won = winner === 0;
+    const r = recordMatchV6({ mode: "mm", win: won, kills: p1Kills(), noCoins: true });
+    if (ACC.streak >= 100 && !ACC.rainbowOwned) unlockRainbowFire();
+    appendReward(r);
+    v6El("r-sub").insertAdjacentHTML("beforeend", '<div class="v6-reward">🏆 Record: <b>' + MM_DATA.wins + " W - " + MM_DATA.losses + " L</b>" + streakBadgeHtml(ACC.streak) + "</div>");
+  } catch (e) { console.error("mm reward", e); }
+};
+const _finishDungeonVictory_v6 = finishDungeonVictory;
+finishDungeonVictory = function () {
+  _finishDungeonVictory_v6();
+  try { const r = recordMatchV6({ mode: "dungeon", win: true, kills: 3, noCoins: true, bonus: { gems: 12 } }); appendReward(r); } catch (e) {}
+};
+const _recordGame_v6 = recordGame;
+recordGame = function (n, placing) {
+  _recordGame_v6(n, placing);
+  try {
+    const g = n.g; const humanIdx = g.slots.findIndex(function (pi) { return isHuman(pi); });
+    if (humanIdx < 0 || !placing) return;
+    const teamOfHuman = g.slots.indexOf(humanIdx);
+    recordMatchV6({ mode: "tour", win: placing[0] === teamOfHuman, kills: 1 });
+  } catch (e) {}
+};
+
+// ===== mm_v6.js =====
+// ============================================================
+//  v6 MATCHMAKING ADD-ONS: W/L counter, On-Fire winstreak, 1v4
+// ============================================================
+function streakTier(n) {
+  n = n || 0;
+  if (n >= 100) return { cls: "st-rainbow", icon: "🌈🔥", label: "RAINBOW FIRE" };
+  if (n >= 25) return { cls: "st-white", icon: "⚡", label: "WHITE-HOT LEGEND" };
+  if (n >= 10) return { cls: "st-blue", icon: "💙🔥", label: "BLUE INFERNO" };
+  if (n >= 5) return { cls: "st-blaze", icon: "🔥🔥", label: "BLAZING" };
+  if (n >= 3) return { cls: "st-flame", icon: "🔥", label: "ON FIRE" };
+  if (n >= 1) return { cls: "st-spark", icon: "✨", label: "WARM" };
+  return { cls: "st-none", icon: "💤", label: "NO STREAK" };
+}
+function streakBadgeHtml(n) {
+  const t = streakTier(n);
+  return ' <span class="streak-badge ' + t.cls + '">' + t.icon + " " + (n || 0) + " streak · " + t.label + "</span>";
+}
+function mmRecordHtml() {
+  const w = MM_DATA.wins || 0, l = MM_DATA.losses || 0, rate = w + l ? Math.round(w / (w + l) * 100) : 0;
+  return '<div class="v6-mmrec">📊 Record: <b>' + w + " W - " + l + " L</b> · Win Rate <b>" + rate + "%</b>" + streakBadgeHtml(ACC.streak) + rebirthBadge() +
+    (ACC.streak >= 100 ? ' <span class="streak-badge st-rainbow">🌈 Rainbow Fire Unlocked!</span>' : ' <small>(100 streak = 🌈 Rainbow Fire skin)</small>') + "</div>";
+}
+function v6RefreshMM() {
+  const badge = v6El("mm-badge"); if (!badge) return;
+  let box = v6El("v6-mmrec");
+  if (!box) { box = document.createElement("div"); box.id = "v6-mmrec"; badge.parentNode.insertBefore(box, badge.nextSibling); }
+  box.innerHTML = mmRecordHtml();
+}
+const _mmRefresh_v6 = mmRefresh;
+mmRefresh = function () { _mmRefresh_v6(); try { v6RefreshMM(); v6HostSlotsFix(); } catch (e) { console.error("mm v6", e); } };
+
+// ---- 1v4 in Host / Custom Match ----
+function v6HostSlotsFix() {
+  if (MM_STATE.hostKind === "tour" || MM_STATE.fightMode !== "1v4") return;
+  if (MM_STATE.slots.length === 5 && MM_STATE._v14) return;
+  const old = MM_STATE.slots;
+  const slots = [{ role: "p1", ch: (old[0] && old[0].ch) || MM_STATE.ch || CHARACTERS[0], diff: 5, team: 0 }];
+  for (let i = 1; i < 5; i++) slots.push({ role: old[i] ? old[i].role : "cpu", ch: (old[i] && old[i].ch) || rndChar(), diff: (old[i] && old[i].diff) || 5, team: 1 });
+  MM_STATE.slots = slots; MM_STATE._v14 = true;
+  _mmRefresh_v6();
+}
+const _initHostSlots_v6 = initHostSlots;
+initHostSlots = function () { MM_STATE._v14 = false; _initHostSlots_v6(); if (MM_STATE.hostKind !== "tour" && MM_STATE.fightMode === "1v4") v6HostSlotsFix(); };
+
+const _launchHostedLobby_v6 = launchHostedLobby;
+launchHostedLobby = function () {
+  if (MM_STATE.hostKind !== "tour" && MM_STATE.fightMode === "1v4") {
+    DUNGEON.active = false;
+    v6HostSlotsFix();
+    const roster = MM_STATE.slots.slice(0, 5).map(function (sl, idx) {
+      const ch = sl.role === "rand" ? rndChar() : sl.ch;
+      return { ch: ch, team: idx === 0 ? 0 : 1, ctrl: idx === 0 ? "p1" : sl.role === "p2" ? "p2" : "cpu" };
+    });
+    while (roster.length < 5) roster.push({ ch: rndChar(), team: 1, ctrl: "cpu" });
+    const cfg = { roster: roster, arena: MM_STATE.arena, mode: "1v4", title: "ROOM " + MM_STATE.code + " · 1v4", stocks: MM_STATE.stocks, time: MM_STATE.time, onEnd: function (w) { showResult(cfg, w); } };
+    showScreen3("match"); startMatch(cfg);
+    return;
+  }
+  return _launchHostedLobby_v6();
+};
+
+// ---- Rainbow Fire skin in the Skin Shop (unlocked by a 100-win streak; global effect on your fighters) ----
+(function () {
+  if (SKIN_BY_ID.skin_rainbow_fire) return;
+  const sk = { id: "skin_rainbow_fire", ch: "sword", name: "Rainbow Fire", rarity: "legendary", price: 99999, unlock: "streak100", unlockText: "Win 100 matches in a row",
+    desc: "Prismatic animated rainbow-fire aura & flaming stickman effect. Works on every fighter!", pal: {}, parts: [], global: true };
+  SKINS.push(sk); SKIN_BY_ID[sk.id] = sk;
+})();
+function syncRainbowSkin() { if (ACC.rainbowOwned && !isSkinOwned("skin_rainbow_fire")) { PROG.ownedSkins.push("skin_rainbow_fire"); saveProg(); } }
+syncRainbowSkin();
+const _unlockRainbowFire_v6 = unlockRainbowFire;
+unlockRainbowFire = function () { _unlockRainbowFire_v6(); syncRainbowSkin(); };
+const _equipSkin_v6 = equipSkin;
+equipSkin = function (charId, skinId) {
+  if (skinId === "skin_rainbow_fire") { ACC.rainbowEquip = true; saveAcc(); return; }
+  if (!skinId && ACC.rainbowEquip && charId === "sword") { ACC.rainbowEquip = false; saveAcc(); }
+  return _equipSkin_v6(charId, skinId);
+};
+const _shopSelect_v6 = shopSelect;
+shopSelect = function (skin) {
+  _shopSelect_v6(skin);
+  try {
+    if (skin && skin.id === "skin_rainbow_fire") {
+      syncRainbowSkin();
+      const owned = isSkinOwned(skin.id), eq = owned && ACC.rainbowEquip;
+      const act = v6El("sh-action"), uneq = v6El("sh-unequip");
+      if (act) { act.disabled = false; if (eq) { act.textContent = "✅ Equipped"; act.disabled = true; } else if (owned) act.textContent = "👕 Equip Rainbow Fire"; else { act.textContent = "🔒 Win 100 matches in a row"; act.disabled = true; } }
+      if (uneq) uneq.style.display = eq ? "" : "none";
+    }
+  } catch (e) {}
+};
+
 // ===== main3d.js =====
 // ============================================================
 //  MAIN 3D: screens, overlays, attract-mode demo, game loop
@@ -5937,6 +7445,333 @@ function tutInit() {
   let seen = false; try { seen = localStorage.getItem("su3d_tut_seen") === "1"; } catch (e) {}
   if (!seen) openTutorial();
 }
+
+// ===== ui_v6.js =====
+// ============================================================
+//  v6 UI: menu buttons, panels (Account, Tasks, Daily Spin,
+//  Rebirth, Sandbox, Skill Trees, Roguelike, Dodge-n-Dash,
+//  Custom Unit), Starter selection, Dungeon picker
+// ============================================================
+const V6_PANEL = { tab: "account", skillChar: "sword", rogueCls: "striker", custom: null, preview: null };
+
+function v6Modal(id, cls) {
+  let el = v6El(id);
+  if (!el) { el = document.createElement("div"); el.id = id; el.className = "v6-modal " + (cls || ""); document.body.appendChild(el); }
+  return el;
+}
+function closeV6Panel() { const el = v6El("v6-panel"); if (el) el.style.display = "none"; V6_PANEL.preview = null; }
+
+function openV6Panel(tab) {
+  V6_PANEL.tab = tab || "account";
+  const el = v6Modal("v6-panel");
+  el.style.display = "flex";
+  renderV6Panel();
+}
+function renderV6Panel() {
+  const el = v6El("v6-panel"); if (!el) return;
+  const tabs = [["account", "👤 Account"], ["tasks", "✅ Tasks & Unlocks"], ["spin", "🎡 Daily Spin"], ["rebirth", "♻️ Rebirth"], ["skills", "🌳 Skill Trees"], ["rogue", "🌀 Roguelike"], ["dnd", "⚡ Dodge-n-Dash"], ["sandbox", "🧪 Sandbox"], ["custom", "🛠️ Custom Unit"]];
+  let body = "";
+  try {
+    const t = V6_PANEL.tab;
+    body = t === "account" ? uiAccount() : t === "tasks" ? uiTasks() : t === "spin" ? uiSpin() : t === "rebirth" ? uiRebirth() : t === "skills" ? uiSkills() : t === "rogue" ? uiRogue() : t === "dnd" ? uiDnd() : t === "sandbox" ? uiSandbox() : uiCustom();
+  } catch (e) { console.error("v6 panel", e); body = "<p>Something went wrong opening this panel.</p>"; }
+  el.innerHTML = '<div class="v6-card"><div class="v6-head"><div class="v6-tabs">' + tabs.map(function (t) { return '<button data-v6tab="' + t[0] + '" class="' + (V6_PANEL.tab === t[0] ? "on" : "") + '">' + t[1] + "</button>"; }).join("") +
+    '</div><button class="v6-close" id="v6-close">✖</button></div><div class="v6-wallet">' + v6TopbarHtml() + '</div><div class="v6-body">' + body + "</div></div>";
+  v6El("v6-close").onclick = closeV6Panel;
+  el.querySelectorAll("[data-v6tab]").forEach(function (b) { b.onclick = function () { V6_PANEL.tab = b.dataset.v6tab; renderV6Panel(); }; });
+  try { bindV6Panel(); } catch (e) { console.error("v6 bind", e); }
+}
+function unitOptions(sel, all) {
+  return CHARACTERS.map(function (c) { const locked = !all && !isUnitUnlockedV6(c); return '<option value="' + c.id + '"' + (c.id === sel ? " selected" : "") + (locked ? " disabled" : "") + ">" + v6Esc(c.name) + (locked ? " 🔒" : "") + "</option>"; }).join("");
+}
+
+// ---------- Account ----------
+function uiAccount() {
+  const avatars = ["🥷", "🦸", "🧙", "🤖", "🐲", "👑", "🐱", "⚡"];
+  return '<h3>👤 Account</h3><p class="hint">Your progress (Gems, units, tasks, skills, rebirths, custom units, skins, trophies) is saved on this device automatically.</p>' +
+    '<div class="v6-row"><label>Username: <input id="acc-name" maxlength="16" value="' + v6Esc(ACC.name) + '"></label><button id="acc-save" class="go">Save</button></div>' +
+    '<div class="v6-row">Avatar: ' + avatars.map(function (a) { return '<button class="av' + (ACC.avatar === a ? " on" : "") + '" data-av="' + a + '">' + a + "</button>"; }).join("") + "</div>" +
+    '<div class="v6-stats"><span>💎 Gems: <b>' + ACC.gems + "</b></span><span>🪙 Coins: <b>" + (PROG.coins || 0) + "</b></span><span>🔑 Keys: <b>" + ACC.keys + "</b></span><span>✨ Skill Pts: <b>" + ACC.skillPts + "</b></span><span>🌀 Rogue Pts: <b>" + ACC.roguePts + "</b></span>" +
+    "<span>⚔️ Kills: <b>" + ACC.kills + "</b></span><span>🏆 Wins: <b>" + ACC.wins + "</b></span><span>💀 Losses: <b>" + ACC.losses + "</b></span><span>🔥 Best Streak: <b>" + ACC.bestStreak + "</b></span><span>♻️ Rebirths: <b>" + ACC.rebirths + "</b></span><span>🔓 Units: <b>" + countUnlockedUnits() + "/" + CHARACTERS.length + "</b></span><span>🏅 Trophies: <b>" + (MM_DATA.trophies || 0) + "</b></span></div>" +
+    '<h4>💾 Move progress to another device</h4><div class="v6-row"><button id="acc-export">📤 Export Save Code</button><button id="acc-import" class="go">📥 Import Save Code</button></div>' +
+    '<textarea id="acc-code" rows="3" placeholder="Save code appears here / paste a code to import"></textarea><div id="acc-msg" class="hint"></div>';
+}
+// ---------- Tasks ----------
+function uiTasks() {
+  let h = '<h3>✅ Tasks & Unlocks</h3><p class="hint">Unlock units with 💎 Gems OR by completing tasks. Every unit is always free in 🧪 Sandbox!</p><div class="v6-list">';
+  TASKS.forEach(function (t) {
+    const v = Math.min(t.goal, taskValue(t)), done = taskDone(t), claimed = ACC.claimed.indexOf(t.id) >= 0;
+    const ch = CHAR_BY_ID[t.unit];
+    h += '<div class="v6-item"><div><b>' + t.text + "</b><small>Reward: " + (ch ? v6Esc(ch.name) : "") + ' (or 25 💎 if owned)</small><div class="pbar"><i style="width:' + (v / t.goal * 100) + '%"></i></div><small>' + v + " / " + t.goal + "</small></div>" +
+      (claimed ? '<span class="ok">✅ Claimed</span>' : '<button data-claim="' + t.id + '" class="go"' + (done ? "" : " disabled") + ">Claim</button>") + "</div>";
+  });
+  h += '</div><h4>💎 Unlock with Gems</h4><div class="v6-units">';
+  CHARACTERS.filter(function (c) { return !c.custom; }).forEach(function (c) {
+    const un = isUnitUnlockedV6(c);
+    h += '<div class="v6-unit' + (un ? " owned" : "") + '"><b>' + v6Esc(c.name) + "</b><small>" + (un ? "✅ Unlocked" : v6Esc(v6LockText(c))) + "</small>" +
+      (!un && c.id !== "godduality" && c.id !== "astralsovereign" ? '<button data-buyunit="' + c.id + '">💎 ' + gemCostFor(c) + "</button>" : "") + "</div>";
+  });
+  return h + "</div>";
+}
+// ---------- Daily Spin ----------
+function uiSpin() {
+  const free = spinFreeReady();
+  let wait = "";
+  if (!free) { const ms = 24 * 3600 * 1000 - (Date.now() - ACC.spinAt); wait = "Next free spin in " + Math.floor(ms / 3600000) + "h " + Math.ceil(ms % 3600000 / 60000) + "m"; }
+  return '<h3>🎡 Daily Spin</h3><p class="hint">1 free spin every 24h, or spend 1 🔑 Key. ★ Super Rare Jackpot (1.5%) unlocks <b>Astral Sovereign</b>!</p>' +
+    '<div class="wheel-wrap"><div class="wheel-ptr">▼</div><canvas id="spin-canvas" width="320" height="320"></canvas></div>' +
+    '<div class="v6-row center"><button id="spin-free" class="go"' + (free ? "" : " disabled") + '>🎡 FREE SPIN</button><button id="spin-key"' + (ACC.keys > 0 ? "" : " disabled") + ">🔑 Spin with Key (" + ACC.keys + ")</button></div>" +
+    '<div id="spin-msg" class="hint center">' + wait + "</div>";
+}
+function drawWheel(angle) {
+  const c = v6El("spin-canvas"); if (!c || !c.getContext) return;
+  const g = c.getContext("2d"), cx = 160, cy = 160, R = 150, n = SPIN_PRIZES.length, seg = Math.PI * 2 / n;
+  g.clearRect(0, 0, 320, 320);
+  SPIN_PRIZES.forEach(function (p, i) {
+    g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, R, angle + i * seg - Math.PI / 2, angle + (i + 1) * seg - Math.PI / 2); g.closePath();
+    g.fillStyle = p.col; g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 2; g.stroke();
+    g.save(); g.translate(cx, cy); g.rotate(angle + (i + 0.5) * seg - Math.PI / 2); g.fillStyle = "#fff"; g.font = "bold 15px sans-serif"; g.textAlign = "right"; g.fillText(p.label, R - 12, 5); g.restore();
+  });
+  g.beginPath(); g.arc(cx, cy, 24, 0, Math.PI * 2); g.fillStyle = "#1b1636"; g.fill(); g.strokeStyle = "#ffd32a"; g.stroke();
+}
+function animateSpin(res, useKey) {
+  const n = SPIN_PRIZES.length, seg = Math.PI * 2 / n;
+  const target = -(res.idx + 0.5) * seg + Math.PI * 2 * 5;
+  const start = SPIN.angle % (Math.PI * 2), t0 = performance.now(), dur = 3800;
+  SPIN.spinning = true;
+  (function frame(now) {
+    const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    SPIN.angle = start + (target - start) * e; drawWheel(SPIN.angle);
+    if (p < 1) requestAnimationFrame(frame);
+    else { SPIN.spinning = false; const msg = grantSpinPrize(res.prize); const m = v6El("spin-msg"); if (m) m.innerHTML = "<b>" + msg + "</b>"; v6Toast(msg, "#ffd32a", 3500); setTimeout(function () { if (V6_PANEL.tab === "spin") renderV6Panel(); }, 1800); }
+  })(t0);
+}
+// ---------- Rebirth ----------
+function uiRebirth() {
+  const ok = rebirthEligible();
+  let h = '<h3>♻️ Rebirth</h3><p class="hint">Rebirth resets your Gem-unlocked units & Gems, but keeps stats, skins, custom units, rebirth count & cosmetics. Each rebirth grants rare <b>flex cosmetics</b> + skill points!</p>' +
+    "<p>Rebirths: <b>" + ACC.rebirths + "</b> · Requirement: unlock 10+ units, 500+ trophies, or 15 wins. " + (ok ? "✅ Ready!" : "🔒 Not yet (" + countUnlockedUnits() + " units unlocked)") + "</p><div class=\"v6-list\">";
+  REBIRTH_COS.forEach(function (c) {
+    const owned = ACC.cosmetics.indexOf(c.id) >= 0, eq = ACC.cosEquip === c.id;
+    h += '<div class="v6-item"><div><b>' + c.icon + " " + c.name + "</b><small>Rebirth " + c.n + (c.n === 2 ? " (+ Astral Sovereign!)" : "") + "</small></div>" + (owned ? '<button data-cos="' + c.id + '" class="' + (eq ? "" : "go") + '">' + (eq ? "✅ Equipped (unequip)" : "Equip") + "</button>" : '<span class="hint">🔒</span>') + "</div>";
+  });
+  h += '</div><div class="v6-row"><span>🌈🔥 Rainbow Fire: ' + (ACC.rainbowOwned ? (ACC.rainbowEquip ? "Equipped" : "Owned") : "Win 100 matches in a row!") + "</span>" + (ACC.rainbowOwned ? '<button data-rainbow="1">' + (ACC.rainbowEquip ? "Unequip" : "Equip") + "</button>" : "") + "</div>";
+  h += '<div class="v6-row center"><button id="rb-go" class="go"' + (ok ? "" : " disabled") + ">♻️ REBIRTH NOW</button></div><div id=\"rb-confirm\" class=\"hint\"></div>";
+  return h;
+}
+// ---------- Skill trees ----------
+function uiSkills() {
+  const id = V6_PANEL.skillChar, ch = CHAR_BY_ID[id] || CHARACTERS[0], s = unitSkills(ch.id);
+  let h = '<h3>🌳 Unit Skill Trees</h3><div class="v6-row"><label>Unit: <select id="sk-char">' + unitOptions(ch.id, true) + '</select></label><span>✨ ' + ACC.skillPts + " · 💎 " + ACC.gems + '</span><button id="sk-reset">Reset (refund ✨)</button></div><div class="v6-tree">';
+  UNIT_TREE.forEach(function (b) {
+    h += '<div class="v6-branch"><h4>' + b.name + "</h4>";
+    b.nodes.forEach(function (nd, i) {
+      const owned = s[b.br] > i, next = s[b.br] === i, c = unitNodeCost(i);
+      const label = b.br === "alt" && i === 0 ? nd.n + " (" + elementFor(ch) + ")" : nd.n;
+      h += '<div class="v6-node' + (owned ? " owned" : next ? " next" : "") + '"><b>' + (owned ? "✅ " : "") + label + "</b><small>" + nd.d + "</small>" + (next ? '<button data-sk="' + b.br + '" class="go">' + c.sp + " ✨ / " + c.gems + " 💎</button>" : owned ? "" : "<small>🔒</small>") + "</div>";
+    });
+    h += "</div>";
+  });
+  return h + "</div>";
+}
+// ---------- Roguelike ----------
+function uiRogue() {
+  const cls = V6_PANEL.rogueCls;
+  let h = '<h3>🌀 Roguelike Mode</h3><p class="hint">Pick a class, fight through ' + 6 + ' escalating rooms, grab relics between rooms, and earn Roguelike Points for permanent class upgrades.</p><div class="v6-row">';
+  Object.keys(ROGUE_CLASSES).forEach(function (k) { const c = ROGUE_CLASSES[k]; h += '<button data-rcls="' + k + '" class="' + (cls === k ? "on" : "") + '">' + c.icon + " " + c.name + "<small>" + c.desc + "</small></button>"; });
+  h += '</div><div class="v6-row"><label>Fighter: <select id="rg-char">' + ROGUE_CLASSES[cls].units.map(function (id) { return CHAR_BY_ID[id]; }).filter(Boolean).map(function (c) { return '<option value="' + c.id + '">' + v6Esc(c.name) + "</option>"; }).join("") + '</select></label><button id="rg-start" class="go">🌀 START RUN ▶</button><span>🌀 Roguelike Points: <b>' + ACC.roguePts + "</b></span></div>";
+  h += '<h4>🌳 ' + ROGUE_CLASSES[cls].name + ' Class Skill Tree (permanent)</h4><div class="v6-tree"><div class="v6-branch">';
+  ROGUE_TREE[cls].forEach(function (nd) {
+    const lv = rogueNodeLv(cls, nd.id), cost = nd.cost * (lv + 1);
+    h += '<div class="v6-node' + (lv >= nd.max ? " owned" : " next") + '"><b>' + nd.name + "</b><small>" + nd.d + "</small><small>Level " + lv + "/" + nd.max + "</small>" + (lv < nd.max ? '<button data-rsk="' + nd.id + '" class="go">' + cost + " 🌀</button>" : "✅ MAX") + "</div>";
+  });
+  return h + "</div></div>";
+}
+// ---------- Dodge-n-Dash ----------
+function uiDnd() {
+  return '<h3>⚡ Dodge-n-Dash</h3><p class="hint">🔵 Blue vs 🔴 Red! If you get KO\'d you become a 👻 ghost — a living teammate must get a kill to revive you. Grab random 🧪 potions for temporary buffs. A team loses only when ALL its fighters are eliminated at the same time!</p>' +
+    '<div class="v6-row"><label>Your fighter: <select id="dnd-char">' + unitOptions((SETUP.dndCh && SETUP.dndCh.id) || "sword", false) + "</select></label>" +
+    '<label>Team size: <select id="dnd-size"><option value="3">3v3</option><option value="4">4v4</option></select></label><label><input type="checkbox" id="dnd-p2"> P2 teammate (local)</label></div>' +
+    '<div class="v6-row center"><button id="dnd-start" class="go">⚡ START DODGE-N-DASH ▶</button></div>';
+}
+// ---------- Sandbox ----------
+function uiSandbox() {
+  const cur = SB.ch ? SB.ch.id : "sword";
+  let h = '<h3>🧪 Sandbox Mode</h3><p class="hint">Try ANY unit — even locked ones and custom units! No rewards, just fun.</p><div class="v6-units sb-units">';
+  CHARACTERS.forEach(function (c) { h += '<button class="v6-unit pick' + (c.id === cur ? " on" : "") + '" data-sbch="' + c.id + '"><b>' + v6Esc(c.name) + "</b><small>" + (c.custom ? "🛠️ custom" : isUnitUnlockedV6(c) || ACC.sandbox ? "" : "🔒 try it!") + "</small></button>"; });
+  h += '</div><div class="v6-row"><span class="lbl">Mode:</span>' + [["1v1", "1v1"], ["1v4", "1v4 (you vs 4)"], ["practice", "Free Practice (dummy)"]].map(function (m) { return '<button data-sbmode="' + m[0] + '" class="' + (SB.mode === m[0] ? "on" : "") + '">' + m[1] + "</button>"; }).join("") + "</div>";
+  h += '<div class="v6-row"><label><input type="checkbox" id="sb-instant"' + (SB.instant ? " checked" : "") + '> 🌟 Instant Ult</label><label><input type="checkbox" id="sb-inf"' + (SB.infHp ? " checked" : "") + "> ❤️ Infinite HP</label></div>";
+  h += '<div class="v6-row center"><button id="sb-start" class="go">🧪 START SANDBOX ▶</button></div>';
+  return h;
+}
+// ---------- Custom Unit ----------
+function defaultCustomDraft() { return { name: "", color: "#3498db", joint: "#ffd32a", weapon: "sword", basic: "weapon", perk: "none", ult: "cataclysm" }; }
+function uiCustom() {
+  const d = V6_PANEL.custom || (V6_PANEL.custom = defaultCustomDraft());
+  const sel = function (id, list, cur) { return '<select id="' + id + '">' + list.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === cur ? " selected" : "") + ">" + o[1] + (o[2] ? " — " + o[2] : "") + "</option>"; }).join("") + "</select>"; };
+  let h = '<h3>🛠️ Custom Unit Generator <small class="prem">PREMIUM</small></h3><p class="hint">Design your own stickman! Cost: <b>500 💎</b> or <b>1,000 🪙</b> per custom unit. Preview is free — try it in 🧪 Sandbox too.</p><div class="cu-grid"><div class="cu-form">' +
+    '<label>Name: <input id="cu-name" maxlength="18" value="' + v6Esc(d.name) + '" placeholder="My Unit"></label>' +
+    '<label>Body color: <input type="color" id="cu-color" value="' + d.color + '"></label><label>Joint / glow color: <input type="color" id="cu-joint" value="' + d.joint + '"></label>' +
+    "<label>Weapon: " + sel("cu-weapon", CUSTOM_WEAPONS, d.weapon) + "</label><label>Basic Ability: " + sel("cu-basic", CUSTOM_BASICS, d.basic) + "</label><label>Passive Perk: " + sel("cu-perk", CUSTOM_PERKS, d.perk) + "</label><label>Ultimate: " + sel("cu-ult", CUSTOM_ULTS, d.ult) + "</label>" +
+    '<div class="v6-row"><button id="cu-forge-gems" class="go">⚒️ Forge for 500 💎</button><button id="cu-forge-coins" class="go">⚒️ Forge for 1,000 🪙</button></div><div id="cu-msg" class="hint"></div></div>' +
+    '<div class="cu-prev"><canvas id="cu-canvas" width="260" height="300"></canvas><small>Live 3D preview</small></div></div>';
+  h += "<h4>Your Custom Units (" + ACC.customUnits.length + "/8)</h4><div class=\"v6-list\">" + (ACC.customUnits.map(function (u) { return '<div class="v6-item"><div><b>' + v6Esc(u.name) + "</b><small>" + u.weapon + " · " + u.basic + " · " + u.ult + '</small></div><button data-cutest="' + u.id + '">🧪 Test</button><button data-cudel="' + u.id + '">🗑️</button></div>'; }).join("") || '<div class="hint">None yet.</div>') + "</div>";
+  return h;
+}
+function renderCustomPreview() {
+  const cv = v6El("cu-canvas"); if (!cv || !V6_PANEL.custom) return;
+  try {
+    const d = V6_PANEL.custom;
+    if (!V6_PANEL.preview || V6_PANEL.preview.cv !== cv) {
+      const rnd = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); rnd.setSize(260, 300, false);
+      const sc = new THREE.Scene(); galLights(sc);
+      const cam = new THREE.PerspectiveCamera(40, 260 / 300, 0.1, 100); cam.position.set(0, 1.6, 5.2); cam.lookAt(0, 1.1, 0);
+      V6_PANEL.preview = { cv: cv, rnd: rnd, sc: sc, cam: cam, m: null, t: 0 };
+    }
+    const P = V6_PANEL.preview;
+    if (P.m) { P.sc.remove(P.m.root); }
+    const ch = makeCustomChar(Object.assign({}, d, { id: "preview_custom" }));
+    P.m = buildStickman(ch); P.sc.add(P.m.root);
+    if (!P.running) { P.running = true; (function loop() { if (!V6_PANEL.preview || V6_PANEL.tab !== "custom" || !v6El("cu-canvas")) { if (V6_PANEL.preview) V6_PANEL.preview.running = false; return; } const Q = V6_PANEL.preview; Q.t += 0.016; if (Q.m) { Q.m.root.rotation.y = Math.sin(Q.t * 0.6) * 0.8; poseModel(Q.m, animPose("idle", Q.t), 0, Q.t); } Q.rnd.render(Q.sc, Q.cam); requestAnimationFrame(loop); })(); }
+  } catch (e) { console.error("preview", e); }
+}
+
+function bindV6Panel() {
+  const on = function (id, fn) { const e = v6El(id); if (e) e.onclick = fn; };
+  // account
+  on("acc-save", function () { const v = (v6El("acc-name").value || "").trim().slice(0, 16); if (v) ACC.name = v; saveAcc(); renderV6Panel(); });
+  document.querySelectorAll("[data-av]").forEach(function (b) { b.onclick = function () { ACC.avatar = b.dataset.av; saveAcc(); renderV6Panel(); }; });
+  on("acc-export", function () { v6El("acc-code").value = exportSaveCode(); v6El("acc-msg").textContent = "Copied? Select the code and copy it. Paste it on another device and press Import."; });
+  on("acc-import", function () { const ok = importSaveCode(v6El("acc-code").value); v6El("acc-msg").textContent = ok ? "✅ Save imported!" : "❌ That code didn't work."; if (ok) renderV6Panel(); });
+  // tasks
+  document.querySelectorAll("[data-claim]").forEach(function (b) { b.onclick = function () { claimTask(b.dataset.claim); renderV6Panel(); }; });
+  document.querySelectorAll("[data-buyunit]").forEach(function (b) { b.onclick = function () { buyUnitGems(b.dataset.buyunit); renderV6Panel(); }; });
+  // spin
+  if (V6_PANEL.tab === "spin") { drawWheel(SPIN.angle); }
+  const spin = function (useKey) { const res = doDailySpin(useKey, null); if (res) { renderV6Panel(); animateSpin(res, useKey); } };
+  on("spin-free", function () { spin(false); }); on("spin-key", function () { spin(true); });
+  // rebirth
+  on("rb-go", function () { const c = v6El("rb-confirm"); if (c && c.dataset.armed !== "1") { c.dataset.armed = "1"; c.innerHTML = "⚠️ This resets Gem unlocks & Gems. <button id='rb-yes' class='go'>Yes, Rebirth!</button>"; on("rb-yes", function () { if (doRebirth()) { v6Toast("♻️ REBIRTH " + ACC.rebirths + "! New cosmetics unlocked!", "#ffd32a", 4000); renderV6Panel(); } }); return; } });
+  document.querySelectorAll("[data-cos]").forEach(function (b) { b.onclick = function () { ACC.cosEquip = ACC.cosEquip === b.dataset.cos ? null : b.dataset.cos; saveAcc(); renderV6Panel(); }; });
+  document.querySelectorAll("[data-rainbow]").forEach(function (b) { b.onclick = function () { ACC.rainbowEquip = !ACC.rainbowEquip; saveAcc(); renderV6Panel(); }; });
+  // skills
+  const sc = v6El("sk-char"); if (sc) sc.onchange = function () { V6_PANEL.skillChar = sc.value; renderV6Panel(); };
+  document.querySelectorAll("[data-sk]").forEach(function (b) { b.onclick = function () { buyUnitSkill(V6_PANEL.skillChar, b.dataset.sk); renderV6Panel(); }; });
+  on("sk-reset", function () { resetUnitSkills(V6_PANEL.skillChar); renderV6Panel(); });
+  // rogue
+  document.querySelectorAll("[data-rcls]").forEach(function (b) { b.onclick = function () { V6_PANEL.rogueCls = b.dataset.rcls; renderV6Panel(); }; });
+  document.querySelectorAll("[data-rsk]").forEach(function (b) { b.onclick = function () { buyRogueSkill(V6_PANEL.rogueCls, b.dataset.rsk); renderV6Panel(); }; });
+  on("rg-start", function () { const c = CHAR_BY_ID[v6El("rg-char").value]; closeV6Panel(); startRoguelike(V6_PANEL.rogueCls, c); });
+  // dnd
+  on("dnd-start", function () { const c = CHAR_BY_ID[v6El("dnd-char").value] || CHARACTERS[0]; SETUP.dndCh = c; closeV6Panel(); startDodgeDash(c, +v6El("dnd-size").value, v6El("dnd-p2").checked); });
+  // sandbox
+  document.querySelectorAll("[data-sbch]").forEach(function (b) { b.onclick = function () { SB.ch = CHAR_BY_ID[b.dataset.sbch]; renderV6Panel(); }; });
+  document.querySelectorAll("[data-sbmode]").forEach(function (b) { b.onclick = function () { SB.mode = b.dataset.sbmode; renderV6Panel(); }; });
+  const si = v6El("sb-instant"); if (si) si.onchange = function () { SB.instant = si.checked; };
+  const sf = v6El("sb-inf"); if (sf) sf.onchange = function () { SB.infHp = sf.checked; };
+  on("sb-start", function () { closeV6Panel(); startSandbox(); });
+  // custom
+  if (V6_PANEL.tab === "custom") {
+    const d = V6_PANEL.custom;
+    [["cu-name", "name"], ["cu-color", "color"], ["cu-joint", "joint"], ["cu-weapon", "weapon"], ["cu-basic", "basic"], ["cu-perk", "perk"], ["cu-ult", "ult"]].forEach(function (p) {
+      const e = v6El(p[0]); if (!e) return;
+      e.oninput = function () { d[p[1]] = e.value; if (p[1] !== "name") renderCustomPreview(); };
+    });
+    const forge = function (pay) { const r = forgeCustomUnit(d, pay); const m = v6El("cu-msg"); if (r.ok) { v6Toast("⚒️ Forged <b>" + v6Esc(r.ch.name) + "</b>!", "#2ed573"); V6_PANEL.custom = defaultCustomDraft(); renderV6Panel(); } else if (m) m.textContent = "❌ " + r.msg; };
+    on("cu-forge-gems", function () { forge("gems"); }); on("cu-forge-coins", function () { forge("coins"); });
+    document.querySelectorAll("[data-cudel]").forEach(function (b) { b.onclick = function () { deleteCustomUnit(b.dataset.cudel); renderV6Panel(); }; });
+    document.querySelectorAll("[data-cutest]").forEach(function (b) { b.onclick = function () { SB.ch = CHAR_BY_ID[b.dataset.cutest]; closeV6Panel(); startSandbox(); }; });
+    renderCustomPreview();
+  }
+}
+
+// ---------- Starter selection ----------
+function buildStarterModal() {
+  const el = v6Modal("v6-starter");
+  const info = { sword: ["⚔️", "Sword", "Balanced melee fighter"], bow: ["🏹", "Bow", "Ranged archer"], staff: ["🧙", "Wizard", "Magic staff caster"] };
+  el.innerHTML = '<div class="v6-card starter"><h2>✨ Choose Your Starter!</h2><p class="hint">Pick one to begin. You also get a couple of base fighters. Unlock more with 💎 Gems or Tasks — or try everything in 🧪 Sandbox!</p><div class="starter-opts">' +
+    STARTERS.map(function (id) { const i = info[id]; return '<button data-starter="' + id + '"><span class="st-ic">' + i[0] + "</span><b>" + i[1] + "</b><small>" + i[2] + "</small></button>"; }).join("") + "</div></div>";
+  el.querySelectorAll("[data-starter]").forEach(function (b) { b.onclick = function () { chooseStarter(b.dataset.starter); }; });
+}
+
+// ---------- Dungeon picker ----------
+function buildDungeonPicker() {
+  const setup = v6El("setup"); if (!setup || v6El("s-dtype")) return;
+  const box = document.createElement("div"); box.id = "s-dtype"; box.className = "row opts"; box.style.display = "none";
+  box.innerHTML = '<span class="lbl">Dungeon:</span>' + Object.keys(DUNGEON_TYPES).map(function (k) { return '<button data-dtype="' + k + '">' + DUNGEON_TYPES[k].icon + " " + DUNGEON_TYPES[k].name + "</button>"; }).join("") + '<span id="s-dtype-desc" class="hint"></span>';
+  const anchor = v6El("s-ddiff"); (anchor && anchor.parentNode ? anchor.parentNode : setup).insertBefore(box, anchor ? anchor.nextSibling : null);
+  box.querySelectorAll("[data-dtype]").forEach(function (b) { b.onclick = function () { SETUP.dungeonType = b.dataset.dtype; refreshDungeonPicker(); }; });
+}
+function refreshDungeonPicker() {
+  const box = v6El("s-dtype"); if (!box) return;
+  box.style.display = SETUP.mode === "dungeon" ? "" : "none";
+  box.querySelectorAll("[data-dtype]").forEach(function (b) { b.classList.toggle("on", b.dataset.dtype === (SETUP.dungeonType || "abyssal")); });
+  const d = v6El("s-dtype-desc"); if (d) d.textContent = DUNGEON_TYPES[SETUP.dungeonType || "abyssal"].desc;
+}
+
+// ---------- menu buttons + topbar ----------
+function buildV6Menu() {
+  const modes = document.querySelector("#menu .modes"); if (!modes || v6El("v6-menu-added")) return;
+  const items = [["dnd", "⚡", "DODGE-N-DASH", "Red vs Blue · revive teammates!"], ["rogue", "🌀", "ROGUELIKE", "classes, relics & class trees"], ["sandbox", "🧪", "SANDBOX", "try ANY unit free"],
+    ["skills", "🌳", "SKILL TREES", "upgrade your units"], ["spin", "🎡", "DAILY SPIN", "free daily prizes + jackpot"], ["tasks", "✅", "TASKS & UNLOCKS", "earn units with Gems or tasks"],
+    ["custom", "🛠️", "CUSTOM UNIT", "design your own (premium)"], ["account", "👤", "ACCOUNT", "profile, rebirth & save codes"]];
+  items.forEach(function (it) { const b = document.createElement("button"); b.type = "button"; b.dataset.v6go = it[0]; b.innerHTML = it[1] + "<b>" + it[2] + "</b><small>" + it[3] + "</small>"; b.onclick = function () { openV6Panel(it[0]); }; modes.appendChild(b); });
+  const mark = document.createElement("span"); mark.id = "v6-menu-added"; mark.style.display = "none"; modes.appendChild(mark);
+  const bar = document.createElement("div"); bar.id = "v6-topbar"; document.body.appendChild(bar); bar.innerHTML = v6TopbarHtml();
+  bar.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("#v6-acc-open")) openV6Panel("account"); });
+  const relic = v6Modal("v6-relic"); relic.innerHTML = '<div class="v6-card"><h2>🎁 Choose a Relic!</h2><div class="v6-relic-opts"></div></div>';
+  const l1 = document.querySelector("#menu .logo .l2"); if (l1) l1.textContent = "ULTIMATES 3D · STICKMEN ARENA";
+}
+function fixLockedLabels() {
+  document.querySelectorAll(".card.locked").forEach(function (d) { const ch = CHAR_BY_ID[d.dataset.id]; const cu = d.querySelector(".cu"); if (ch && cu) cu.textContent = ch.id === "godduality" ? "Beat Dungeon Mode to unlock" : v6LockText(ch).replace("🔒 ", "🔒 "); });
+}
+
+// locked click messages
+const _fillCards_v6 = fillCards;
+fillCards = function (container, onPick, allowLocked) {
+  _fillCards_v6(container, function (ch) {
+    if (!allowLocked && !isCharUnlocked(ch) && ch.id !== "godduality") { showBigText("LOCKED: " + v6LockText(ch).replace("🔒 ", "").toUpperCase(), "#ffd32a", true); return; }
+    onPick(ch);
+  }, allowLocked);
+  // custom group
+  try {
+    const customs = CHARACTERS.filter(function (c) { return c.custom; });
+    if (customs.length) {
+      const h = document.createElement("h4"); h.className = "grp"; h.textContent = "🛠️ Custom Units"; container.appendChild(h);
+      customs.forEach(function (ch) { const d = document.createElement("div"); d.className = "card"; d.dataset.id = ch.id; d.innerHTML = '<img src="' + renderThumb(ch, false) + '" alt=""><div class="cn">' + v6Esc(ch.name) + '</div><div class="cu">' + ch.ult.name + "</div>"; d.onclick = function () { onPick(ch); }; container.appendChild(d); });
+    }
+    fixLockedLabels();
+  } catch (e) { console.error("cards v6", e); }
+};
+
+// host 1v4 button
+function build1v4Button() {
+  const span = v6El("h-fight-opts"); if (!span || span.querySelector('[data-hmode="1v4"]')) return;
+  const b = document.createElement("button"); b.dataset.hmode = "1v4"; b.textContent = "1v4";
+  b.onclick = function () { MM_STATE.fightMode = "1v4"; initHostSlots(); mmRefresh(); };
+  span.appendChild(b);
+}
+
+// quitting a match should stop v6 modes
+function v6StopModes() { try { XD.active = false; ROGUE.active = false; DND.active = false; ACC.sandbox = false; const r = v6El("v6-relic"); if (r) r.style.display = "none"; const h = v6El("d-hud"); if (h && !DUNGEON.active) h.style.display = "none"; } catch (e) {} }
+
+function v6Init() {
+  [["menu", buildV6Menu], ["starter", buildStarterModal], ["picker", buildDungeonPicker], ["1v4", build1v4Button]].forEach(function (p) { try { p[1](); } catch (e) { console.error("v6 " + p[0], e); } });
+  try {
+    const _sr = setupRefresh; setupRefresh = function () { _sr(); refreshDungeonPicker(); fixLockedLabels(); };
+    ["m-menu", "r-menu"].forEach(function (id) { const b = v6El(id); if (b) b.addEventListener("click", v6StopModes); });
+    refreshDungeonPicker(); updateV6Displays(); mmRefreshSafe();
+    maybeShowStarter();
+  } catch (e) { console.error("v6 init", e); }
+}
+function mmRefreshSafe() { try { v6RefreshMM(); } catch (e) {} }
+
+// wrap boot3 so v6 UI is created after the base game boots
+const _boot3_v6 = boot3;
+boot3 = function () { _boot3_v6(); try { v6Init(); } catch (e) { console.error("v6 boot", e); } };
+
+// ui_v6 loads AFTER main3d, which boots immediately: initialize now if already booted.
+setTimeout(function () { try { if (!v6El("v6-menu-added")) v6Init(); } catch (e) { console.error("v6 late init", e); } }, 0);
 </script>
 </body>
 </html>
