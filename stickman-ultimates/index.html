@@ -201,7 +201,7 @@ body.touch.m-match #touch { display: flex; }
 <div id="nogl"><div>😢 This device couldn't start 3D (WebGL). Try Safari or Chrome with hardware acceleration on.</div></div>
 
 <header id="topbar">
-  <h1>⚡ Stickman Ultimates <span>3D · v5</span></h1>
+  <h1>⚡ Stickman Ultimates <span>3D · v5.2</span></h1>
   <div class="coin-pill">🪙 <b class="coin-val">0</b> · 🔑 <b class="tok-val">0</b></div>
   <nav><button id="nav-home">🏠</button><button id="nav-play">🥊 Play</button><button id="nav-mm">⚔️ Matchmaking</button><button id="nav-shop">🛍️ Shop</button><button id="nav-gallery">🖼️ Gallery</button></nav>
 </header>
@@ -1159,6 +1159,7 @@ function applySkinToModel(m, skin) {
     } else if (pt === "theaterMask" || pt === "plumedMask") {
       const mask = add(HALF_SPHERE, own(matPhong("#f7f7ff", { shininess: 140 })), headG);
       mask.scale.set(11.8, 11.8, 11.8); mask.rotation.z = -Math.PI / 2; mask.position.x = 1.2;
+      if (pt === "theaterMask") mask.userData.theaterMask = true;
       if (pt === "plumedMask") {
         const pl = add(GEO.cone, matG, headG); pl.scale.set(3, 14, 3); pl.position.set(-2, 14, 6); pl.rotation.set(0.3, 0, 0.45);
       }
@@ -1935,6 +1936,7 @@ function buildStickman(ch, opts) {
   } else if (ch.id === "godduality" && !opts.ghost) {
     applyGodVisual(m, "base");
   }
+  if (ch.id === "willymask" && !opts.ghost) ensureWillyMask(m);
   root.traverse(function (o) { if (o.isMesh) { o.castShadow = false; } });
   return m;
 }
@@ -2069,6 +2071,34 @@ function buildExtras3(ch, M, body) {
     return function (t, j) { gh.forEach(function (h, i) { h.position.set(j.head[0] - 10 - i * 9, -j.head[1] + 2 + Math.sin(t * 3 + i) * 2, -6 - i * 6); }); };
   }
   return null;
+}
+
+// ---- v5.2 Willy the Mask: a mask worn on the face (default look) or the Phantom skin's theater mask ----
+function ensureWillyMask(m) {
+  let mask = null;
+  m.headG.children.forEach(function (c) { if (c.userData && c.userData.theaterMask) mask = c; });
+  if (!mask) {
+    mask = new THREE.Mesh(HALF_SPHERE, own(matPhong("#f4ecff", { shininess: 150, emissive: "#e056fd", emissiveIntensity: 0.18 })));
+    mask.scale.set(11.6, 11.6, 11.6); mask.rotation.z = -Math.PI / 2; mask.position.x = 1.4;
+    const e1 = new THREE.Mesh(EYE_GEO, own(matPhong("#2a1035"))), e2 = new THREE.Mesh(EYE_GEO, own(matPhong("#2a1035")));
+    e1.scale.set(1.2, 3.2, 2.4); e2.scale.set(1.2, 3.2, 2.4); e1.position.set(0.9, 0.35, 0.3); e2.position.set(0.9, -0.35, 0.3);
+    mask.add(e1); mask.add(e2);
+    m.headG.add(mask);
+  }
+  m.willyMask = mask;
+  m.willyMaskHome = { parent: mask.parent, pos: mask.position.clone(), rot: mask.rotation.clone(), scale: mask.scale.clone() };
+}
+function willyMaskToHand(m) {
+  if (!m || !m.willyMask || m.willyMaskOff) return;
+  const k = m.willyMask, h = m.willyMaskHome;
+  m.body.add(k); m.willyMaskOff = true;
+  k.scale.copy(h.scale);
+}
+function restoreWillyMask(m) {
+  if (!m || !m.willyMask || !m.willyMaskOff) return;
+  const k = m.willyMask, h = m.willyMaskHome;
+  h.parent.add(k); k.position.copy(h.pos); k.rotation.copy(h.rot); k.scale.copy(h.scale);
+  m.willyMaskOff = false;
 }
 
 // ===== weapons3d.js =====
@@ -2555,7 +2585,7 @@ function makeFighter3(ch, opts) {
     yaw: opts.yaw || 0, fwd: { x: Math.cos(opts.yaw || 0), z: -Math.sin(opts.yaw || 0) }, liftFx: 0, onGround: true,
     anim: "idle", animT: Math.random(), atkT: -1, ultT: -1, sup: 0, superT: 0, reverting: false, growS: 1, growTarget: 1, baseScale: opts.scale || 1,
     hp: hp, maxHp: hp, meter: 0, team: opts.team || 0, ctrl: opts.ctrl || "cpu", name: opts.name || ch.name,
-    dashT: 0, dashCd: 0, hurtT: 0, ko: false, koT: 0, slowT: 0, stunT: 0, weakenT: 0, dmgBuffT: 0, spdBuffT: 0, atkCharge: 0, atkChargeFired: 0, jrForm: null, godForm: "light", godTransformed: false, greedyCount: 0, willySlam: null, willyLeapCd: 0, lastPose: P.idle1, moving: false, dmgDealt: 0 };
+    dashT: 0, dashCd: 0, hurtT: 0, ko: false, koT: 0, slowT: 0, stunT: 0, weakenT: 0, dmgBuffT: 0, spdBuffT: 0, atkCharge: 0, atkChargeFired: 0, jrForm: null, godForm: "light", godTransformed: false, greedyCount: 0, willySlam: null, willyLeapCd: 0, maskSlamCd: 0, maskImpactT: 0, lastPose: P.idle1, moving: false, dmgDealt: 0 };
 }
 function setYaw(f, yaw) { f.yaw = yaw; f.fwd.x = Math.cos(yaw); f.fwd.z = -Math.sin(yaw); }
 function faceToward(f, x, z) { const dx = x - f.pos.x, dz = z - f.pos.z; if (dx * dx + dz * dz > 1e-4) setYaw(f, Math.atan2(-dz, dx)); }
@@ -2566,6 +2596,7 @@ function fighterPose3(f) {
   if (f.ko) return P.hurt;
   if (f.hurtT > 0) return animPose("hurt", 0.35 - f.hurtT);
   if (f.stunT > 0) return P.hurt;
+  if (f.willySlam && f.willySlam.mask && !f.ko) return P.slS || animPose("slam", 0.3); // mask raised overhead, diving
   if (f.atkT >= 0) return animPose(activeAttackAnim(f), f.atkT);
   if (f.dashT > 0) return P.stS;
   if (!f.onGround) return P.jump;
@@ -2580,6 +2611,7 @@ function renderFighter3(f, t) {
   m.body.rotation.z = f.ko ? Math.min(1, f.koT * 3) * Math.PI / 2 : 0;
   m.body.position.y = f.ko ? Math.min(1, f.koT * 3) * 0.25 : 0;
   poseModel(m, pose, f.sup, t);
+  if (m.willyMask && typeof updateWillyMask3 === "function") updateWillyMask3(f, 1 / 60);
   if (f.hurtT > 0) m.body.position.x = Math.sin(f.hurtT * 90) * 0.04;
   else m.body.position.x = 0;
 }
@@ -2942,6 +2974,9 @@ function spawnSpecialBasic3(f, world, chargeMult, spreadRad, spdMult) {
   }
 
   if (id === "willymask") {
+    // v5.2: airborne + attack = Smash-style Mask Ground Slam alt move
+    const airborne = !f.onGround || f.pos.y - groundAt(world, f.pos.x, f.pos.z, f.pos.y + 0.01) > 0.35;
+    if (airborne && !f.willySlam && !(f.maskSlamCd > 0)) { startWillyMaskSlam(f, world, baseDmg); return true; }
     if (f.willyLeapCd > 0) {
       world.fx.push(fxBase3(f, "slash", { x: f.pos.x + f.fwd.x * 1.1, y: f.pos.y + 1.0 * s, z: f.pos.z + f.fwd.z * 1.1, r: 1.35 * s, arc: 2.3, w: 0.28, life: 0.22, col: "#e056fd", dmg: baseDmg * 0.95 }));
       return true;
@@ -3128,6 +3163,64 @@ function runSpecialUlt3(f, world) {
   return false;
 }
 
+// ============================================================
+//  v5.2 WILLY THE MASK: Aerial Mask Ground-Slam alt move
+// ============================================================
+function startWillyMaskSlam(f, world, baseDmg) {
+  f.maskSlamCd = 1.1;
+  const gh = groundAt(world, f.pos.x, f.pos.z, f.pos.y + 0.01);
+  const hgt = Math.max(0, f.pos.y - gh);
+  f.maskSlamT = 0;
+  f.vy = -21;                                   // dive straight down fast
+  f.kx *= 0.3; f.kz *= 0.3;
+  const e = nearestEnemy(f, world.fighters || []);
+  if (e) faceToward(f, e.pos.x, e.pos.z);
+  f.willySlam = { mask: true, hgt: hgt, dmg: baseDmg * (1.12 + Math.min(0.35, hgt * 0.09)) };
+  willyMaskToHand(f.model);
+  playSFX("attack", "slam");
+  burst3(world, f.pos.x, f.pos.y + 1.6, f.pos.z, 10, { col: "#e056fd", spd: 3, life: 0.35 });
+}
+
+function willyMaskImpact(f, world, ws, gh) {
+  const s = fscale3(f), hi = Math.min(0.35, (ws.hgt || 0) * 0.09);
+  shake3(world, 0.6 + hi);
+  playSFX("ultBlast");
+  world.flash = Math.max(world.flash || 0, 0.25); world.flashCol = "#f4d6ff";
+  // theatrical AoE shockwave ring + burst
+  world.fx.push({ type: "ring", x: f.pos.x, y: gh + 0.06, z: f.pos.z, r: 4.2 + hi * 3, t: 0, life: 0.45, col: "#e056fd" });
+  world.fx.push(fxBase3(f, "boom", { x: f.pos.x, y: gh + 0.5, z: f.pos.z, r: 3.3 + hi * 2, life: 0.45, col: "#e056fd", dmg: ws.dmg, knockUp: 8.5 + hi * 6, extraKb: 9 + hi * 6, stun: 0.3 }));
+  burst3(world, f.pos.x, gh + 0.3, f.pos.z, 30, { col: "#e056fd", spd: 8, up: 4, life: 0.55, big: true });
+  burst3(world, f.pos.x, gh + 0.2, f.pos.z, 14, { col: "#ffffff", spd: 6, up: 3, life: 0.4 });
+  f.maskImpactT = 0.25;                          // mask stays planted for a beat, then snaps back
+  f.maskSlamT = -1;
+  // the mask is slammed into the ground in front of Willy
+  const m = f.model;
+  if (m && m.willyMask && m.willyMaskOff) { m.willyMask.position.set(16, 3, 7.5); m.willyMask.rotation.set(0, 0, -Math.PI); }
+}
+
+// called every frame from renderFighter3: animate held mask, restore after impact / on KO
+function updateWillyMask3(f, dt) {
+  const m = f.model; if (!m || !m.willyMask) return;
+  if (f.maskSlamCd > 0) f.maskSlamCd -= dt;
+  if (f.ko) { f.willySlam = f.willySlam && f.willySlam.mask ? null : f.willySlam; f.maskImpactT = 0; restoreWillyMask(m); return; }
+  if (f.maskImpactT > 0) {
+    f.maskImpactT -= dt;
+    if (f.maskImpactT <= 0) restoreWillyMask(m);
+    return;
+  }
+  if (m.willyMaskOff && f.willySlam && f.willySlam.mask) {
+    // mask raised overhead in the right hand while diving, with a glowing trail
+    f.maskSlamT = (f.maskSlamT || 0) + dt;
+    const k = m.willyMask;
+    k.position.set(m.handF.position.x + 2, m.handF.position.y + 17, 7.5);
+    k.rotation.set(0, 0, Math.PI);
+    if (Math.random() < 0.8 && MATCH.world) burst3(MATCH.world, f.pos.x, f.pos.y + 2.4 * fscale3(f), f.pos.z, 1, { col: "#e056fd", spd: 1.2, life: 0.3 });
+  } else if (m.willyMaskOff) {
+    restoreWillyMask(m); // interrupted (e.g. ult / hit) -> snap mask back on
+  }
+}
+function resetWillyMask(f) { if (f && f.model && f.model.willyMask) { f.maskImpactT = 0; if (f.willySlam && f.willySlam.mask) f.willySlam = null; restoreWillyMask(f.model); } }
+
 // ===== arena3d.js =====
 // ============================================================
 //  ARENAS: three big themed 3D maps with platforms and props
@@ -3210,33 +3303,79 @@ function blobShadow() {
 }
 function teamRing(col) { const m = new THREE.Mesh(GEO.ring, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.9, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.scale.setScalar(0.85); return m; }
 
-// Safe spawning: never spawns inside walls, fences, hazards, or solid platforms
+// ============================================================
+//  v5.2 OBSTACLES + SAFE SPAWNING: never spawn inside walls, platforms,
+//  dungeon pillars/cover, or solid props.
+// ============================================================
+const FIGHTER_R = 0.55;       // how wide a stickman is
+const SPAWN_PAD = 0.6;       // extra clearance when spawning
+const SPAWN_MARGIN = 1.2;    // min distance from arena walls when spawning
+
+// every solid obstacle in the current match: arena platforms (boxes) + dungeon pillars (circles)
+function obstaclesNow(world) {
+  const list = [];
+  const plats = (world && world.platforms) || [];
+  plats.forEach(function (p) { list.push({ kind: "box", x: p.x, z: p.z, hw: p.w / 2, hd: p.d / 2, h: p.h }); });
+  if (typeof DUNGEON !== "undefined" && DUNGEON.active && DUNGEON.pillars) DUNGEON.pillars.forEach(function (pl) { list.push({ kind: "circle", x: pl.x, z: pl.z, r: pl.r, h: 3.4 }); });
+  return list;
+}
+function inObstacle(o, x, z, pad) {
+  if (o.kind === "circle") return Math.hypot(x - o.x, z - o.z) < o.r + pad;
+  return Math.abs(x - o.x) < o.hw + pad && Math.abs(z - o.z) < o.hd + pad;
+}
+function obstacleTop(o, x, z) { // standing height if (x,z) is over this obstacle's top
+  if (o.kind === "circle") return 0;
+  return Math.abs(x - o.x) < o.hw && Math.abs(z - o.z) < o.hd ? o.h : 0;
+}
+function spawnClear(world, x, z, pad, margin) {
+  const B = G3.arena;
+  if (Math.abs(x) > B.w / 2 - margin || Math.abs(z) > B.d / 2 - margin) return false;
+  return !obstaclesNow(world).some(function (o) { return inObstacle(o, x, z, pad); });
+}
+function clampSpawn(v, half, margin) { return Math.max(-half + margin, Math.min(half - margin, v)); }
+
 function safeSpawnPos(world, x, z, platforms) {
-  const B = G3.arena, margin = 1.6;
-  let sx = Math.max(-B.w / 2 + margin, Math.min(B.w / 2 - margin, x || 0));
-  let sz = Math.max(-B.d / 2 + margin, Math.min(B.d / 2 - margin, z || 0));
-  const plats = platforms || (world && world.platforms) || [];
-  let sy = 0;
-  for (let pass = 0; pass < 3; pass++) {
-    for (let i = 0; i < plats.length; i++) {
-      const p = plats[i];
-      const hw = p.w / 2 + 0.85, hd = p.d / 2 + 0.85;
-      if (Math.abs(sx - p.x) < hw && Math.abs(sz - p.z) < hd) {
-        const dx = sx - p.x, dz = sz - p.z;
-        const ox = hw - Math.abs(dx), oz = hd - Math.abs(dz);
-        if (ox < oz) sx += (dx >= 0 ? ox + 0.25 : -(ox + 0.25));
-        else sz += (dz >= 0 ? oz + 0.25 : -(oz + 0.25));
-        sx = Math.max(-B.w / 2 + margin, Math.min(B.w / 2 - margin, sx));
-        sz = Math.max(-B.d / 2 + margin, Math.min(B.d / 2 - margin, sz));
-      }
+  const B = G3.arena, pad = FIGHTER_R + SPAWN_PAD, margin = SPAWN_MARGIN;
+  const sx = clampSpawn(x || 0, B.w / 2, margin), sz = clampSpawn(z || 0, B.d / 2, margin);
+  let fx = sx, fz = sz, found = spawnClear(world, sx, sz, pad, margin);
+  // spiral / ring search outward for the nearest guaranteed-clear spot
+  for (let ring = 1; ring <= 14 && !found; ring++) {
+    const rr = ring * 0.9, n = 8 + ring * 4;
+    for (let k = 0; k < n && !found; k++) {
+      const a = k / n * Math.PI * 2 + ring * 0.37;
+      const cx = clampSpawn(sx + Math.cos(a) * rr, B.w / 2, margin), cz = clampSpawn(sz + Math.sin(a) * rr, B.d / 2, margin);
+      if (spawnClear(world, cx, cz, pad, margin)) { fx = cx; fz = cz; found = true; }
     }
   }
-  for (let i = 0; i < plats.length; i++) {
-    const p = plats[i];
-    if (Math.abs(sx - p.x) < p.w / 2 + 0.35 && Math.abs(sz - p.z) < p.d / 2 + 0.35) sy = Math.max(sy, p.h);
+  if (!found) { // verified open anchors, else arena centre
+    const anchors = [[0, 0], [-6, 0], [6, 0], [0, -5], [0, 5], [-12, -6], [12, 6], [-12, 6], [12, -6]];
+    for (let i = 0; i < anchors.length && !found; i++) if (spawnClear(world, anchors[i][0], anchors[i][1], pad, margin)) { fx = anchors[i][0]; fz = anchors[i][1]; found = true; }
+    if (!found) { fx = 0; fz = 0; }
   }
-  return { x: sx, y: sy, z: sz };
+  let sy = 0;
+  ((world && world.platforms) || platforms || []).forEach(function (p) { sy = Math.max(sy, obstacleTop({ kind: "box", x: p.x, z: p.z, hw: p.w / 2, hd: p.d / 2, h: p.h }, fx, fz)); });
+  return { x: fx, y: sy, z: fz };
 }
+
+// push a point out of any solid obstacle it overlaps (used every frame for fighters, guards, Hunter)
+function pushOutOfObstacles(world, pos, r) {
+  const rad = r || FIGHTER_R;
+  obstaclesNow(world).forEach(function (o) {
+    if (o.kind === "circle") {
+      const dx = pos.x - o.x, dz = pos.z - o.z, d = Math.hypot(dx, dz) || 0.001, minD = o.r + rad;
+      if (d < minD) { pos.x = o.x + dx / d * minD; pos.z = o.z + dz / d * minD; }
+    } else if (pos.y !== undefined && pos.y >= o.h - 0.35) {
+      return; // standing on / above the platform top
+    } else if (inObstacle(o, pos.x, pos.z, rad)) {
+      const dx = pos.x - o.x, dz = pos.z - o.z;
+      const ox = o.hw + rad - Math.abs(dx), oz = o.hd + rad - Math.abs(dz);
+      if (ox < oz) pos.x = o.x + (dx >= 0 ? 1 : -1) * (o.hw + rad + 0.01);
+      else pos.z = o.z + (dz >= 0 ? 1 : -1) * (o.hd + rad + 0.01);
+    }
+  });
+  if (world && world.clampPos) world.clampPos(pos);
+}
+
 
 // ===== input3d.js =====
 // ============================================================
@@ -3411,7 +3550,7 @@ function cpuThink3(f, fighters, dt) {
     }
   }
 
-  if (Math.random() < 0.04 + skill * 0.05) out.jump = true;
+  if (Math.random() < 0.04 + skill * 0.05 && !cpuNearObstacle(f, A.mx, A.mz)) out.jump = true;
   if (Math.random() < 0.15 + skill * 0.15) A.strafe *= -1;
   if (f.hp < f.maxHp * 0.2 && Math.random() < 0.15 + skill * 0.25) { A.mx = -ux; A.mz = -uz; }
 
@@ -3422,6 +3561,102 @@ function cpuThink3(f, fighters, dt) {
 
   out.mx = A.mx; out.mz = A.mz;
   return out;
+}
+
+// ============================================================
+//  v5.2 SMARTER NAVIGATION: probe ahead, jump low obstacles,
+//  sidestep tall pillars / stalled paths (all CPUs incl. dungeon)
+// ============================================================
+function cpuNearObstacle(f, mx, mz) {
+  const L = Math.hypot(mx, mz); if (L < 0.05) return false;
+  const o = cpuProbe(f, mx / L, mz / L, 2.2);
+  return !!o;
+}
+// first obstacle along direction (dx,dz) within dist; returns { o, d } or null
+function cpuProbe(f, dx, dz, dist) {
+  const obs = obstaclesNow(MATCH.world);
+  for (let s = 0.4; s <= dist; s += 0.35) {
+    const x = f.pos.x + dx * s, z = f.pos.z + dz * s;
+    for (let i = 0; i < obs.length; i++) {
+      const o = obs[i];
+      if (o.kind === "box" && f.pos.y >= o.h - 0.3) continue; // already on top of it
+      if (inObstacle(o, x, z, FIGHTER_R + 0.15)) return { o: o, d: s };
+    }
+  }
+  return null;
+}
+function cpuClearance(f, dx, dz) { // how far we can go this way before hitting something (max 4)
+  const hit = cpuProbe(f, dx, dz, 4);
+  return hit ? hit.d : 4;
+}
+function cpuNavigate3(f, out, dt) {
+  if (!out || f.ko || !MATCH.world) return out;
+  const A = f.ai || (f.ai = { t: 0, mx: 0, mz: 0, strafe: 1, holdT: 0 });
+  A.navJumpCd = Math.max(0, (A.navJumpCd || 0) - dt);
+  A.sideT = Math.max(0, (A.sideT || 0) - dt);
+  const L = Math.hypot(out.mx || 0, out.mz || 0);
+  // stalled? wanted to move but barely moved horizontally for > 0.25s
+  const moved = A.px == null ? 1 : Math.hypot(f.pos.x - A.px, f.pos.z - A.pz);
+  A.px = f.pos.x; A.pz = f.pos.z;
+  if (L > 0.15 && moved < 0.35 * dt * 6.5 * 0.35 && f.dashT <= 0) A.stallT = (A.stallT || 0) + dt; else A.stallT = 0;
+  const stalled = A.stallT > 0.25;
+  if (L < 0.05 && !stalled) return out;
+  let dx = L > 0.05 ? out.mx / L : f.fwd.x, dz = L > 0.05 ? out.mz / L : f.fwd.z;
+
+  // keep a committed sidestep going for a moment so it clears the obstacle edge
+  if (A.sideT > 0 && A.side) {
+    const sx = A.side.x, sz = A.side.z;
+    out.mx = sx * 0.95 + dx * 0.25; out.mz = sz * 0.95 + dz * 0.25;
+    return out;
+  }
+  const hit = cpuProbe(f, dx, dz, 2.4);
+  if (!hit && !stalled) return out;
+  const o = hit ? hit.o : null;
+  const jumpable = o && o.kind === "box" && o.h <= 1.75;
+  if (jumpable && !stalled && f.onGround && A.navJumpCd <= 0) {
+    out.jump = true; A.navJumpCd = 0.7;
+    return out;
+  }
+  // tall obstacle (pillar / cover) or stalled: pick the clearer side tangent
+  let tx = -dz, tz = dx; // left tangent
+  if (o) { // tangents relative to obstacle centre so we slide around its edge
+    const ox = o.x - f.pos.x, oz = o.z - f.pos.z;
+    if (tx * ox + tz * oz > 0) { tx = -tx; tz = -tz; } // prefer side away? choose by clearance below
+    tx = -dz; tz = dx;
+  }
+  const left = cpuClearance(f, tx, tz) + cpuClearance(f, (tx + dx) * 0.7071, (tz + dz) * 0.7071);
+  const right = cpuClearance(f, -tx, -tz) + cpuClearance(f, (-tx + dx) * 0.7071, (-tz + dz) * 0.7071);
+  let side = left >= right ? 1 : -1;
+  if (Math.abs(left - right) < 0.3) side = A.strafe || 1;
+  A.side = { x: tx * side, z: tz * side };
+  A.sideT = 0.45;
+  A.stallT = 0;
+  out.mx = A.side.x * 0.95 + dx * 0.2; out.mz = A.side.z * 0.95 + dz * 0.2;
+  if (f.onGround && A.navJumpCd <= 0 && (stalled || (o && o.kind === "box"))) { out.jump = true; A.navJumpCd = 0.8; }
+  return out;
+}
+
+// steer a free-moving dungeon actor (patrol guard / Hunter) around pillars.
+// state: plain object holding side memory. Returns [dx, dz] unit direction.
+function steerAroundObstacles(state, x, z, dx, dz, dt, radius) {
+  state.sideT = Math.max(0, (state.sideT || 0) - dt);
+  const obs = obstaclesNow(MATCH.world), pad = (radius || 0.6) + 0.2;
+  const moved = state.px == null ? 1 : Math.hypot(x - state.px, z - state.pz);
+  state.px = x; state.pz = z;
+  state.stallT = moved < dt * 0.8 ? (state.stallT || 0) + dt : 0;
+  if (state.sideT > 0 && state.side) return state.side;
+  const probe = function (ax, az, dist) {
+    for (let s = 0.4; s <= dist; s += 0.35) for (let i = 0; i < obs.length; i++) if (inObstacle(obs[i], x + ax * s, z + az * s, pad)) return s;
+    return dist + 0.35;
+  };
+  if (probe(dx, dz, 2.6) > 2.6 && state.stallT <= 0.25) return [dx, dz];
+  const tx = -dz, tz = dx;
+  const left = probe(tx, tz, 3.5), right = probe(-tx, -tz, 3.5);
+  const sgn = left >= right ? 1 : -1;
+  state.side = [tx * sgn * 0.9 + dx * 0.35, tz * sgn * 0.9 + dz * 0.35];
+  const n = Math.hypot(state.side[0], state.side[1]) || 1; state.side = [state.side[0] / n, state.side[1] / n];
+  state.sideT = 0.5; state.stallT = 0;
+  return state.side;
 }
 
 // ===== match3d.js =====
@@ -3503,7 +3738,7 @@ function controlsFor(f, dt) {
   if (MATCH.over || MATCH.time < 0.9) return { mx: 0, mz: 0 };
   if (f.ctrl === "p1") return readP1();
   if (f.ctrl === "p2") return readP2();
-  return cpuThink3(f, MATCH.fighters, dt);
+  return cpuNavigate3(f, cpuThink3(f, MATCH.fighters, dt), dt);
 }
 
 function stepFighterMatch(f, inp, dt) {
@@ -3564,15 +3799,19 @@ function stepFighterMatch(f, inp, dt) {
   clampPos(f.pos);
   // platform sides block you unless you're above them
   for (const p of world.platforms) if (Math.abs(f.pos.x - p.x) < p.w / 2 + 0.3 && Math.abs(f.pos.z - p.z) < p.d / 2 + 0.3 && f.pos.y < p.h - 0.35) { f.pos.x = ox; f.pos.z = oz; break; }
+  // v5.2: dungeon pillars/cover are solid for EVERY fighter; push out of anything we're overlapping
+  if (typeof pushOutOfObstacles === "function") pushOutOfObstacles(world, f.pos, FIGHTER_R);
   const gh = groundAt(world, f.pos.x, f.pos.z, f.pos.y + 0.01);
   if (busy && !f.liftFx) { f.vy = Math.min(f.vy, 0); }
   f.vy -= G3.gravity * dt; f.pos.y += f.vy * dt;
   if (f.pos.y <= gh) {
     if (!f.onGround && f.willySlam) {
       const ws = f.willySlam; f.willySlam = null;
+      if (ws.mask && typeof willyMaskImpact === "function") willyMaskImpact(f, world, ws, gh); else {
       shake3(world, ws.big ? 0.9 : 0.35); playSFX("ultBlast");
       world.fx.push(fxBase3(f, "wave", { x: f.pos.x, z: f.pos.z, speed: ws.big ? 16 : 9, h: ws.big ? 1.6 : 0.65, life: ws.big ? 0.85 : 0.4, both: true, rocks: ws.big, col: f.ch.color, dmg: ws.dmg, stun: ws.big ? 1.25 : 0.25, extraKb: ws.big ? 14 : 5 }));
       world.fx.push(fxBase3(f, "boom", { x: f.pos.x, y: gh + 0.5, z: f.pos.z, r: ws.big ? 4.8 : 2.1, life: 0.5, col: f.ch.color, dmg: ws.dmg * 0.5, stun: ws.big ? 1.0 : 0 }));
+      }
     }
     if (!f.onGround && f.vy < -6) burst3(world, f.pos.x, gh + 0.05, f.pos.z, 5, { col: "#dddddd", spd: 2, life: 0.3 });
     f.pos.y = gh; f.vy = 0; f.onGround = true;
@@ -3619,6 +3858,8 @@ function isOut(f) { return f.ko && !(f.respawnT > 0); } // KO'd with no lives le
 function aliveTeams() { const t = []; MATCH.fighters.forEach(function (f) { if (!isOut(f) && t.indexOf(f.team) < 0) t.push(f.team); }); return t; }
 function respawn3(f) {
   const sp = safeSpawnPos(MATCH.world, f.spawn.x, f.spawn.z);
+  if (typeof resetWillyMask === "function") resetWillyMask(f);
+  f.willySlam = null;
   f.ko = false; f.koT = 0; f.hp = f.maxHp; f.pos.set(sp.x, sp.y + 6, sp.z); f.vy = 0; f.kx = f.kz = 0; f.invT = 2; f.ultT = -1; f.atkT = -1; f.hurtT = 0; f.respawnT = 0; setYaw(f, f.spawn.yaw);
   if (MATCH.world) burst3(MATCH.world, f.pos.x, 1, f.pos.z, 20, { col: f.ch.color, dir: [0, 4, 0], spread: 1, spd: 3, life: 0.8, big: true });
 }
@@ -4480,7 +4721,7 @@ function addCoverPillar(x, z, r, h, col) {
 
 // ---- ROOM 1: STEALTH ROOM (Hide section) ----
 function setupStealthRoom(p1) {
-  if (p1) { p1.pos.set(-16.5, 0, 0); setYaw(p1, 0); }
+  if (p1) { { const sp0 = safeSpawnPos(MATCH.world, -16.5, 0); p1.pos.set(sp0.x, sp0.y, sp0.z); } setYaw(p1, 0); }
   DUNGEON.camOverride = { kind: "stealth" };
   DUNGEON.exitGate = makeDungeonPortal(16.5, 0, "#2ed573", false);
   // Cover pillars to hide behind
@@ -4515,7 +4756,7 @@ function setupStealthRoom(p1) {
 
 // ---- ROOM 2: TRAP & PUZZLE HALLWAY (+ Hidden Secret Room) ----
 function setupPuzzleRoom(p1) {
-  if (p1) { p1.pos.set(-16.5, 0, 0); setYaw(p1, 0); }
+  if (p1) { { const sp0 = safeSpawnPos(MATCH.world, -16.5, 0); p1.pos.set(sp0.x, sp0.y, sp0.z); } setYaw(p1, 0); }
   DUNGEON.camOverride = { kind: "puzzle" };
   DUNGEON.exitGate = makeDungeonPortal(16.5, 0, "#ff4757", true);
   // 3 Glowing Rune Switches
@@ -4537,7 +4778,7 @@ function setupPuzzleRoom(p1) {
 
 // ---- ROOM 4: MONSTER CHASE (Chase section) ----
 function setupChaseRoom(p1) {
-  if (p1) { p1.pos.set(-16.5, 0, 0); setYaw(p1, 0); }
+  if (p1) { { const sp0 = safeSpawnPos(MATCH.world, -16.5, 0); p1.pos.set(sp0.x, sp0.y, sp0.z); } setYaw(p1, 0); }
   DUNGEON.camOverride = { kind: "chase" };
   DUNGEON.exitGate = makeDungeonPortal(17, 0, "#00f5ff", false);
   // Obstacle pillars down the corridor
@@ -4676,7 +4917,12 @@ function stepDungeon(dt) {
       const tgt = gd.pts[gd.idx];
       const dx = tgt[0] - gd.x, dz = tgt[1] - gd.z, d = Math.hypot(dx, dz) || 0.001;
       if (d < 0.4) { gd.idx = (gd.idx + 1) % gd.pts.length; }
-      else { gd.x += dx / d * gd.spd * dt; gd.z += dz / d * gd.spd * dt; gd.yaw = Math.atan2(-dz, dx); }
+      else {
+        let gx = dx / d, gz = dz / d;
+        if (typeof steerAroundObstacles === "function") { const sd = steerAroundObstacles(gd, gd.x, gd.z, gx, gz, dt, 0.6); gx = sd[0]; gz = sd[1]; }
+        gd.x += gx * gd.spd * dt; gd.z += gz * gd.spd * dt; gd.yaw = Math.atan2(-gz, gx);
+      }
+      if (typeof pushOutOfObstacles === "function") { const gp = { x: gd.x, z: gd.z }; pushOutOfObstacles(world, gp, 0.6); gd.x = gp.x; gd.z = gp.z; }
       gd.model.root.position.set(gd.x, 0, gd.z);
       gd.model.root.rotation.y = gd.yaw;
       poseModel(gd.model, animPose("walk", gd.t), 0, gd.t);
@@ -4774,8 +5020,11 @@ function stepDungeon(dt) {
     const H = DUNGEON.hunter;
     H.t += dt; if (H.hitCd > 0) H.hitCd -= dt;
     const dx = p1.pos.x - H.x, dz = p1.pos.z - H.z, d = Math.hypot(dx, dz) || 0.001;
-    H.x += dx / d * H.spd * dt; H.z += dz / d * H.spd * dt;
-    H.yaw = Math.atan2(-dz, dx);
+    let hx = dx / d, hz = dz / d;
+    if (typeof steerAroundObstacles === "function" && d > 2.5) { const sd = steerAroundObstacles(H, H.x, H.z, hx, hz, dt, 1.1); hx = sd[0]; hz = sd[1]; }
+    H.x += hx * H.spd * dt; H.z += hz * H.spd * dt;
+    if (typeof pushOutOfObstacles === "function") { const hp2 = { x: H.x, z: H.z }; pushOutOfObstacles(world, hp2, 1.1); H.x = hp2.x; H.z = hp2.z; }
+    H.yaw = Math.atan2(-hz, hx);
     H.model.root.position.set(H.x, 0, H.z);
     H.model.root.rotation.y = H.yaw;
     H.aura.position.set(H.x, 0.08, H.z);
