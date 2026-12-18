@@ -133,6 +133,19 @@ body.touch.m-match #touch { display: flex; }
 .hrow { grid-template-rows: auto auto 12px 6px; } .hrow .dot { grid-row: 1 / span 4; }
 .tag .stk { font-size: 10px; line-height: 10px; }
 
+
+/* v4 additions: Dungeon HUD, Tutorial modal, Locked cards, CPU Difficulty */
+#d-hud{position:fixed;top:52px;left:50%;transform:translateX(-50%);z-index:25;background:rgba(15,10,32,.88);border:1.5px solid #ffd32a;border-radius:12px;padding:6px 14px;display:flex;gap:14px;align-items:center;font-size:13px;color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.45);pointer-events:none}
+#d-hud .dbuff{color:#2ed573;font-weight:700}
+.diff-wrap{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.08);padding:4px 10px;border-radius:8px}
+.diff-wrap input{width:84px;accent-color:#ffd32a}
+.card.locked{opacity:.58;filter:grayscale(.55);position:relative}
+.card.locked::after{content:"🔒 Beat Dungeon";position:absolute;top:6px;right:6px;background:rgba(0,0,0,.82);color:#ffd32a;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px}
+.tut-bg{position:fixed;inset:0;z-index:99;background:rgba(8,6,20,.82);display:flex;align-items:center;justify-content:center;padding:16px}
+.tut-card{max-width:460px;width:100%;background:#181432;border:2px solid #ffd32a;border-radius:16px;padding:20px;color:#fff;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.tut-card h2{margin:0 0 10px;color:#ffd32a;font-size:20px}
+.tut-step{background:rgba(255,255,255,.07);border-radius:12px;padding:14px;margin:8px 0;text-align:left;line-height:1.5;font-size:14px}
+.tut-step b{color:#74f9ff}
 </style>
 </head>
 <body class="m-menu">
@@ -145,7 +158,7 @@ body.touch.m-match #touch { display: flex; }
 <div id="nogl"><div>😢 This device couldn't start 3D (WebGL). Try Safari or Chrome with hardware acceleration on.</div></div>
 
 <header id="topbar">
-  <h1>⚡ Stickman Ultimates <span>3D · v2</span></h1>
+  <h1>⚡ Stickman Ultimates <span>3D · v4</span></h1>
   <nav><button id="nav-home">🏠</button><button id="nav-play">🥊 Play</button><button id="nav-gallery">🖼️ Gallery</button></nav>
 </header>
 
@@ -156,7 +169,9 @@ body.touch.m-match #touch { display: flex; }
     <button data-go="duos">👥<b>2 VS 2 DUOS</b><small>team up!</small></button>
     <button data-go="team">🛡️<b>TEAM BATTLE</b><small>3v3 or 4v4</small></button>
     <button data-go="ffa">💥<b>FREE-FOR-ALL</b><small>3 or 4 fighters, every stickman for themselves</small></button>
+    <button data-go="dungeon">🏰<b>DUNGEON MODE</b><small>7-room gauntlet · unlock a secret God!</small></button>
     <button data-go="tour">🏆<b>TOURNAMENT</b><small>8-fighter bracket</small></button>
+    <button id="menu-tut" type="button">📖<b>TUTORIAL</b><small>Controls, charge aim &amp; Super Forms</small></button>
     <button data-go="tour44">🌟<b>ALL-44 TOURNAMENT</b><small>every fighter, one champion</small></button>
     <button data-go="gallery">🖼️<b>GALLERY</b><small>all 44 + sprite export</small></button>
   </div>
@@ -166,9 +181,9 @@ body.touch.m-match #touch { display: flex; }
       <tr><th></th><th>Player 1</th><th>Player 2</th></tr>
       <tr><td>Move</td><td>W A S D</td><td>Arrow keys</td></tr>
       <tr><td>Jump</td><td>Space</td><td>Numpad . (dot)</td></tr>
-      <tr><td>Attack</td><td>Left click</td><td>Numpad 0</td></tr>
+      <tr><td>Attack / Charge</td><td>Left click or J (hold to charge ranged!)</td><td>Numpad 0</td></tr>
       <tr><td>Dash</td><td>Q</td><td>Numpad Enter</td></tr>
-      <tr><td>Ultimate</td><td>K or Right click</td><td>Numpad 2</td></tr>
+      <tr><td>Ultimate</td><td>K, U or Right click</td><td>Numpad 2</td></tr>
     </table>
     <p>iPad: joystick on the left, ATK / DASH / JUMP / ULT buttons on the right. Fill your meter by landing hits, then ULT to TRANSFORM into Super Form!</p>
     
@@ -182,6 +197,7 @@ body.touch.m-match #touch { display: flex; }
     <span class="lbl">Player 2:</span><button data-p2="none">CPU only</button><button data-p2="rival">P2 Rival</button><button data-p2="mate">P2 Teammate</button>
     <span id="s-size"><span class="lbl">Size:</span><button data-size="3">3v3</button><button data-size="4">4v4</button></span>
     <span id="s-tour"><span class="lbl">Bracket:</span><button data-tsize="8">8 Fighters</button><button data-tsize="44">🌟 ALL 44</button><span class="lbl">Me:</span><button data-spec="0">🥊 I'm in it</button><button data-spec="1">👀 Spectate</button></span>
+    <span class="diff-wrap"><span class="lbl">CPU Lv:</span><input id="s-diff" type="range" min="1" max="10" value="5"><b id="s-diff-val">5</b></span>
     <button id="s-rules">⚙️ Rules</button>
     <button id="s-arena">🌅 Sunset Dojo</button><button id="s-random">🎲 Random</button><button id="s-start" class="go">START ▶</button>
   </div>
@@ -206,6 +222,7 @@ body.touch.m-match #touch { display: flex; }
 
 <section id="rules" class="screen panel">
   <div class="row"><h2 id="ru-title">🏆 TOURNAMENT SETUP / RULES</h2></div>
+  <div class="ru-sec"><h3>🤖 CPU Difficulty (1 = Easy · 5 = Normal · 10 = Boss)</h3><div class="row"><input id="ru-diff" type="range" min="1" max="10" value="5" style="width:200px"><b id="ru-diff-val">5 (Normal)</b></div></div>
   <div class="ru-sec"><h3>❤️ Stocks (lives per fighter)</h3><div class="row"><button data-stocks="1">1</button><button data-stocks="2">2</button><button data-stocks="3">3</button><button data-stocks="4">4</button><button data-stocks="5">5</button></div>
     <div class="hint left">A fighter has to be K.O.'d this many times to lose. Stock dots show under each name.</div></div>
   <div class="ru-sec"><h3>⏱️ Time Limit</h3><div class="row"><button data-time="60">1 min</button><button data-time="120">2 min</button><button data-time="180">3 min</button><button data-time="300">5 min</button><button data-time="0">∞</button></div>
@@ -240,7 +257,17 @@ body.touch.m-match #touch { display: flex; }
   <div class="row center"><button id="c-again" class="go">🏆 New Tournament</button><button id="c-menu">🏠 Menu</button></div>
 </section>
 
-<section id="match" class="screen"><div class="mbtns"><button id="m-menu">⏸ Menu</button><button id="m-sfx" title="Toggle sound">🔊</button><button id="m-skip" style="display:none">⏩ Skip</button></div></section>
+<section id="match" class="screen"><div id="d-hud" style="display:none"></div><div class="mbtns"><button id="m-menu">⏸ Menu</button><button id="m-sfx" title="Toggle sound">🔊</button><button id="m-skip" style="display:none">⏩ Skip</button></div></section>
+<div id="tutorial" class="tut-bg" style="display:none">
+  <div class="tut-card">
+    <h2>⚡ Welcome to Stickman Ultimates 3D v4!</h2>
+    <div id="tut-body"></div>
+    <div class="row center" style="margin-top:14px">
+      <button id="tut-skip">Skip</button>
+      <button id="tut-next" class="go">Next ▶</button>
+    </div>
+  </div>
+</div>
 
 <div id="touch">
   <div id="joy"><div id="joy-knob"></div></div>
@@ -269,6 +296,7 @@ const GAME_DATA = {
   superTime: 8,          // seconds you stay in Super Form after an Ultimate (fight mode)
   gallerySuperHold: 1.4, // seconds Super Form stays in the gallery loop before reverting
   revertFade: 0.6,       // seconds it takes to fade back to Basic Form
+  cpuDifficulty: 5,
   meterMax: 100,         // Ultimate meter size
   meterPerHit: 14,       // meter gained when YOU land a hit
   meterPerHurt: 7,       // meter gained when you GET hit (comeback power!)
@@ -640,6 +668,12 @@ function playSFX(kind, arg) {
     sfxTone(ctx, "sine", 110, 55, 0.35, 0.18);
   } else if (kind === "ultBlast") {
     sfxNoise(ctx, 0.34, 0.22, 100, 1800); sfxTone(ctx, "sawtooth", 150, 42, 0.36, 0.18);
+  } else if (kind === "pickup") {
+    sfxTone(ctx, "triangle", 520, 780, 0.12, 0.14); sfxTone(ctx, "sine", 780, 1180, 0.18, 0.14, 0.08);
+  } else if (kind === "spike") {
+    sfxNoise(ctx, 0.14, 0.16, 400, 2600); sfxTone(ctx, "sawtooth", 240, 90, 0.14, 0.12);
+  } else if (kind === "unlock") {
+    sfxTone(ctx, "triangle", 440, 660, 0.16, 0.16); sfxTone(ctx, "triangle", 660, 880, 0.18, 0.16, 0.12); sfxTone(ctx, "sine", 880, 1320, 0.35, 0.18, 0.24);
   } else if (kind === "ko") {
     sfxNoise(ctx, 0.4, 0.24, 80, 1500);
     sfxTone(ctx, "sawtooth", 130, 38, 0.45, 0.22);
@@ -1195,6 +1229,11 @@ function buildWeapon3(ch, sup, M, gm) {
     case "multfx": blk(11, 0, 18, 18, 18, W.col); blk(11, 0, 19, 4, 4, W.white, 0.785); blk(11, 0, 19, 4, 4, W.white, -0.785); if (sup) glow(11, 0, 36); break;
     case "centfx": disc(10, 0, 9, 2.5, W.gold); orb(10, 0, 3, W.col); if (sup) glow(10, 0, 30, "#ffd32a"); break;
     case "inffx": add(lemniGeo(), gm || matGlow(sup ? "#ffffff" : lighten(col, 0.3)), 14, -10, 0); glow(14, -10, sup ? 44 : 22); break;
+    case "randomfx": orb(12, 0, 10, W.col); blk(12, 0, 16, 16, 16, W.gold, 0.5); glow(12, 0, sup ? 56 : 34); break;
+    case "coinfx": disc(14, 0, 13, 3.5, W.gold); disc(24, 6, 8, 2.5, W.gold); glow(16, 0, sup ? 52 : 30, "#ffd32a"); break;
+    case "maskfx": blk(12, 2, 16, 20, 6, W.col); orb(8, 5, 3, W.white); orb(16, 5, 3, W.white); glow(12, 2, sup ? 54 : 32); break;
+    case "spikefx": tip(2, 28, 7, W.col); tipA(10, 8, 0.55, 22, 5, W.col); tipA(10, -8, -0.55, 22, 5, W.col); glow(16, 0, sup ? 52 : 30); break;
+    case "godfx": orb(14, 0, 11, W.white); disc(14, 0, 22, 2.5, W.gold); glow(14, 0, sup ? 68 : 42, "#fff3a1"); break;
   }
   if (sup) g.scale.setScalar(1.4);
   return g;
@@ -1392,6 +1431,7 @@ function projMesh(kind, col) {
     const r = new THREE.Mesh(GEO.dodeca, matPhong(kind === "meteor" ? "#6d4c41" : "#8d6e63", { flatShading: true })); r.scale.setScalar(kind === "meteor" ? 0.45 : 0.22); spin.add(r);
     if (kind === "meteor") { const f = glowSprite("#ff6b1a", 2.2, 0.9); f.material.userData.own = true; g.add(f); }
   } else if (kind === "goo") { const b = new THREE.Mesh(GEO.ball, matPhong(col, { shininess: 150 })); b.scale.set(0.3, 0.22, 0.22); spin.add(b); }
+  else if (kind === "coin") { const c = new THREE.Mesh(GEO.cyl, matPhong("#ffd32a", { emissive: "#ffa502", emissiveIntensity: 0.45, shininess: 150 })); c.scale.set(0.24, 0.06, 0.24); c.rotation.x = Math.PI / 2; spin.add(c); const gl = glowSprite("#ffd32a", 0.9, 0.75); gl.material.userData.own = true; g.add(gl); }
   else if (kind === "paper") { const p = new THREE.Mesh(GEO.box, matPhong("#f3e1b0")); p.scale.set(0.35, 0.25, 0.02); spin.add(p); }
   else if (kind === "gravball") { const b = new THREE.Mesh(GEO.ball, matGlow("#05050c")); b.scale.setScalar(0.22); spin.add(b); const r = new THREE.Mesh(GEO.torus, matGlow("#8e7dff")); r.scale.set(0.35, 0.35, 0.2); r.rotation.x = 1.2; spin.add(r); }
   else { const b = new THREE.Mesh(GEO.ball, matGlow(kind === "spark" ? "#ffffff" : lighten(col, 0.4))); b.scale.setScalar(kind === "spark" ? 0.08 : kind === "petal" ? 0.07 : 0.16); spin.add(b); }
@@ -1601,7 +1641,7 @@ function makeFighter3(ch, opts) {
     yaw: opts.yaw || 0, fwd: { x: Math.cos(opts.yaw || 0), z: -Math.sin(opts.yaw || 0) }, liftFx: 0, onGround: true,
     anim: "idle", animT: Math.random(), atkT: -1, ultT: -1, sup: 0, superT: 0, reverting: false, growS: 1, growTarget: 1, baseScale: opts.scale || 1,
     hp: hp, maxHp: hp, meter: 0, team: opts.team || 0, ctrl: opts.ctrl || "cpu", name: opts.name || ch.name,
-    dashT: 0, dashCd: 0, hurtT: 0, ko: false, koT: 0, slowT: 0, lastPose: P.idle1, moving: false, dmgDealt: 0 };
+    dashT: 0, dashCd: 0, hurtT: 0, ko: false, koT: 0, slowT: 0, stunT: 0, weakenT: 0, dmgBuffT: 0, spdBuffT: 0, atkCharge: 0, atkChargeFired: 0, jrForm: null, godForm: "light", greedyCount: 0, willySlam: null, lastPose: P.idle1, moving: false, dmgDealt: 0 };
 }
 function setYaw(f, yaw) { f.yaw = yaw; f.fwd.x = Math.cos(yaw); f.fwd.z = -Math.sin(yaw); }
 function faceToward(f, x, z) { const dx = x - f.pos.x, dz = z - f.pos.z; if (dx * dx + dz * dz > 1e-4) setYaw(f, Math.atan2(-dz, dx)); }
@@ -1611,7 +1651,8 @@ function fighterPose3(f) {
   if (f.ultT >= 0) return ultPose(f.ch, f.ultT);
   if (f.ko) return P.hurt;
   if (f.hurtT > 0) return animPose("hurt", 0.35 - f.hurtT);
-  if (f.atkT >= 0) return animPose(f.ch.attack.anim, f.atkT);
+  if (f.stunT > 0) return P.hurt;
+  if (f.atkT >= 0) return animPose(activeAttackAnim(f), f.atkT);
   if (f.dashT > 0) return P.stS;
   if (!f.onGround) return P.jump;
   return animPose(f.moving ? "walk" : "idle", f.animT);
@@ -1630,22 +1671,34 @@ function renderFighter3(f, t) {
 }
 
 // ---- basic attack: every hurtful thing is an FX with an owner ----
-function startAttack3(f) { if (f.atkT >= 0 || f.ultT >= 0 || f.ko) return false; f.atkT = 0; playSFX("attack", f.ch.attack.anim); return true; }
+function startAttack3(f, chargeSec) { if (f.atkT >= 0 || f.ultT >= 0 || f.ko || f.stunT > 0) return false; f.atkT = 0; f.atkChargeFired = chargeSec || 0; playSFX("attack", activeAttackAnim(f)); return true; }
 function handPos(f) { const s = fscale3(f); return new THREE.Vector3(f.pos.x + f.fwd.x * 0.55 * s, f.pos.y + (f.liftFx || 0) + 1.05 * s, f.pos.z + f.fwd.z * 0.55 * s); }
 function fxBase3(f, type, extra) {
   return Object.assign({ type: type, owner: f, team: f.team, x: f.pos.x, y: f.pos.y + 1.1, z: f.pos.z, fx: f.fwd.x, fz: f.fwd.z, col: f.ch.color, t: 0, lastHit: {}, dmg: 0, hitEvery: 9 }, extra || {});
 }
+function chargeAimStats(c) {
+  // 0.0-0.3s: quick shot (weaker, wider spread); 0.3-1.0s: improved; 1.0+s: max accuracy (capped +-2.5 deg) & extra damage
+  if (c < 0.3) return { dmg: 0.82, spread: 0.16, spd: 0.94, life: 0.9 };
+  if (c < 1.0) { const t = (c - 0.3) / 0.7; return { dmg: 0.88 + t * 0.37, spread: 0.16 - t * 0.10, spd: 1.0 + t * 0.22, life: 1.0 + t * 0.2 }; }
+  return { dmg: 1.48, spread: 0.044, spd: 1.35, life: 1.35 };
+}
 function spawnBasic3(f, world) {
   const ch = f.ch, A = ch.attack, s = fscale3(f), sup = f.sup > 0.5;
-  const dmg = GAME_DATA.attackDamage * ch.stats.dmg * (sup ? GAME_DATA.superDamageBonus : 1);
+  const ranged = isRangedFighter(f);
+  const cs = ranged ? chargeAimStats(f.atkChargeFired || 0) : { dmg: 1, spread: 0, spd: 1, life: 1 };
+  f.atkChargeFired = 0;
+  if (typeof spawnSpecialBasic3 === "function" && spawnSpecialBasic3(f, world, cs.dmg, cs.spread, cs.spd)) return;
+  const buff = (f.dmgBuffT > 0 ? 1.35 : 1) * (f.weakenT > 0 ? 0.72 : 1);
+  const dmg = GAME_DATA.attackDamage * ch.stats.dmg * (sup ? GAME_DATA.superDamageBonus : 1) * buff * cs.dmg;
   const h = handPos(f);
   if (A.kind === "proj") {
-    if (A.proj === "laser") { world.fx.push(fxBase3(f, "beam", { x: h.x, y: h.y, z: h.z, len: 11, w: sup ? 0.2 : 0.12, life: 0.25, dmg: dmg })); return; }
+    const jitter = (Math.random() - 0.5) * 2 * cs.spread;
+    if (A.proj === "laser") { const a = f.yaw + jitter; world.fx.push(fxBase3(f, "beam", { x: h.x, y: h.y, z: h.z, fx: Math.cos(a), fz: -Math.sin(a), len: 11 * cs.spd, w: (sup ? 0.2 : 0.12) * Math.max(0.9, cs.dmg), life: 0.25, dmg: dmg })); return; }
     const lob = ["flask", "potion", "bomb", "goo"].indexOf(A.proj) >= 0, n = sup ? 3 : 1;
     for (let i = 0; i < n; i++) {
-      const a = f.yaw + (i - (n - 1) / 2) * 0.18, sp = lob ? 11 : 17;
-      world.fx.push(fxBase3(f, "proj", { kind: A.proj, x: h.x, y: h.y, z: h.z, vx: Math.cos(a) * sp, vy: lob ? 6 : 0, vz: -Math.sin(a) * sp, g: lob ? 16 : 0, size: sup ? 1.3 : 1,
-        t: -i * 0.05, life: 1.4, dmg: dmg / Math.sqrt(n), boom: A.proj === "bomb", spin: ["shuriken", "boomerang", "flask", "potion", "bomb", "cube"].indexOf(A.proj) >= 0 ? 18 : 0, ret: A.proj === "boomerang" }));
+      const a = f.yaw + jitter + (i - (n - 1) / 2) * 0.18, sp = (lob ? 11 : 17) * cs.spd;
+      world.fx.push(fxBase3(f, "proj", { kind: A.proj, x: h.x, y: h.y, z: h.z, vx: Math.cos(a) * sp, vy: lob ? 6 : 0, vz: -Math.sin(a) * sp, g: lob ? 16 : 0, size: (sup ? 1.3 : 1) * (cs.dmg > 1.3 ? 1.18 : 1),
+        t: -i * 0.05, life: 1.4 * cs.life, dmg: dmg / Math.sqrt(n), boom: A.proj === "bomb", spin: ["shuriken", "boomerang", "flask", "potion", "bomb", "cube"].indexOf(A.proj) >= 0 ? 18 : 0, ret: A.proj === "boomerang" }));
     }
   } else {
     const r = A.range * PX * 0.75 * s * (sup ? 1.3 : 1), line = A.anim === "stab" || A.anim === "kick";
@@ -1659,7 +1712,9 @@ function spawnBasic3(f, world) {
 function startDash3(f, world, dx, dz) {
   if (f.dashCd > 0 || f.ultT >= 0 || f.ko || f.hurtT > 0) return false;
   const d = Math.hypot(dx, dz); if (d > 0.01) setYaw(f, Math.atan2(-dz / d, dx / d));
-  f.dashT = G3.dashTime; f.dashCd = G3.dashCooldown; f.atkT = -1; playSFX("dash");
+  const isGod = f.ch.id === "godduality";
+  f.dashT = isGod ? G3.dashTime * 1.18 : G3.dashTime; f.dashCd = isGod ? 1.15 : G3.dashCooldown; f.atkT = -1; f.atkCharge = 0; playSFX("dash");
+  if (isGod) { burst3(world, f.pos.x, f.pos.y + 1, f.pos.z, 16, { col: "#ff2e4c", spd: 6, life: 0.45, big: true }); burst3(world, f.pos.x, f.pos.y + 0.9, f.pos.z, 14, { col: "#1a0a12", spd: 3.5, life: 0.55, big: true }); }
   burst3(world, f.pos.x, f.pos.y + 1, f.pos.z, 14, { col: f.ch.color, spd: 4, life: 0.35 });
   world.fx.push({ type: "ring", x: f.pos.x, y: f.pos.y + 0.05, z: f.pos.z, r: 1.6, t: 0, life: 0.3, col: f.ch.color });
   return true;
@@ -1694,7 +1749,7 @@ function updateFighterFX3(f, world, dt, superHold) {
       world.fx.push({ type: "pillar", x: cx, z: cz, t: 0, life: 0.6, col: ch.color, dmg: 0, lastHit: {} });
       burst3(world, cx, cy + 0.5, cz, 16, { col: "#ffd76a", spd: 3, life: 0.4 });
     }
-    if (prev < G.attackAt && f.ultT >= G.attackAt) { playSFX("ultBlast"); spawnUltSteps3(f, world); }
+    if (prev < G.attackAt && f.ultT >= G.attackAt) { playSFX("ultBlast"); if (!(typeof runSpecialUlt3 === "function" && runSpecialUlt3(f, world))) spawnUltSteps3(f, world); }
     if (f.ultT >= G.ultDuration) { f.ultT = -1; f.animT = 0; f.superT = superHold; }
   } else if (f.superT > 0) {
     f.superT -= dt;
@@ -1781,6 +1836,381 @@ function spawnStep3(f, world, s) {
   }
 }
 
+// Small 3D aim indicator shown while charging a ranged attack
+function makeAimIndicator() {
+  const g = new THREE.Group();
+  const line = new THREE.Mesh(GEO.box, own(addMat("#74f9ff", 0.75)));
+  line.scale.set(1, 0.05, 0.14); line.position.set(0.5, 0.1, 0); g.add(line);
+  const tip = new THREE.Mesh(GEO.cone, own(addMat("#ffd32a", 0.9)));
+  tip.rotation.z = -Math.PI / 2; tip.scale.set(0.22, 0.48, 0.22); tip.position.set(1, 0.1, 0); g.add(tip);
+  g.visible = false; g.userData = { line: line, tip: tip };
+  return g;
+}
+
+// ===== specials3d.js =====
+// ============================================================
+//  SPECIAL STICKMAN CHARACTERS (v4): 5 new stickmen (total 49)
+//  John Random, Greedy, Willy the Mask, Splake, God of Light / Darkness
+// ============================================================
+const GOD_UNLOCK_KEY = "su3d_god_unlock";
+function isGodUnlocked() { try { return localStorage.getItem(GOD_UNLOCK_KEY) === "1"; } catch (e) { return false; } }
+function unlockGodChar() { try { localStorage.setItem(GOD_UNLOCK_KEY, "1"); } catch (e) {} }
+function isCharUnlocked(ch) { return !(ch && ch.locked && !isGodUnlocked()); }
+
+const JOHN_FORMS = [
+  { id: "finger_gun",    name: "Finger Gun",    col: "#00d2d3", ranged: true,  anim: "shoot", proj: "laser", dmg: 0.95 },
+  { id: "hand_cannon",   name: "Hand Cannon",   col: "#ff9f43", ranged: true,  anim: "shoot", proj: "bomb",  dmg: 1.3  },
+  { id: "leg_launcher",  name: "Leg Launcher",  col: "#54a0ff", ranged: false, anim: "kick",  range: 62,     dmg: 1.15, knockUp: 8 },
+  { id: "head_slam",     name: "Head Slam",     col: "#ff6b6b", ranged: false, anim: "slam",  range: 60,     dmg: 1.35, stun: 0.6 },
+  { id: "backhand_rush", name: "Backhand Rush", col: "#f368e0", ranged: false, anim: "slash", range: 58,     dmg: 1.1,  dashFwd: 4.5 },
+  { id: "palm_burst",    name: "Palm Burst",    col: "#feca57", ranged: false, anim: "bash",  range: 68,     dmg: 1.2,  wave: true },
+  { id: "spin_strike",   name: "Spin Strike",   col: "#1dd1a1", ranged: false, anim: "slash", range: 72,     dmg: 1.15, spin360: true },
+  { id: "shoulder_bash", name: "Shoulder Bash", col: "#ee5253", ranged: false, anim: "bash",  range: 64,     dmg: 1.25, dashFwd: 6 }
+];
+
+const SPECIAL_CHARS = [
+  { id: "johnrandom", name: "John Random", group: "special", color: "#ff6b81", weapon: "randomfx",
+    attack: { anim: "punch", kind: "melee", range: 55 }, stats: { hp: 1.05, spd: 1.05, dmg: 1.05 },
+    ult: { name: "Chaos Form", steps: [{ at: 0, fx: "ring", r: 170 }] } },
+  { id: "greedy", name: "Greedy", group: "special", color: "#f1c40f", weapon: "coinfx",
+    attack: { anim: "throw", kind: "proj", proj: "coin", range: 520 }, stats: { hp: 1.0, spd: 1.0, dmg: 1.0 },
+    ult: { name: "Haunted Gold Storm", steps: [{ at: 0, fx: "ring", r: 220 }] } },
+  { id: "willymask", name: "Willy the Mask", group: "special", color: "#e056fd", weapon: "maskfx",
+    attack: { anim: "slam", kind: "melee", range: 62 }, stats: { hp: 1.15, spd: 1.0, dmg: 1.1 },
+    ult: { name: "Cataclysm Drop", steps: [{ at: 0, fx: "ring", r: 200 }] } },
+  { id: "splake", name: "Splake", group: "special", color: "#2ecc71", weapon: "spikefx",
+    attack: { anim: "cast", kind: "melee", range: 90 }, stats: { hp: 1.05, spd: 0.98, dmg: 1.05 },
+    ult: { name: "360° Spike Cataclysm", steps: [{ at: 0, fx: "ring", r: 210 }] } },
+  { id: "godduality", name: "God of Light / Darkness", group: "special", color: "#fff3a1", weapon: "godfx", locked: true,
+    attack: { anim: "cast", kind: "proj", proj: "laser", range: 680 }, stats: { hp: 1.18, spd: 1.12, dmg: 1.2 },
+    ult: { name: "Eclipse Ascendance", steps: [{ at: 0, fx: "ring", r: 230 }] } }
+];
+
+SPECIAL_CHARS.forEach(function (c) {
+  c.index = CHARACTERS.length;
+  CHARACTERS.push(c);
+  CHAR_BY_ID[c.id] = c;
+});
+
+// ---- Custom 3D FX: Ground Spike (Splake + Dungeon) & Christmas Ghosts (Greedy) ----
+FX3.spike = {
+  start: function (f, world) {
+    const g = new THREE.Group(); g.position.set(f.x, f.y || 0, f.z);
+    const n = f.cluster ? 5 : 3;
+    const mat = own(matPhong(f.col || "#2ecc71", { emissive: f.col || "#2ecc71", emissiveIntensity: 0.35, shininess: 140 }));
+    for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2 + (f.seed || 0);
+      const r = i === 0 ? 0 : (f.rad || 0.55) * 0.55;
+      const h = (f.h || 2.1) * (i === 0 ? 1.15 : 0.72 + (i % 2) * 0.2);
+      const c = new THREE.Mesh(GEO.cone, mat);
+      c.scale.set((f.rad || 0.55) * 0.45, h, (f.rad || 0.55) * 0.45);
+      c.position.set(Math.cos(a) * r, h * 0.45, Math.sin(a) * r);
+      c.rotation.z = Math.cos(a) * 0.18; c.rotation.x = Math.sin(a) * 0.18;
+      g.add(c);
+    }
+    const ring = new THREE.Mesh(GEO.ring, own(addMat(f.col || "#2ecc71", 0.8)));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.06; ring.scale.setScalar(f.rad || 1.1);
+    g.add(ring); f.ring = ring; f.obj = g;
+    playSFX("spike");
+    burst3(world, f.x, (f.y || 0) + 0.4, f.z, 8, { col: f.col || "#2ecc71", spd: 4, up: 3, life: 0.35 });
+  },
+  update: function (f) {
+    const p = f.t / f.life;
+    const rise = p < 0.18 ? p / 0.18 : p > 0.75 ? Math.max(0, (1 - p) / 0.25) : 1;
+    f.obj.scale.set(1, Math.max(0.05, rise), 1);
+    f.ring.material.opacity = Math.max(0, 0.8 * (1 - p));
+    return f.t < f.life;
+  },
+  hit: function (f, p) {
+    if (f.t > f.life * 0.75) return false;
+    return Math.hypot(p.x - f.x, p.z - f.z) < (f.rad || 1.15) + 0.45 && Math.abs(p.y - ((f.y || 0) + 1.0)) < (f.h || 2.1) + 0.6;
+  }
+};
+
+FX3.ghost = {
+  start: function (f, world) {
+    const col = f.ghostKind === "past" ? "#74f9ff" : f.ghostKind === "present" ? "#2ecc71" : "#8c3dff";
+    const g = new THREE.Group(); g.position.set(f.x, f.y || 0.4, f.z);
+    const bodyMat = own(addMat(col, 0.75));
+    const head = new THREE.Mesh(GEO.ball, bodyMat); head.scale.setScalar(0.38); head.position.y = 1.65; g.add(head);
+    const robe = new THREE.Mesh(GEO.cone, bodyMat); robe.scale.set(0.58, 1.5, 0.58); robe.position.y = 0.85; g.add(robe);
+    const gl = glowSprite(col, 3.0, 0.7); gl.material.userData.own = true; gl.position.y = 1.3; g.add(gl);
+    g.scale.setScalar(f.scale || 1.15);
+    f.obj = g; f.col = col; f.sx = f.x; f.sz = f.z;
+    burst3(world, f.x, (f.y || 0.4) + 1.2, f.z, 12, { col: col, spd: 4, life: 0.45 });
+  },
+  update: function (f, world, dt) {
+    const p = f.t / f.life;
+    f.x += (f.vx || 0) * dt; f.z += (f.vz || 0) * dt;
+    f.obj.position.set(f.x, (f.y || 0.4) + Math.sin(f.t * 9) * 0.22, f.z);
+    f.obj.rotation.y += dt * (f.spin || 2.5);
+    if (Math.random() < 0.45) burst3(world, f.x, f.obj.position.y + 1.0, f.z, 1, { col: f.col, spd: 1.5, life: 0.35 });
+    return p < 1;
+  },
+  hit: function (f, p) {
+    return Math.hypot(p.x - f.x, p.z - f.z) < (f.rad || 1.65) && Math.abs(p.y - ((f.y || 0.4) + 1.1)) < 2.2;
+  }
+};
+
+// ---- Helpers for Special Characters ----
+function isRangedFighter(f) {
+  if (!f || !f.ch) return false;
+  if (f.ch.id === "johnrandom") return !!(f.jrForm && f.jrForm.ranged);
+  if (f.ch.id === "godduality") return (f.godForm || "light") === "light";
+  return f.ch.attack.kind === "proj";
+}
+
+function activeAttackAnim(f) {
+  if (f.ch.id === "johnrandom" && f.jrForm) return f.jrForm.anim;
+  if (f.ch.id === "godduality") return (f.godForm || "light") === "dark" ? "slash" : "cast";
+  return f.ch.attack.anim;
+}
+
+function applyGodTint(f) {
+  if (!f || !f.ch || f.ch.id !== "godduality" || !f.model || !f.model.M) return;
+  const dark = f.godForm === "dark";
+  const col = dark ? "#ff2e4c" : "#fff3a1";
+  const glow = dark ? "#8b0024" : "#ffd32a";
+  if (f.model.M.head && f.model.M.head.color) { f.model.M.head.color.set(col); f.model.M.head.emissive.set(glow); }
+  if (f.model.M.aura && f.model.M.aura.color) f.model.M.aura.color.set(col);
+}
+
+// Returns true if this special character handled its own basic attack
+function spawnSpecialBasic3(f, world, chargeMult, spreadRad, spdMult) {
+  const id = f.ch.id, s = fscale3(f), sup = f.sup > 0.5;
+  const buff = (f.dmgBuffT > 0 ? 1.35 : 1) * (f.weakenT > 0 ? 0.72 : 1);
+  const baseDmg = GAME_DATA.attackDamage * f.ch.stats.dmg * (sup ? GAME_DATA.superDamageBonus : 1) * buff;
+  const h = handPos(f);
+  const e = nearestEnemy(f, world.fighters || []);
+
+  if (id === "johnrandom") {
+    const fm = f.jrForm;
+    if (!fm) return false; // default punch
+    const dmg = baseDmg * fm.dmg * (chargeMult || 1);
+    if (fm.ranged) {
+      const spread = (Math.random() - 0.5) * 2 * (spreadRad || 0.08);
+      const a = f.yaw + spread;
+      const fx = Math.cos(a), fz = -Math.sin(a);
+      if (fm.id === "finger_gun") {
+        world.fx.push(fxBase3(f, "beam", { x: h.x, y: h.y, z: h.z, fx: fx, fz: fz, col: fm.col, len: 10 * (spdMult || 1), w: sup ? 0.22 : 0.14, life: 0.22, dmg: dmg }));
+      } else {
+        const sp = 18 * (spdMult || 1);
+        world.fx.push(fxBase3(f, "proj", { kind: "bomb", x: h.x, y: h.y, z: h.z, vx: fx * sp, vy: 2.2, vz: fz * sp, g: 8, size: sup ? 1.45 : 1.15, life: 1.5, col: fm.col, dmg: dmg, boom: true, spin: 12 }));
+      }
+      return true;
+    }
+    if (fm.dashFwd) { f.kx += f.fwd.x * fm.dashFwd; f.kz += f.fwd.z * fm.dashFwd; }
+    const r = (fm.range || 60) * PX * 0.8 * s * (sup ? 1.25 : 1);
+    world.fx.push(fxBase3(f, "slash", { x: f.pos.x + f.fwd.x * (fm.spin360 ? 0.2 : r * 0.85), y: f.pos.y + 1.05 * s, z: f.pos.z + f.fwd.z * (fm.spin360 ? 0.2 : r * 0.85),
+      r: r, arc: fm.spin360 ? 6.1 : 2.3, w: 0.3, rot: fm.spin360 ? Math.PI / 2 : 0, life: 0.26, col: fm.col, dmg: dmg,
+      knockUp: fm.knockUp || 0, stun: fm.stun || 0 }));
+    if (fm.wave) world.fx.push(fxBase3(f, "wave", { x: f.pos.x + f.fwd.x * 0.9, z: f.pos.z + f.fwd.z * 0.9, speed: 11, h: 0.7, life: 0.45, col: fm.col, dmg: dmg * 0.5 }));
+    return true;
+  }
+
+  if (id === "greedy") {
+    const dmg = baseDmg * (chargeMult || 1);
+    const spread = (Math.random() - 0.5) * 2 * (spreadRad || 0.08);
+    const a = f.yaw + spread, sp = 18 * (spdMult || 1);
+    world.fx.push(fxBase3(f, "proj", { kind: "coin", x: h.x, y: h.y, z: h.z, vx: Math.cos(a) * sp, vy: 0, vz: -Math.sin(a) * sp, g: 0,
+      size: sup ? 1.35 : 1.05, life: 1.8, col: "#ffd32a", dmg: dmg, spin: 22, bounces: 3 }));
+    // Every 3rd throw summons one of the 3 Ghosts of Christmas in rotation!
+    f.greedyCount = (f.greedyCount || 0) + 1;
+    if (f.greedyCount % 3 === 0) {
+      const idx = Math.floor(f.greedyCount / 3 - 1) % 3;
+      const kinds = ["past", "present", "future"];
+      const gk = kinds[idx];
+      const tx = e ? e.pos.x : f.pos.x + f.fwd.x * 5, tz = e ? e.pos.z : f.pos.z + f.fwd.z * 5;
+      world.fx.push(fxBase3(f, "ghost", { ghostKind: gk, x: f.pos.x + f.fwd.x * 1.4, y: f.pos.y, z: f.pos.z + f.fwd.z * 1.4,
+        vx: (tx - f.pos.x) * 1.5, vz: (tz - f.pos.z) * 1.5, life: 0.75, rad: 1.75,
+        dmg: dmg * (gk === "present" ? 1.3 : 0.95),
+        slow: gk === "past" ? 2.2 : 0, weaken: gk === "past" ? 3.5 : 0,
+        stun: gk === "present" ? 0.85 : 0, extraKb: gk === "future" ? 14 : 0 }));
+    }
+    return true;
+  }
+
+  if (id === "willymask") {
+    // Leap toward nearest enemy and slam on landing!
+    if (e) {
+      faceToward(f, e.pos.x, e.pos.z);
+      const dx = e.pos.x - f.pos.x, dz = e.pos.z - f.pos.z, d = Math.hypot(dx, dz) || 1;
+      const leap = Math.min(13, Math.max(4, d * 2.1));
+      f.kx = dx / d * leap; f.kz = dz / d * leap;
+    } else {
+      f.kx = f.fwd.x * 8; f.kz = f.fwd.z * 8;
+    }
+    if (f.onGround) { f.vy = 7.2; f.onGround = false; }
+    f.willySlam = { dmg: baseDmg * 1.15, big: false };
+    return true;
+  }
+
+  if (id === "splake") {
+    // Summon jagged ground spikes under nearest enemy (or ahead) + slow!
+    let tx = f.pos.x + f.fwd.x * 4.5, tz = f.pos.z + f.fwd.z * 4.5;
+    if (e && Math.hypot(e.pos.x - f.pos.x, e.pos.z - f.pos.z) < 13) { tx = e.pos.x; tz = e.pos.z; }
+    const gy = groundAt(world, tx, tz, 4);
+    world.fx.push(fxBase3(f, "spike", { x: tx, y: gy, z: tz, rad: sup ? 1.65 : 1.25, h: sup ? 2.8 : 2.1, life: 0.7,
+      col: "#2ecc71", dmg: baseDmg * 1.05, slow: 1.8, cluster: sup }));
+    return true;
+  }
+
+  if (id === "godduality") {
+    const dark = f.godForm === "dark";
+    if (!dark) {
+      // God of Light: slow, powerful laser with charge-up!
+      const spread = (Math.random() - 0.5) * 2 * (spreadRad || 0.06);
+      const a = f.yaw + spread, fx = Math.cos(a), fz = -Math.sin(a);
+      const dmg = baseDmg * 1.3 * (chargeMult || 1);
+      world.fx.push(fxBase3(f, "beam", { x: h.x, y: h.y, z: h.z, fx: fx, fz: fz, col: "#fff3a1",
+        len: 14 * (spdMult || 1), w: (sup ? 0.34 : 0.22) * Math.max(0.85, chargeMult || 1), life: 0.32, dmg: dmg }));
+      shake3(world, 0.16);
+      return true;
+    } else {
+      // God of Darkness: fast rush-down with short 2-hit shadow combo!
+      f.kx += f.fwd.x * 6.5; f.kz += f.fwd.z * 6.5;
+      const r = 1.45 * s * (sup ? 1.25 : 1);
+      world.fx.push(fxBase3(f, "slash", { x: f.pos.x + f.fwd.x * 1.0, y: f.pos.y + 1.05 * s, z: f.pos.z + f.fwd.z * 1.0,
+        r: r, arc: 2.6, w: 0.26, rot: 0.4, life: 0.2, col: "#ff2e4c", dmg: baseDmg * 0.72 }));
+      later3(world, 0.1, function () {
+        if (f.ko) return;
+        world.fx.push(fxBase3(f, "slash", { x: f.pos.x + f.fwd.x * 1.25, y: f.pos.y + 1.05 * s, z: f.pos.z + f.fwd.z * 1.25,
+          r: r * 1.15, arc: 2.9, w: 0.3, rot: -0.5, life: 0.22, col: "#8b0024", dmg: baseDmg * 0.78 }));
+      });
+      return true;
+    }
+  }
+
+  return false;
+}
+
+// Returns true if this special character handled its own Ultimate attack
+function runSpecialUlt3(f, world) {
+  const id = f.ch.id, s = fscale3(f);
+  const buff = f.dmgBuffT > 0 ? 1.35 : 1;
+  const baseDmg = GAME_DATA.attackDamage * f.ch.stats.dmg * 2.4 * buff;
+  const e = nearestEnemy(f, world.fighters || []);
+  if (e) faceToward(f, e.pos.x, e.pos.z);
+
+  if (id === "johnrandom") {
+    const fm = JOHN_FORMS[Math.floor(Math.random() * JOHN_FORMS.length)];
+    f.jrForm = fm;
+    world.banner = { name: f.ch.name, ult: "CHAOS FORM: " + fm.name.toUpperCase() + "!", col: fm.col, t: 0, fresh: true };
+    const h = handPos(f);
+    if (fm.id === "finger_gun") {
+      for (let i = 0; i < 6; i++) later3(world, i * 0.1, function () {
+        const a = f.yaw + (Math.random() - 0.5) * 0.22;
+        world.fx.push(fxBase3(f, "beam", { x: h.x, y: h.y, z: h.z, fx: Math.cos(a), fz: -Math.sin(a), col: fm.col, len: 16, w: 0.28, life: 0.24, dmg: baseDmg * 0.45 }));
+      });
+    } else if (fm.id === "hand_cannon") {
+      world.fx.push(fxBase3(f, "beam", { x: h.x, y: h.y, z: h.z, col: fm.col, len: 18, w: 0.85, life: 0.9, dmg: baseDmg * 0.7, hitEvery: 0.2, mega: true }));
+      world.fx.push(fxBase3(f, "boom", { x: f.pos.x + f.fwd.x * 7, y: f.pos.y + 1, z: f.pos.z + f.fwd.z * 7, r: 4.0, life: 0.65, col: fm.col, dmg: baseDmg * 1.1, nova: true }));
+    } else if (fm.id === "leg_launcher") {
+      world.fx.push(fxBase3(f, "wave", { x: f.pos.x, z: f.pos.z, speed: 15, h: 1.5, life: 0.85, both: true, col: fm.col, dmg: baseDmg * 1.15, knockUp: 11 }));
+      world.fx.push(fxBase3(f, "slash", { x: f.pos.x + f.fwd.x * 1.5, y: f.pos.y + 1.1, z: f.pos.z + f.fwd.z * 1.5, r: 3.0, arc: 6.2, w: 0.5, rot: Math.PI / 2, life: 0.5, col: fm.col, dmg: baseDmg, knockUp: 11 }));
+    } else if (fm.id === "head_slam") {
+      f.kx = f.fwd.x * 14; f.kz = f.fwd.z * 14;
+      world.fx.push(fxBase3(f, "boom", { x: f.pos.x + f.fwd.x * 3.5, y: f.pos.y + 0.8, z: f.pos.z + f.fwd.z * 3.5, r: 4.2, life: 0.65, col: fm.col, dmg: baseDmg * 1.4, stun: 1.3, nova: true }));
+    } else if (fm.id === "backhand_rush") {
+      for (let i = 0; i < 5; i++) later3(world, i * 0.12, function () {
+        world.fx.push(fxBase3(f, "slash", { x: f.pos.x + f.fwd.x * (1.2 + i * 0.7), y: f.pos.y + 1.1, z: f.pos.z + f.fwd.z * (1.2 + i * 0.7), r: 2.5, arc: 3.0, w: 0.42, rot: (i % 2 ? 0.6 : -0.6), life: 0.35, col: fm.col, dmg: baseDmg * 0.55 }));
+      });
+    } else if (fm.id === "palm_burst") {
+      world.fx.push(fxBase3(f, "wave", { x: f.pos.x + f.fwd.x * 1.2, z: f.pos.z + f.fwd.z * 1.2, speed: 18, h: 1.9, life: 0.9, col: fm.col, dmg: baseDmg * 1.3, extraKb: 14 }));
+    } else if (fm.id === "spin_strike") {
+      for (let i = 0; i < 4; i++) later3(world, i * 0.14, function () {
+        world.fx.push(fxBase3(f, "slash", { x: f.pos.x, y: f.pos.y + 1.0 + i * 0.25, z: f.pos.z, r: 3.8, arc: 6.2, w: 0.45, rot: Math.PI / 2, life: 0.4, col: fm.col, dmg: baseDmg * 0.55 }));
+      });
+    } else { // shoulder_bash
+      world.fx.push(fxBase3(f, "dash", { dist: 11, dur: 0.65, hitEvery: 0.18, col: fm.col, dmg: baseDmg * 0.65, extraKb: 12 }));
+    }
+    shake3(world, 0.55);
+    return true;
+  }
+
+  if (id === "greedy") {
+    const tx = e ? e.pos.x : f.pos.x + f.fwd.x * 5, tz = e ? e.pos.z : f.pos.z + f.fwd.z * 5;
+    // Summon all 3 Ghosts of Christmas + Haunted Gold Storm!
+    const ghosts = [
+      { k: "past", ang: 0, slow: 2.8, weaken: 4.0 },
+      { k: "present", ang: 2.09, stun: 1.1 },
+      { k: "future", ang: 4.18, extraKb: 14 }
+    ];
+    ghosts.forEach(function (g) {
+      const gx = tx + Math.cos(g.ang) * 3.2, gz = tz + Math.sin(g.ang) * 3.2;
+      world.fx.push(fxBase3(f, "ghost", { ghostKind: g.k, x: gx, y: f.pos.y, z: gz, vx: (tx - gx) * 0.9, vz: (tz - gz) * 0.9,
+        life: 1.5, rad: 2.3, scale: 1.55, dmg: baseDmg * 0.65, hitEvery: 0.35, slow: g.slow || 0, weaken: g.weaken || 0, stun: g.stun || 0, extraKb: g.extraKb || 0 }));
+    });
+    world.fx.push(fxBase3(f, "vortex", { x: tx, y: 0.3, z: tz, r: 4.6, dur: 1.5, pull: 5.5, sand: true, col: "#ffd32a", dmg: baseDmg * 0.45, hitEvery: 0.3 }));
+    for (let i = 0; i < 16; i++) later3(world, i * 0.08, function () {
+      const a = Math.random() * 6.283;
+      world.fx.push(fxBase3(f, "proj", { kind: "coin", x: tx + Math.cos(a) * 1.2, y: 7.5, z: tz + Math.sin(a) * 1.2,
+        vx: Math.cos(a) * 5, vy: -12, vz: Math.sin(a) * 5, g: 10, size: 1.35, life: 1.2, col: "#ffd32a", dmg: baseDmg * 0.35, spin: 24, bounces: 2 }));
+    });
+    shake3(world, 0.7);
+    return true;
+  }
+
+  if (id === "willymask") {
+    // Jump high into the air, then crash down with a huge earthquake shockwave (stun + knockback)!
+    const tx = e ? e.pos.x : f.pos.x + f.fwd.x * 5, tz = e ? e.pos.z : f.pos.z + f.fwd.z * 5;
+    f.vy = 16; f.onGround = false;
+    f.kx = (tx - f.pos.x) * 1.6; f.kz = (tz - f.pos.z) * 1.6;
+    f.willySlam = { dmg: baseDmg * 1.5, big: true };
+    later3(world, 0.45, function () { if (!f.ko) f.vy = -24; });
+    return true;
+  }
+
+  if (id === "splake") {
+    // Stomp and send a 360° spike wave (knock-up + extra damage if enemies are grouped)!
+    const enemies = (world.fighters || []).filter(function (o) { return o.team !== f.team && !o.ko && Math.hypot(o.pos.x - f.pos.x, o.pos.z - f.pos.z) < 11; });
+    const groupBonus = 1 + Math.max(0, enemies.length - 1) * 0.25;
+    shake3(world, 0.7);
+    world.fx.push(fxBase3(f, "ring", { x: f.pos.x, y: f.pos.y + 0.08, z: f.pos.z, r: 9.5, life: 0.7, col: "#2ecc71" }));
+    [2.6, 5.2, 7.8].forEach(function (ringR, ri) {
+      later3(world, ri * 0.14, function () {
+        const count = 8 + ri * 4;
+        for (let k = 0; k < count; k++) {
+          const a = k / count * Math.PI * 2 + ri * 0.3;
+          const sx = f.pos.x + Math.cos(a) * ringR, sz = f.pos.z + Math.sin(a) * ringR;
+          const gy = groundAt(world, sx, sz, 4);
+          world.fx.push(fxBase3(f, "spike", { x: sx, y: gy, z: sz, rad: 1.55, h: 2.9 + ri * 0.3, life: 0.85,
+            col: "#2ecc71", dmg: baseDmg * 0.78 * groupBonus, slow: 2.0, knockUp: 10.5, cluster: true, seed: k }));
+        }
+      });
+    });
+    return true;
+  }
+
+  if (id === "godduality") {
+    // Swap between God of Light and God of Darkness + big form-specific ultimate!
+    f.godForm = (f.godForm || "light") === "light" ? "dark" : "light";
+    applyGodTint(f);
+    const dark = f.godForm === "dark";
+    world.banner = {
+      name: dark ? "GOD OF DARKNESS" : "GOD OF LIGHT",
+      ult: dark ? "ECLIPSE: UMBRAL VORTEX!" : "ECLIPSE: SOLAR ANNIHILATION!",
+      col: dark ? "#ff2e4c" : "#fff3a1", t: 0, fresh: true
+    };
+    const h = handPos(f);
+    if (!dark) {
+      // Solar Annihilation mega laser
+      world.fx.push(fxBase3(f, "beam", { x: h.x, y: h.y, z: h.z, col: "#fff3a1", len: 24, w: 1.15, life: 1.15, dmg: baseDmg * 0.65, hitEvery: 0.2, mega: true }));
+      world.fx.push(fxBase3(f, "pillar", { x: f.pos.x, z: f.pos.z, life: 0.85, col: "#fff3a1", big: true, dmg: baseDmg * 0.5 }));
+    } else {
+      // Umbral Vortex + Shadow Rush
+      const tx = e ? e.pos.x : f.pos.x + f.fwd.x * 5, tz = e ? e.pos.z : f.pos.z + f.fwd.z * 5;
+      world.fx.push(fxBase3(f, "vortex", { x: tx, y: 0.5, z: tz, r: 4.5, dur: 1.2, pull: 8, dark: true, col: "#ff2e4c", dmg: baseDmg * 0.5, hitEvery: 0.25 }));
+      world.fx.push(fxBase3(f, "dash", { dist: 10, dur: 0.6, hitEvery: 0.16, col: "#ff2e4c", dmg: baseDmg * 0.7 }));
+      burst3(world, f.pos.x, f.pos.y + 1.2, f.pos.z, 30, { col: "#1a050a", spd: 6, life: 0.7, big: true });
+    }
+    shake3(world, 0.75);
+    return true;
+  }
+
+  return false;
+}
+
 // ===== arena3d.js =====
 // ============================================================
 //  ARENAS: three big themed 3D maps with platforms and props
@@ -1863,6 +2293,34 @@ function blobShadow() {
 }
 function teamRing(col) { const m = new THREE.Mesh(GEO.ring, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.9, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.scale.setScalar(0.85); return m; }
 
+// Safe spawning: never spawns inside walls, fences, hazards, or solid platforms
+function safeSpawnPos(world, x, z, platforms) {
+  const B = G3.arena, margin = 1.6;
+  let sx = Math.max(-B.w / 2 + margin, Math.min(B.w / 2 - margin, x || 0));
+  let sz = Math.max(-B.d / 2 + margin, Math.min(B.d / 2 - margin, z || 0));
+  const plats = platforms || (world && world.platforms) || [];
+  let sy = 0;
+  for (let pass = 0; pass < 3; pass++) {
+    for (let i = 0; i < plats.length; i++) {
+      const p = plats[i];
+      const hw = p.w / 2 + 0.85, hd = p.d / 2 + 0.85;
+      if (Math.abs(sx - p.x) < hw && Math.abs(sz - p.z) < hd) {
+        const dx = sx - p.x, dz = sz - p.z;
+        const ox = hw - Math.abs(dx), oz = hd - Math.abs(dz);
+        if (ox < oz) sx += (dx >= 0 ? ox + 0.25 : -(ox + 0.25));
+        else sz += (dz >= 0 ? oz + 0.25 : -(oz + 0.25));
+        sx = Math.max(-B.w / 2 + margin, Math.min(B.w / 2 - margin, sx));
+        sz = Math.max(-B.d / 2 + margin, Math.min(B.d / 2 - margin, sz));
+      }
+    }
+  }
+  for (let i = 0; i < plats.length; i++) {
+    const p = plats[i];
+    if (Math.abs(sx - p.x) < p.w / 2 + 0.35 && Math.abs(sz - p.z) < p.d / 2 + 0.35) sy = Math.max(sy, p.h);
+  }
+  return { x: sx, y: sy, z: sz };
+}
+
 // ===== input3d.js =====
 // ============================================================
 //  INPUT: keyboard (event.code), mouse, and iPad touch joystick
@@ -1870,7 +2328,7 @@ function teamRing(col) { const m = new THREE.Mesh(GEO.ring, new THREE.MeshBasicM
 //  P2: Arrows move, Numpad 0 attack, Numpad Enter dash, Numpad 2 ult, Numpad . jump
 // ============================================================
 const INPUT = { down: {}, pressed: {}, joy: { x: 0, z: 0, id: null }, touch: {}, tpressed: {}, p2Human: false, active: false };
-const GAME_CODES = ["KeyW", "KeyA", "KeyS", "KeyD", "Space", "KeyQ", "KeyK", "KeyJ", "KeyL", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight",
+const GAME_CODES = ["KeyW", "KeyA", "KeyS", "KeyD", "Space", "KeyQ", "KeyK", "KeyU", "KeyJ", "KeyL", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight",
   "Numpad0", "Numpad2", "ShiftRight", "ControlRight", "NumpadEnter", "NumpadDecimal", "Insert"];
 window.addEventListener("keydown", function (e) {
   const c = e.code || e.key;
@@ -1897,12 +2355,12 @@ function readP1() {
   if (!INPUT.p2Human) { mx += (key("ArrowRight") ? 1 : 0) - (key("ArrowLeft") ? 1 : 0); mz += (key("ArrowDown") ? 1 : 0) - (key("ArrowUp") ? 1 : 0); }
   if (Math.abs(J.x) + Math.abs(J.z) > 0.15) { mx = J.x; mz = J.z; }
   return { mx: Math.max(-1, Math.min(1, mx)), mz: Math.max(-1, Math.min(1, mz)),
-    jump: tap("Space") || T.jump || TP.jump, atk: tap("Mouse0") || key("KeyJ") || T.atk || TP.atk,
-    dash: tap("KeyQ") || tap("KeyL") || TP.dash, ult: tap("KeyK") || tap("Mouse2") || T.ult || TP.ult };
+    jump: tap("Space") || T.jump || TP.jump, atk: tap("Mouse0") || tap("KeyJ") || TP.atk, atkHeld: key("Mouse0") || key("KeyJ") || !!T.atk,
+    dash: tap("KeyQ") || tap("KeyL") || TP.dash, ult: tap("KeyK") || tap("KeyU") || tap("Mouse2") || T.ult || TP.ult };
 }
 function readP2() {
   return { mx: (key("ArrowRight") ? 1 : 0) - (key("ArrowLeft") ? 1 : 0), mz: (key("ArrowDown") ? 1 : 0) - (key("ArrowUp") ? 1 : 0),
-    jump: tap("NumpadDecimal"), atk: key("Numpad0") || key("Insert"), dash: tap("NumpadEnter"), ult: tap("Numpad2") };
+    jump: tap("NumpadDecimal"), atk: tap("Numpad0") || tap("Insert"), atkHeld: key("Numpad0") || key("Insert"), dash: tap("NumpadEnter"), ult: tap("Numpad2") };
 }
 function clearPressed() { INPUT.pressed = {}; INPUT.tpressed = {}; }
 
@@ -1928,41 +2386,123 @@ function bindTouchControls() {
 
 // ===== ai3d.js =====
 // ============================================================
-//  CPU AI: find the nearest enemy, close in, attack, dash, dodge,
-//  and unleash the Ultimate when the meter is full.
+//  CPU AI (v4): Difficulty 1-10 (5 = Normal), smart dodging,
+//  obstacle jumping, wall & hazard avoidance, ranged charging
 // ============================================================
-function nearestEnemy(f, fighters) {
+function nearestEnemy(me, list) {
   let best = null, bd = 1e9;
-  for (const o of fighters) { if (o === f || o.ko || o.team === f.team) continue; const d = Math.hypot(o.pos.x - f.pos.x, o.pos.z - f.pos.z); if (d < bd) { bd = d; best = o; } }
+  for (const o of list) if (o !== me && o.team !== me.team && !o.ko) {
+    const d = Math.hypot(o.pos.x - me.pos.x, o.pos.z - me.pos.z);
+    if (d < bd) { bd = d; best = o; }
+  }
   return best;
 }
+
 function cpuThink3(f, fighters, dt) {
-  const A = f.ai || (f.ai = { t: Math.random() * 0.3, mx: 0, mz: 0, atk: false, jump: false, dash: false, ult: false, strafe: Math.random() < 0.5 ? 1 : -1 });
-  const out = { mx: A.mx, mz: A.mz, atk: false, jump: false, dash: false, ult: false };
+  const diff = Math.max(1, Math.min(10, GAME_DATA.cpuDifficulty || 5));
+  const skill = (diff - 1) / 9; // 0.0 (lvl 1) -> 0.44 (lvl 5) -> 1.0 (lvl 10)
+  const A = f.ai || (f.ai = { t: 0, mx: 0, mz: 0, strafe: Math.random() < 0.5 ? 1 : -1, holdT: 0 });
+  const out = { mx: A.mx, mz: A.mz, atk: false, atkHeld: false, jump: false, dash: false, ult: false };
+
+  // Continue holding ranged charge if CPU is mid-charge
+  if (A.holdT > 0) {
+    A.holdT -= dt;
+    const tg0 = nearestEnemy(f, fighters);
+    if (tg0) faceToward(f, tg0.pos.x, tg0.pos.z);
+    out.atkHeld = A.holdT > 0;
+    return out;
+  }
+
   A.t -= dt;
   if (A.t > 0) return out;
-  A.t = G3.cpuReaction * (0.6 + Math.random() * 0.8);
-  const tg = nearestEnemy(f, fighters); if (!tg) { A.mx = A.mz = 0; out.mx = out.mz = 0; return out; }
+  const react = 0.62 - skill * 0.54; // 0.62s at diff 1, ~0.38s at 5, 0.08s at 10
+  A.t = react * (0.65 + Math.random() * 0.65);
+
+  const tg = nearestEnemy(f, fighters);
+  if (!tg) { A.mx = A.mz = 0; out.mx = out.mz = 0; return out; }
   const dx = tg.pos.x - f.pos.x, dz = tg.pos.z - f.pos.z, dist = Math.hypot(dx, dz) || 0.01, ux = dx / dist, uz = dz / dist;
-  const ranged = f.ch.attack.kind === "proj", rng = ranged ? 8 : f.ch.attack.range * PX * 0.75 * fscale3(f) + 0.5;
+  const ranged = isRangedFighter(f);
+  const rng = ranged ? 9.5 : (f.ch.attack.range || 55) * PX * 0.78 * fscale3(f) + 0.55;
   A.mx = 0; A.mz = 0;
-  // dodge a dangerous Ultimate that is powering up nearby
-  const threat = fighters.find(function (o) { return o.team !== f.team && !o.ko && o.ultT >= 0 && o.ultT < GAME_DATA.attackAt + 0.2 && Math.hypot(o.pos.x - f.pos.x, o.pos.z - f.pos.z) < 7; });
-  if (threat && Math.random() < 0.55) { out.dash = true; A.mx = -ux + uz * A.strafe; A.mz = -uz - ux * A.strafe; out.jump = Math.random() < 0.3; }
-  else if (f.meter >= GAME_DATA.meterMax && dist < 9) { faceToward(f, tg.pos.x, tg.pos.z); out.ult = true; }
-  else if (dist > rng) {
-    A.mx = ux + uz * A.strafe * 0.35; A.mz = uz - ux * A.strafe * 0.35;
-    if (dist > 7 && Math.random() < G3.cpuDashChance) out.dash = true;
+
+  // 1. Dodge nearby charging Ultimate OR charging ranged shot OR close attack!
+  const ultThreat = fighters.find(function (o) {
+    return o.team !== f.team && !o.ko && o.ultT >= 0 && o.ultT < GAME_DATA.attackAt + 0.25 && Math.hypot(o.pos.x - f.pos.x, o.pos.z - f.pos.z) < 7.5;
+  });
+  const chargeThreat = fighters.find(function (o) {
+    return o.team !== f.team && !o.ko && o.atkCharge > 0.28 && Math.hypot(o.pos.x - f.pos.x, o.pos.z - f.pos.z) < 13;
+  });
+  const dodgeChance = 0.15 + skill * 0.75;
+  if (ultThreat && Math.random() < dodgeChance) {
+    out.dash = true; A.mx = -ux + uz * A.strafe; A.mz = -uz - ux * A.strafe; out.jump = Math.random() < 0.35;
+  } else if (chargeThreat && Math.random() < dodgeChance * 0.85) {
+    // Sidestep / dash perpendicular to dodge the charged shot!
+    A.mx = uz * A.strafe; A.mz = -ux * A.strafe;
+    if (Math.random() < 0.35 + skill * 0.45) out.dash = true;
+    if (Math.random() < 0.25 + skill * 0.3) out.jump = true;
+  } else if (f.meter >= GAME_DATA.meterMax && dist < 10 && Math.random() < 0.45 + skill * 0.55) {
+    faceToward(f, tg.pos.x, tg.pos.z); out.ult = true;
+  } else if (dist > rng) {
+    A.mx = ux + uz * A.strafe * (0.25 + skill * 0.25);
+    A.mz = uz - ux * A.strafe * (0.25 + skill * 0.25);
+    if (dist > 6.5 && Math.random() < (0.08 + skill * 0.42)) out.dash = true;
   } else {
-    if (ranged && dist < 3 && Math.random() < 0.6) { A.mx = -ux; A.mz = -uz; if (Math.random() < 0.3) out.dash = true; }
-    else { out.atk = Math.random() < 0.85; A.mx = uz * A.strafe * 0.4; A.mz = -ux * A.strafe * 0.4; }
+    if (ranged && dist < 3.4 && Math.random() < 0.35 + skill * 0.5) {
+      A.mx = -ux; A.mz = -uz;
+      if (Math.random() < 0.15 + skill * 0.4) out.dash = true;
+    } else {
+      const atkProb = 0.45 + skill * 0.5;
+      if (Math.random() < atkProb) {
+        faceToward(f, tg.pos.x, tg.pos.z);
+        if (ranged && dist > 4.5 && Math.random() < 0.2 + skill * 0.55) {
+          // Hold to charge ranged shot!
+          A.holdT = 0.35 + skill * (0.35 + Math.random() * 0.5);
+          out.atkHeld = true;
+        } else {
+          out.atk = true;
+        }
+      }
+      A.mx = uz * A.strafe * (0.3 + skill * 0.35);
+      A.mz = -ux * A.strafe * (0.3 + skill * 0.35);
+    }
   }
-  if (tg.pos.y > f.pos.y + 0.5 && dist < 4) out.jump = true;
-  if (Math.random() < 0.06) out.jump = true;
-  if (Math.random() < 0.15) A.strafe *= -1;
-  if (f.hp < f.maxHp * 0.2 && Math.random() < 0.25) { A.mx = -ux; A.mz = -uz; }
-  // don't hug the fence
-  const B = G3.arena; if (Math.abs(f.pos.x) > B.w / 2 - 2) A.mx -= Math.sign(f.pos.x) * 0.8; if (Math.abs(f.pos.z) > B.d / 2 - 2) A.mz -= Math.sign(f.pos.z) * 0.8;
+
+  // 2. Better pathfinding: jump over platforms blocking the way, or climb to higher target
+  const plats = (MATCH.world && MATCH.world.platforms) || [];
+  if (tg.pos.y > f.pos.y + 0.45 && dist < 5) out.jump = true;
+  if (skill > 0.2 && f.onGround) {
+    const lx = f.pos.x + A.mx * 1.6, lz = f.pos.z + A.mz * 1.6;
+    for (let i = 0; i < plats.length; i++) {
+      const p = plats[i];
+      if (Math.abs(lx - p.x) < p.w / 2 + 0.6 && Math.abs(lz - p.z) < p.d / 2 + 0.6 && f.pos.y < p.h - 0.3) {
+        if (Math.random() < 0.45 + skill * 0.5) out.jump = true;
+        else { A.mx += uz * A.strafe * 0.9; A.mz -= ux * A.strafe * 0.9; }
+        break;
+      }
+    }
+  }
+
+  // 3. Avoid active Dungeon hazard warning rings
+  if (typeof DUNGEON !== "undefined" && DUNGEON.active && DUNGEON.hazards.length) {
+    for (let i = 0; i < DUNGEON.hazards.length; i++) {
+      const hz = DUNGEON.hazards[i];
+      const hdx = f.pos.x - hz.x, hdz = f.pos.z - hz.z, hd = Math.hypot(hdx, hdz) || 0.1;
+      if (hd < hz.r + 1.4 && Math.random() < 0.35 + skill * 0.6) {
+        A.mx = hdx / hd; A.mz = hdz / hd;
+        if (skill > 0.5 && hd < hz.r) out.dash = true;
+      }
+    }
+  }
+
+  if (Math.random() < 0.04 + skill * 0.05) out.jump = true;
+  if (Math.random() < 0.15 + skill * 0.15) A.strafe *= -1;
+  if (f.hp < f.maxHp * 0.2 && Math.random() < 0.15 + skill * 0.25) { A.mx = -ux; A.mz = -uz; }
+
+  // 4. Steer away from arena walls / fences
+  const B = G3.arena;
+  if (Math.abs(f.pos.x) > B.w / 2 - 2.6) A.mx -= Math.sign(f.pos.x) * (0.9 + skill * 0.5);
+  if (Math.abs(f.pos.z) > B.d / 2 - 2.6) A.mz -= Math.sign(f.pos.z) * (0.9 + skill * 0.5);
+
   out.mx = A.mx; out.mz = A.mz;
   return out;
 }
@@ -2003,12 +2543,15 @@ function startMatch(cfg) {
     const ti = teams.indexOf(r.team), mates = cfg.roster.filter(function (q) { return q.team === r.team; }), k = mates.indexOf(r);
     const side = teams.length === 2 ? (ti === 0 ? -1 : 1) : 0;
     const ang = teams.length > 2 ? ti / teams.length * Math.PI * 2 : 0;
-    const x = teams.length > 2 ? Math.cos(ang) * 12 : side * 12, z = teams.length > 2 ? Math.sin(ang) * 8 : (k - (mates.length - 1) / 2) * 4;
-    const f = makeFighter3(r.ch, { team: r.team, ctrl: r.ctrl, name: r.name || r.ch.name, x: x, z: z, yaw: Math.atan2(-(0 - z) * 0.1, -x) });
-    f.stocks = MATCH.stocks; f.kos = 0; f.falls = 0; f.respawnT = 0; f.invT = 0; f.spawn = { x: x, z: z, yaw: f.yaw };
+    const rx = teams.length > 2 ? Math.cos(ang) * 12 : side * 12, rz = teams.length > 2 ? Math.sin(ang) * 8 : (k - (mates.length - 1) / 2) * 4;
+    const sp = safeSpawnPos(world, rx, rz);
+    const f = makeFighter3(r.ch, { team: r.team, ctrl: r.ctrl, name: r.name || r.ch.name, x: sp.x, z: sp.z, yaw: Math.atan2(-(0 - sp.z) * 0.1, -sp.x) });
+    f.pos.y = sp.y;
+    f.stocks = MATCH.stocks; f.kos = 0; f.falls = 0; f.respawnT = 0; f.invT = 0; f.spawn = { x: sp.x, z: sp.z, yaw: f.yaw };
     scene.add(f.model.root);
     f.shadow = blobShadow(); scene.add(f.shadow);
     f.ring = teamRing(G3.teamColors[r.team % 4]); scene.add(f.ring);
+    f.aimObj = makeAimIndicator(); scene.add(f.aimObj);
     const tg = document.createElement("div"); tg.className = "tag";
     tg.innerHTML = '<b style="color:' + G3.teamColors[r.team % 4] + '">' + (r.ctrl === "p1" ? "P1 " : r.ctrl === "p2" ? "P2 " : "") + "</b>" + f.name + '<div class="stk"></div><div class="hp"><i></i></div><div class="mt"><i></i></div>';
     tags.appendChild(tg); f.tag = tg; f.tagHp = tg.querySelector(".hp i"); f.tagMt = tg.querySelector(".mt i"); f.tagStk = tg.querySelector(".stk");
@@ -2048,25 +2591,56 @@ function controlsFor(f, dt) {
 
 function stepFighterMatch(f, inp, dt) {
   const world = MATCH.world, G = GAME_DATA;
-  f.hurtT = Math.max(0, f.hurtT - dt); f.slowT = Math.max(0, f.slowT - dt); f.dashCd = Math.max(0, f.dashCd - dt); f.dashT = Math.max(0, f.dashT - dt);
+  f.hurtT = Math.max(0, f.hurtT - dt); f.slowT = Math.max(0, f.slowT - dt); f.stunT = Math.max(0, f.stunT - dt); f.weakenT = Math.max(0, f.weakenT - dt); f.dmgBuffT = Math.max(0, f.dmgBuffT - dt); f.spdBuffT = Math.max(0, f.spdBuffT - dt); f.dashCd = Math.max(0, f.dashCd - dt); f.dashT = Math.max(0, f.dashT - dt);
   updateFighterFX3(f, world, dt, G3.superTime);
   f.invT = Math.max(0, (f.invT || 0) - dt);
   if (f.ko) { f.koT += dt; if (f.respawnT > 0) { f.respawnT -= dt; if (f.respawnT <= 0) respawn3(f); } return; }
   const busy = f.ultT >= 0, ox = f.pos.x, oz = f.pos.z;
   let mx = inp.mx || 0, mz = inp.mz || 0; const ml = Math.hypot(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
-  if (!busy) {
-    if (inp.ult && f.meter >= G.meterMax) { const e = nearestEnemy(f, MATCH.fighters); if (e) faceToward(f, e.pos.x, e.pos.z); startUlt3(f, world); }
+  const stunned = f.stunT > 0;
+  if (!busy && !stunned) {
+    const ranged = isRangedFighter(f);
+    if (inp.ult && f.meter >= G.meterMax) { f.atkCharge = 0; const e = nearestEnemy(f, MATCH.fighters); if (e) faceToward(f, e.pos.x, e.pos.z); startUlt3(f, world); }
     else if (inp.dash) startDash3(f, world, ml > 0.1 ? mx : f.fwd.x, ml > 0.1 ? mz : f.fwd.z);
-    else if (inp.atk && f.hurtT <= 0 && f.dashT <= 0) { if (startAttack3(f)) { const e = nearestEnemy(f, MATCH.fighters); if (e && Math.hypot(e.pos.x - f.pos.x, e.pos.z - f.pos.z) < 10) faceToward(f, e.pos.x, e.pos.z); } }
+    else if (ranged && f.hurtT <= 0 && f.dashT <= 0 && f.atkT < 0) {
+      if (inp.atkHeld) {
+        f.atkCharge = Math.min(1.5, (f.atkCharge || 0) + dt);
+        const e = nearestEnemy(f, MATCH.fighters);
+        if (e && Math.hypot(e.pos.x - f.pos.x, e.pos.z - f.pos.z) < 18) faceToward(f, e.pos.x, e.pos.z);
+      } else if (f.atkCharge > 0) {
+        const held = f.atkCharge; f.atkCharge = 0;
+        if (startAttack3(f, held)) { const e = nearestEnemy(f, MATCH.fighters); if (e && Math.hypot(e.pos.x - f.pos.x, e.pos.z - f.pos.z) < 18) faceToward(f, e.pos.x, e.pos.z); }
+      } else if (inp.atk) {
+        if (startAttack3(f, 0)) { const e = nearestEnemy(f, MATCH.fighters); if (e && Math.hypot(e.pos.x - f.pos.x, e.pos.z - f.pos.z) < 14) faceToward(f, e.pos.x, e.pos.z); }
+      }
+    } else if (!ranged && (inp.atk || inp.atkHeld) && f.hurtT <= 0 && f.dashT <= 0) {
+      if (startAttack3(f, 0)) { const e = nearestEnemy(f, MATCH.fighters); if (e && Math.hypot(e.pos.x - f.pos.x, e.pos.z - f.pos.z) < 10) faceToward(f, e.pos.x, e.pos.z); }
+    }
     if (inp.jump && f.onGround && f.hurtT <= 0) { f.vy = G3.jumpPower; f.onGround = false; playSFX("jump"); burst3(world, f.pos.x, f.pos.y + 0.1, f.pos.z, 6, { col: "#ffffff", spd: 2, life: 0.3 }); }
+  } else { f.atkCharge = 0; }
+  // Update 3D aim indicator while charging a ranged shot
+  if (f.aimObj) {
+    if (f.atkCharge > 0.08 && !f.ko && !busy) {
+      const pct = Math.min(1, f.atkCharge / 1.0), len = 2.2 + pct * 6.5;
+      const col = f.atkCharge >= 1.0 ? "#ffd32a" : f.atkCharge >= 0.3 ? "#2ed573" : "#74f9ff";
+      f.aimObj.visible = true; f.aimObj.position.set(f.pos.x, f.pos.y + 0.06, f.pos.z); f.aimObj.rotation.y = f.yaw;
+      f.aimObj.userData.line.scale.set(len, 0.05, 0.16 - pct * 0.06); f.aimObj.userData.line.position.x = len / 2 + 0.4;
+      f.aimObj.userData.line.material.color.set(col); f.aimObj.userData.tip.position.x = len + 0.55; f.aimObj.userData.tip.material.color.set(col);
+    } else f.aimObj.visible = false;
   }
   let vx = 0, vz = 0;
-  if (!busy) {
-    const sp = G3.moveSpeed * f.ch.stats.spd * (f.slowT > 0 ? 0.45 : 1) * (f.sup > 0.5 ? 1.15 : 1) * (f.atkT >= 0 && f.onGround ? 0.3 : 1);
-    if (f.dashT > 0) { vx = f.fwd.x * G3.dashSpeed; vz = f.fwd.z * G3.dashSpeed; if (Math.random() < 0.7) burst3(world, f.pos.x, f.pos.y + 1, f.pos.z, 2, { col: f.ch.color, spd: 1, life: 0.3 }); }
-    else if (f.hurtT <= 0) { vx = mx * sp; vz = mz * sp; if (ml > 0.15 && f.atkT < 0) { const want = Math.atan2(-mz, mx); let d = want - f.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); setYaw(f, f.yaw + d * Math.min(1, dt * 14)); } }
+  if (!busy && !stunned) {
+    const chgSlow = f.atkCharge > 0 ? 0.72 : 1;
+    const sp = G3.moveSpeed * f.ch.stats.spd * (f.slowT > 0 ? 0.45 : 1) * (f.spdBuffT > 0 ? 1.35 : 1) * (f.sup > 0.5 ? 1.15 : 1) * (f.atkT >= 0 && f.onGround ? 0.3 : 1) * chgSlow;
+    if (f.dashT > 0) {
+      const isGod = f.ch.id === "godduality", ds = G3.dashSpeed * (isGod ? 1.28 : 1);
+      vx = f.fwd.x * ds; vz = f.fwd.z * ds;
+      if (isGod) { burst3(world, f.pos.x, f.pos.y + 1.05, f.pos.z, 3, { col: "#ff2e4c", spd: 2.2, life: 0.38 }); burst3(world, f.pos.x, f.pos.y + 0.85, f.pos.z, 2, { col: "#1a0a12", spd: 1.5, life: 0.5, big: true }); }
+      else if (Math.random() < 0.7) burst3(world, f.pos.x, f.pos.y + 1, f.pos.z, 2, { col: f.ch.color, spd: 1, life: 0.3 });
+    }
+    else if (f.hurtT <= 0) { vx = mx * sp; vz = mz * sp; if (ml > 0.15 && f.atkT < 0 && f.atkCharge <= 0) { const want = Math.atan2(-mz, mx); let d = want - f.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); setYaw(f, f.yaw + d * Math.min(1, dt * 14)); } }
     f.moving = ml > 0.15 && f.hurtT <= 0;
-    if (f.atkT >= 0) { const A = ANIMS[f.ch.attack.anim], pr = f.atkT; f.atkT += dt * (f.sup > 0.5 ? 1.2 : 1); if (pr < A.hit && f.atkT >= A.hit) spawnBasic3(f, world); if (f.atkT >= A.len) f.atkT = -1; }
+    if (f.atkT >= 0) { const A = ANIMS[activeAttackAnim(f)] || ANIMS.punch, pr = f.atkT; f.atkT += dt * (f.sup > 0.5 ? 1.2 : 1); if (pr < A.hit && f.atkT >= A.hit) spawnBasic3(f, world); if (f.atkT >= A.len) f.atkT = -1; }
     f.animT += dt * (f.moving ? f.ch.stats.spd * 1.3 : 1);
   }
   f.pos.x += (vx + f.kx) * dt; f.pos.z += (vz + f.kz) * dt; f.kx *= Math.pow(0.02, dt); f.kz *= Math.pow(0.02, dt);
@@ -2076,7 +2650,16 @@ function stepFighterMatch(f, inp, dt) {
   const gh = groundAt(world, f.pos.x, f.pos.z, f.pos.y + 0.01);
   if (busy && !f.liftFx) { f.vy = Math.min(f.vy, 0); }
   f.vy -= G3.gravity * dt; f.pos.y += f.vy * dt;
-  if (f.pos.y <= gh) { if (!f.onGround && f.vy < -6) burst3(world, f.pos.x, gh + 0.05, f.pos.z, 5, { col: "#dddddd", spd: 2, life: 0.3 }); f.pos.y = gh; f.vy = 0; f.onGround = true; } else f.onGround = f.pos.y - gh < 0.02;
+  if (f.pos.y <= gh) {
+    if (!f.onGround && f.willySlam) {
+      const ws = f.willySlam; f.willySlam = null;
+      shake3(world, ws.big ? 0.9 : 0.35); playSFX("ultBlast");
+      world.fx.push(fxBase3(f, "wave", { x: f.pos.x, z: f.pos.z, speed: ws.big ? 16 : 9, h: ws.big ? 1.6 : 0.65, life: ws.big ? 0.85 : 0.4, both: true, rocks: ws.big, col: f.ch.color, dmg: ws.dmg, stun: ws.big ? 1.25 : 0.25, extraKb: ws.big ? 14 : 5 }));
+      world.fx.push(fxBase3(f, "boom", { x: f.pos.x, y: gh + 0.5, z: f.pos.z, r: ws.big ? 4.8 : 2.1, life: 0.5, col: f.ch.color, dmg: ws.dmg * 0.5, stun: ws.big ? 1.0 : 0 }));
+    }
+    if (!f.onGround && f.vy < -6) burst3(world, f.pos.x, gh + 0.05, f.pos.z, 5, { col: "#dddddd", spd: 2, life: 0.3 });
+    f.pos.y = gh; f.vy = 0; f.onGround = true;
+  } else f.onGround = f.pos.y - gh < 0.02;
 }
 
 function applyHits3(target) {
@@ -2092,15 +2675,25 @@ function applyHits3(target) {
     if (target.dashT > G3.dashTime - G3.dashInvuln) continue; // dodged with a dash!
     if (target.invT > 0) continue; // just respawned: blinking = can't be hit
     if (target.ultT >= 0 && target.ultT < G.attackAt) { burst3(world, _p.x, _p.y, _p.z, 6, { col: "#ffffff", spd: 4, life: 0.25 }); continue; }
-    const dmg = f.dmg; target.hp = Math.max(0, target.hp - dmg); f.owner.dmgDealt += dmg;
-    if (f.type === "puddle") target.slowT = 0.5;
-    if (target.ultT < 0) { target.hurtT = 0.22; target.atkT = -1; let dx = target.pos.x - f.owner.pos.x, dz = target.pos.z - f.owner.pos.z; const d = Math.hypot(dx, dz) || 1; const kb = G3.knockback * Math.min(2, 0.5 + dmg / 6); target.kx = dx / d * kb; target.kz = dz / d * kb; if (dmg > 5 && target.onGround) target.vy = 4; }
+    const dmg = f.dmg * (f.owner.dungeonDmg || 1); target.hp = Math.max(0, target.hp - dmg); f.owner.dmgDealt += dmg;
+    if (f.type === "puddle") target.slowT = Math.max(target.slowT, 0.5);
+    if (f.slow) target.slowT = Math.max(target.slowT, f.slow);
+    if (f.weaken) target.weakenT = Math.max(target.weakenT, f.weaken);
+    if (f.stun && target.ultT < 0) target.stunT = Math.max(target.stunT, f.stun);
+    if (target.ultT < 0) { target.hurtT = 0.22; target.atkT = -1; target.atkCharge = 0; let dx = target.pos.x - f.owner.pos.x, dz = target.pos.z - f.owner.pos.z; const d = Math.hypot(dx, dz) || 1; const kb = (f.extraKb || G3.knockback) * Math.min(2.2, 0.5 + dmg / 6); target.kx = dx / d * kb; target.kz = dz / d * kb; if (f.knockUp) { target.vy = f.knockUp; target.onGround = false; } else if (dmg > 5 && target.onGround) target.vy = 4; }
     if (f.owner.ultT < 0) f.owner.meter = Math.min(G.meterMax, f.owner.meter + G.meterPerHit * dmg / G.attackDamage);
     target.meter = Math.min(G.meterMax, target.meter + G.meterPerHurt * dmg / G.attackDamage);
     burst3(world, _p.x, _p.y, _p.z, dmg > 5 ? 18 : 9, { col: "#ffffff", spd: dmg > 5 ? 9 : 6, life: 0.3 });
     burst3(world, _p.x, _p.y, _p.z, dmg > 5 ? 8 : 4, { col: f.col, spd: 4, life: 0.45, big: true });
     shake3(world, Math.min(0.35, 0.05 + dmg * 0.03)); playSFX("hit", dmg > 5);
-    if (f.type === "proj") f.dead = true;
+    if (f.type === "proj") {
+      if (f.bounces > 0) {
+        f.bounces--;
+        const nxt = MATCH.fighters.find(function (o) { return o !== target && o.team !== f.owner.team && !o.ko && !f.lastHit[o.id] && Math.hypot(o.pos.x - f.x, o.pos.z - f.z) < 12; });
+        if (nxt) { const dx = nxt.pos.x - f.x, dz = nxt.pos.z - f.z, L = Math.hypot(dx, dz) || 1, sp = Math.hypot(f.vx, f.vz) || 16; f.vx = dx / L * sp; f.vz = dz / L * sp; f.life = Math.max(f.life, f.t + 0.9); }
+        else f.dead = true;
+      } else f.dead = true;
+    }
     if (target.hp <= 0) { target.ko = true; target.koT = 0; f.owner.kos++; target.falls++; target.stocks--; target.respawnT = target.stocks > 0 ? 2.0 : 0; world.slow = Math.max(world.slow, 0.6); shake3(world, 0.6); burst3(world, _p.x, _p.y, _p.z, 30, { col: target.ch.color, spd: 6, life: 0.8, big: true }); playSFX("ko"); if (!MATCH.fast) showBigText("K.O.!", "#ff4757", true); }
   }
 }
@@ -2108,7 +2701,8 @@ function applyHits3(target) {
 function isOut(f) { return f.ko && !(f.respawnT > 0); } // KO'd with no lives left
 function aliveTeams() { const t = []; MATCH.fighters.forEach(function (f) { if (!isOut(f) && t.indexOf(f.team) < 0) t.push(f.team); }); return t; }
 function respawn3(f) {
-  f.ko = false; f.koT = 0; f.hp = f.maxHp; f.pos.set(f.spawn.x, 6, f.spawn.z); f.vy = 0; f.kx = f.kz = 0; f.invT = 2; f.ultT = -1; f.atkT = -1; f.hurtT = 0; f.respawnT = 0; setYaw(f, f.spawn.yaw);
+  const sp = safeSpawnPos(MATCH.world, f.spawn.x, f.spawn.z);
+  f.ko = false; f.koT = 0; f.hp = f.maxHp; f.pos.set(sp.x, sp.y + 6, sp.z); f.vy = 0; f.kx = f.kz = 0; f.invT = 2; f.ultT = -1; f.atkT = -1; f.hurtT = 0; f.respawnT = 0; setYaw(f, f.spawn.yaw);
   if (MATCH.world) burst3(MATCH.world, f.pos.x, 1, f.pos.z, 20, { col: f.ch.color, dir: [0, 4, 0], spread: 1, spd: 3, life: 0.8, big: true });
 }
 // Smash-style score: KOs you scored minus times you got KO'd
@@ -2141,6 +2735,7 @@ function stepMatch(dt) {
   const inputs = MATCH.fighters.map(function (f) { return controlsFor(f, dt); });
   clearPressed();
   MATCH.fighters.forEach(function (f, i) { stepFighterMatch(f, inputs[i], dt); });
+  if (typeof stepDungeon === "function" && MATCH.cfg && MATCH.cfg.dungeon) stepDungeon(dt);
   updateWorld3(MATCH.world, dt);
   MATCH.fighters.forEach(applyHits3);
   if (!MATCH.over) {
@@ -2358,16 +2953,17 @@ function exportSheet3(ch, sup, dir, download) {
 // ============================================================
 //  MODES: 1v1, 2v2 Duos, Team Battle, Tournament (8-fighter bracket)
 // ============================================================
-const MODES = { "1v1": "1 VS 1", duos: "2 VS 2 DUOS", team: "TEAM BATTLE", ffa: "FREE-FOR-ALL", tour: "TOURNAMENT" };
+const MODES = { "1v1": "1 VS 1", duos: "2 VS 2 DUOS", team: "TEAM BATTLE", ffa: "FREE-FOR-ALL", tour: "TOURNAMENT", dungeon: "DUNGEON MODE" };
 const SETUP = { mode: "1v1", p2: "none", teamSize: 3, arena: 0, slots: [], sel: 0, picks: {}, tourSize: 8, spectate: false,
   // RULES (Smash-style). stocks = lives, time = seconds (0 = no limit), bestOf = games per tournament match
   rules: { stocks: 1, time: 120, bestOf: 1, preset: "classic", custom: [{ size: 2, adv: 1 }], customFinal: 2 } };;
-function rndChar(except) { let c; do { c = CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)]; } while (except && except.indexOf(c) >= 0 && except.length < 40); return c; }
+function rndChar(except) { const pool = CHARACTERS.filter(isCharUnlocked); let c; do { c = pool[Math.floor(Math.random() * pool.length)] || CHARACTERS[0]; } while (except && except.indexOf(c) >= 0 && except.length < pool.length - 1); return c; }
 
 function buildSlots() {
   const S = SETUP, old = S.slots, keep = function (i, ctrl) { const o = old.find(function (s) { return s.key === ctrl + i; }); return o ? o.ch : null; };
   const slots = [], add = function (team, ctrl, i) { slots.push({ team: team, ctrl: ctrl, key: ctrl + i, ch: keep(i, ctrl) }); };
-  if (S.mode === "1v1") { add(0, "p1", 0); add(1, S.p2 === "none" ? "cpu" : "p2", 0); }
+  if (S.mode === "dungeon") { add(0, "p1", 0); }
+  else if (S.mode === "1v1") { add(0, "p1", 0); add(1, S.p2 === "none" ? "cpu" : "p2", 0); }
   else if (S.mode === "duos" || S.mode === "team") {
     const n = S.mode === "duos" ? 2 : S.teamSize; let c = 0;
     add(0, "p1", 0); if (S.p2 === "mate") add(0, "p2", 0);
@@ -2389,11 +2985,13 @@ function setupInit() {
   document.getElementById("s-rules").onclick = function () { openRules(); };
   document.getElementById("s-arena").onclick = function () { SETUP.arena = (SETUP.arena + 1) % ARENAS3.length; setupRefresh(); };
   document.getElementById("s-random").onclick = function () { const used = []; SETUP.slots.forEach(function (s) { s.ch = rndChar(used); used.push(s.ch); }); setupRefresh(); };
+  const sd = document.getElementById("s-diff");
+  if (sd) sd.oninput = function () { setCpuDiff(+sd.value); };
   document.getElementById("s-start").onclick = function () { launchFromSetup(); };
 }
 function openSetup(mode) {
   SETUP.mode = mode; if (mode === "1v1" && SETUP.p2 === "mate") SETUP.p2 = "rival"; if ((mode === "tour" || mode === "ffa") && SETUP.p2 === "mate") SETUP.p2 = "rival";
-  buildSlots(); fillCards(document.getElementById("s-cards"), function (ch) { const s = SETUP.slots[SETUP.sel]; s.ch = ch; SETUP.sel = (SETUP.sel + 1) % SETUP.slots.length; setupRefresh(); });
+  buildSlots(); fillCards(document.getElementById("s-cards"), function (ch) { if (!isCharUnlocked(ch)) { showBigText("BEAT DUNGEON TO UNLOCK!", "#ffd32a", true); return; } const s = SETUP.slots[SETUP.sel]; s.ch = ch; SETUP.sel = (SETUP.sel + 1) % SETUP.slots.length; setupRefresh(); }, false);
   showScreen3("setup"); setupRefresh();
 }
 function setupRefresh() {
@@ -2419,6 +3017,8 @@ function setupRefresh() {
 function launchFromSetup() {
   const S = SETUP;
   if (S.mode === "tour") { openRules(); return; }
+  if (S.mode === "dungeon") { startDungeonRun(S.slots[0].ch, 0); return; }
+  DUNGEON.active = false;
   const cfg = { roster: S.slots.map(function (s) { return { ch: s.ch, team: s.team, ctrl: s.ctrl }; }), arena: S.arena, mode: S.mode, title: "FIGHT!", stocks: S.rules.stocks, time: S.rules.time };
   cfg.onEnd = function (w) { showResult(cfg, w); };
   showScreen3("match"); startMatch(cfg);
@@ -2434,7 +3034,9 @@ function showResult(cfg, w) {
   document.getElementById("r-title").style.color = w >= 0 ? G3.teamColors[w % 4] : "#fff";
   const mvp = MATCH.fighters.slice().sort(function (a, b) { return b.dmgDealt - a.dmgDealt; })[0];
   document.getElementById("r-sub").textContent = mvp ? "MVP: " + mvp.name + " (" + Math.round(mvp.dmgDealt) + " damage)" : "";
-  document.getElementById("r-rematch").onclick = function () { showScreen3("match"); startMatch(cfg); };
+  const rm = document.getElementById("r-rematch"), rc = document.getElementById("r-change");
+  rm.textContent = "🔁 Rematch"; rm.onclick = function () { showScreen3("match"); startMatch(cfg); };
+  rc.textContent = "👥 Change Fighters"; rc.onclick = function () { openSetup(SETUP.mode); };
   showScreen3("result", true);
 }
 
@@ -2469,6 +3071,16 @@ function champUpdate(dt) {
   VIEW.renderer.render(C.scene, cam);
 }
 
+function setCpuDiff(v) {
+  v = Math.max(1, Math.min(10, Math.round(v || 5)));
+  GAME_DATA.cpuDifficulty = v;
+  const lbl = v <= 2 ? "Easy" : v <= 4 ? "Casual" : v === 5 ? "Normal" : v <= 7 ? "Hard" : v <= 9 ? "Pro" : "Boss";
+  const s1 = document.getElementById("s-diff"), v1 = document.getElementById("s-diff-val");
+  const s2 = document.getElementById("ru-diff"), v2 = document.getElementById("ru-diff-val");
+  if (s1) s1.value = String(v); if (v1) v1.textContent = String(v);
+  if (s2) s2.value = String(v); if (v2) v2.textContent = v + " (" + lbl + ")";
+}
+
 // ===== rules3d.js =====
 // ============================================================
 //  RULES (Smash-style): stocks, timer, best-of, and per-round
@@ -2500,7 +3112,7 @@ function planRounds(n, R) {
 function matchDesc(size, adv) { return (size === 2 ? "1v1" : size + "-way FFA") + (adv > 1 ? " (top " + adv + " advance)" : ""); }
 function timeText(t) { return t > 0 ? Math.floor(t / 60) + " min" : "∞ time"; }
 function rulesSummary(tour) { const R = SETUP.rules; return R.stocks + (R.stocks > 1 ? " stocks" : " stock") + " · " + timeText(R.time) + (tour ? " · Best of " + R.bestOf : ""); }
-function tourEntrants() { return SETUP.tourSize === 44 ? 44 : 8; }
+function tourEntrants() { return SETUP.tourSize >= 44 ? CHARACTERS.filter(isCharUnlocked).length : 8; }
 function planText(plan) {
   return tourEntrants() + " fighters ➜ " + plan.map(function (p, r) {
     const nm = p.final ? "FINAL" : "Round " + (r + 1); const real = p.groups.filter(function (g) { return g > p.adv; }).length, byes = p.groups.length - real;
@@ -2548,6 +3160,11 @@ function rulesInit() {
   document.getElementById("ru-back").onclick = function () { showScreen3("setup"); setupRefresh(); };
   document.getElementById("ru-next").onclick = function () { if (SETUP.mode === "tour") startTournament(SETUP.slots); else { showScreen3("setup"); setupRefresh(); } };
 }
+
+window.addEventListener("DOMContentLoaded", function () {
+  const rd = document.getElementById("ru-diff");
+  if (rd) rd.oninput = function () { setCpuDiff(+rd.value); };
+});
 
 // ===== tour3d.js =====
 // ============================================================
@@ -2736,6 +3353,279 @@ function tourInit() {
   rulesInit();
 }
 
+// ===== dungeon3d.js =====
+// ============================================================
+//  DUNGEON MODE (v4): 7-stage solo combat gauntlet
+//  1: Intro Fight -> 2: Wave Room -> 3: Elite Ambush ->
+//  4: Hazard Room -> 5: Miniboss -> 6: Final Boss -> 7: Reward (unlocks God!)
+// ============================================================
+const DUNGEON_ROOMS = [
+  { name: "Room 1: Intro Fight",   sub: "Warm up against the dungeon scouts", arena: 0, waves: [
+    [{ id: "sword", hp: 0.75, dmg: 0.75 }, { id: "dagger", hp: 0.7, dmg: 0.75 }]
+  ], chests: 1 },
+  { name: "Room 2: Wave Room",     sub: "Survive 2 waves of stickman fighters!", arena: 0, waves: [
+    [{ id: "spear", hp: 0.85, dmg: 0.82 }, { id: "bow", hp: 0.75, dmg: 0.8 }],
+    [{ id: "axe", hp: 0.9, dmg: 0.85 }, { id: "shuriken", hp: 0.75, dmg: 0.85 }, { id: "club", hp: 0.9, dmg: 0.85 }]
+  ], chests: 1 },
+  { name: "Room 3: Elite Ambush",  sub: "Super-charged elites are closing in!", arena: 1, waves: [
+    [{ id: "katana", hp: 1.25, dmg: 1.0, elite: true, scale: 1.15 }, { id: "scythe", hp: 1.25, dmg: 1.0, elite: true, scale: 1.15 }]
+  ], chests: 2 },
+  { name: "Room 4: Hazard Room",   sub: "Watch the floor! Spikes, fire jets & falling rocks!", arena: 2, hazards: true, waves: [
+    [{ id: "splodey", hp: 0.95, dmg: 0.9 }, { id: "splake", hp: 1.0, dmg: 0.9 }, { id: "drilly", hp: 0.95, dmg: 0.9 }]
+  ], chests: 2 },
+  { name: "Room 5: Miniboss",      sub: "THE IRON WARDEN blocks the gate!", arena: 1, waves: [
+    [{ id: "hammer", name: "IRON WARDEN", hp: 2.35, dmg: 1.15, boss: true, scale: 1.45 }, { id: "shield", name: "Warden Guard", hp: 0.85, dmg: 0.8 }]
+  ], chests: 2 },
+  { name: "Room 6: Final Boss",    sub: "ABYSSAL OVERLORD · Beat him to unlock God of Light / Darkness!", arena: 2, hazards: true, bossRoom: true, waves: [
+    [{ id: "godduality", name: "ABYSSAL OVERLORD", hp: 3.1, dmg: 1.2, boss: true, scale: 1.55, startDark: true }]
+  ], chests: 2 }
+];
+
+const DUNGEON = {
+  active: false, ch: null, room: 0, wave: 0, chests: [], hazards: [], hazardT: 0,
+  clearDelay: 0, bossPhase: 0, playerHpRatio: 1
+};
+
+function startDungeonRun(ch, startRoom) {
+  DUNGEON.active = true;
+  DUNGEON.ch = ch || CHARACTERS[0];
+  DUNGEON.room = startRoom || 0;
+  DUNGEON.playerHpRatio = 1;
+  launchDungeonRoom();
+}
+
+function launchDungeonRoom() {
+  const def = DUNGEON_ROOMS[DUNGEON.room];
+  if (!def) { finishDungeonVictory(); return; }
+  DUNGEON.wave = 0; DUNGEON.chests = []; DUNGEON.hazards = []; DUNGEON.hazardT = 2.0; DUNGEON.clearDelay = 0; DUNGEON.bossPhase = 0;
+  const roster = [{ ch: DUNGEON.ch, team: 0, ctrl: "p1", name: DUNGEON.ch.name }];
+  def.waves[0].forEach(function (e) {
+    const ech = CHAR_BY_ID[e.id] || CHARACTERS[0];
+    roster.push({ ch: ech, team: 1, ctrl: "cpu", name: e.name || (e.elite ? "Elite " + ech.name : ech.name),
+      dOpts: e });
+  });
+  const cfg = {
+    roster: roster, arena: def.arena, mode: "dungeon", dungeon: true,
+    title: def.name.toUpperCase(), stocks: 1, time: 0,
+    onEnd: function (winner) { onDungeonRoomEnd(winner); }
+  };
+  showScreen3("match");
+  startMatch(cfg);
+  // Apply player HP carryover (at least 65% HP on new room so it's tough but fair)
+  const p1 = MATCH.fighters.find(function (f) { return f.ctrl === "p1"; });
+  if (p1) {
+    p1.hp = Math.max(p1.maxHp * 0.65, Math.min(p1.maxHp, p1.maxHp * DUNGEON.playerHpRatio));
+  }
+  applyDungeonEnemyOpts(MATCH.fighters.filter(function (f) { return f.team === 1; }), def.waves[0]);
+  spawnDungeonChests(def.chests || 1);
+  updateDungeonHud();
+}
+
+function applyDungeonEnemyOpts(list, specs) {
+  list.forEach(function (f, i) {
+    const sp = specs[i]; if (!sp) return;
+    if (sp.scale) f.baseScale = sp.scale;
+    if (sp.hp) { f.maxHp = Math.round(GAME_DATA.baseHP * f.ch.stats.hp * sp.hp); f.hp = f.maxHp; }
+    if (sp.dmg) f.dungeonDmg = sp.dmg;
+    if (sp.elite) { f.sup = 0.65; f.superT = 999; }
+    if (sp.boss) { f.sup = 0.85; f.superT = 999; f.isBoss = true; }
+    if (sp.startDark) { f.godForm = "dark"; applyGodTint(f); }
+  });
+}
+
+function spawnDungeonWave(specs) {
+  const scene = MATCH.scene, world = MATCH.world, tags = document.getElementById("tags");
+  const added = [];
+  specs.forEach(function (sp, idx) {
+    const ech = CHAR_BY_ID[sp.id] || CHARACTERS[0];
+    const ang = (idx / Math.max(1, specs.length)) * Math.PI * 2 + 0.6;
+    const pt = safeSpawnPos(world, Math.cos(ang) * 11, Math.sin(ang) * 7);
+    const f = makeFighter3(ech, { team: 1, ctrl: "cpu", name: sp.name || (sp.elite ? "Elite " + ech.name : ech.name), x: pt.x, z: pt.z, yaw: Math.atan2(-pt.z, -pt.x) });
+    f.pos.y = pt.y; f.stocks = 1; f.kos = 0; f.falls = 0; f.respawnT = 0; f.invT = 0.8; f.spawn = { x: pt.x, z: pt.z, yaw: f.yaw };
+    scene.add(f.model.root); f.shadow = blobShadow(); scene.add(f.shadow); f.ring = teamRing(G3.teamColors[1]); scene.add(f.ring);
+    const tg = document.createElement("div"); tg.className = "tag";
+    tg.innerHTML = '<b style="color:' + G3.teamColors[1] + '"></b>' + f.name + '<div class="stk"></div><div class="hp"><i></i></div><div class="mt"><i></i></div>';
+    tags.appendChild(tg); f.tag = tg; f.tagHp = tg.querySelector(".hp i"); f.tagMt = tg.querySelector(".mt i"); f.tagStk = tg.querySelector(".stk");
+    MATCH.fighters.push(f); added.push(f);
+    burst3(world, pt.x, pt.y + 1, pt.z, 20, { col: ech.color, spd: 6, life: 0.6, big: true });
+  });
+  applyDungeonEnemyOpts(added, specs);
+  buildHud();
+  showBigText("WAVE " + (DUNGEON.wave + 1) + "!", "#ffa502", true);
+}
+
+// ---- Treasure Chests: Health Potion, Strength Boost, Speed Boost ----
+function spawnDungeonChests(count) {
+  const world = MATCH.world; if (!world) return;
+  const spots = [[-13, -7], [13, 7], [-13, 7], [13, -7], [0, 8]];
+  for (let i = 0; i < count; i++) {
+    const raw = spots[(i + DUNGEON.room) % spots.length];
+    const pt = safeSpawnPos(world, raw[0], raw[1]);
+    const g = new THREE.Group(); g.position.set(pt.x, pt.y, pt.z);
+    const box = new THREE.Mesh(GEO.box, own(matPhong("#8b5a2b", { shininess: 60 }))); box.scale.set(1.1, 0.72, 0.78); box.position.y = 0.36; g.add(box);
+    const band = new THREE.Mesh(GEO.box, own(matPhong("#ffd32a", { emissive: "#ffa502", emissiveIntensity: 0.35 }))); band.scale.set(1.15, 0.14, 0.82); band.position.y = 0.56; g.add(band);
+    const gl = glowSprite("#ffd32a", 2.4, 0.55); gl.material.userData.own = true; gl.position.y = 0.8; g.add(gl);
+    MATCH.scene.add(g);
+    const kinds = ["heal", "dmg", "spd"];
+    DUNGEON.chests.push({ x: pt.x, y: pt.y, z: pt.z, obj: g, open: false, kind: kinds[Math.floor(Math.random() * kinds.length)] });
+  }
+}
+
+function openDungeonChest(c, p1) {
+  c.open = true;
+  if (c.obj && c.obj.parent) c.obj.parent.remove(c.obj);
+  playSFX("pickup");
+  burst3(MATCH.world, c.x, c.y + 0.8, c.z, 24, { col: "#ffd32a", spd: 6, up: 4, life: 0.65, big: true });
+  if (c.kind === "heal") {
+    p1.hp = Math.min(p1.maxHp, p1.hp + p1.maxHp * 0.42);
+    showBigText("❤️ +42% HP!", "#2ed573", true);
+  } else if (c.kind === "dmg") {
+    p1.dmgBuffT = 15;
+    showBigText("💪 +35% STRENGTH (15s)!", "#ff6b6b", true);
+  } else {
+    p1.spdBuffT = 15;
+    showBigText("⚡ +35% SPEED (15s)!", "#00d2d3", true);
+  }
+}
+
+// ---- Dungeon Hazards: Floor Spikes, Fire Jets, Falling Rocks ----
+function spawnDungeonHazard(world) {
+  const p1 = MATCH.fighters.find(function (f) { return f.ctrl === "p1" && !f.ko; });
+  const kinds = ["spikes", "fire", "rock"];
+  const kind = kinds[Math.floor(Math.random() * kinds.length)];
+  const bx = p1 ? p1.pos.x + (Math.random() - 0.5) * 8 : (Math.random() - 0.5) * 24;
+  const bz = p1 ? p1.pos.z + (Math.random() - 0.5) * 8 : (Math.random() - 0.5) * 16;
+  const pt = safeSpawnPos(world, bx, bz);
+  const col = kind === "fire" ? "#ff6b1a" : kind === "rock" ? "#e1b12c" : "#ff4757";
+  const ring = new THREE.Mesh(GEO.ring, own(addMat(col, 0.85)));
+  ring.rotation.x = -Math.PI / 2; ring.position.set(pt.x, pt.y + 0.08, pt.z); ring.scale.setScalar(2.1);
+  MATCH.scene.add(ring);
+  DUNGEON.hazards.push({ kind: kind, x: pt.x, y: pt.y, z: pt.z, r: 2.1, t: 0, warn: 1.05, fired: false, ring: ring, col: col });
+}
+
+function stepDungeon(dt) {
+  if (!DUNGEON.active || !MATCH.active || MATCH.over) return;
+  const def = DUNGEON_ROOMS[DUNGEON.room]; if (!def) return;
+  const world = MATCH.world;
+  const p1 = MATCH.fighters.find(function (f) { return f.ctrl === "p1"; });
+
+  // Chest pickup check (walk near or attack near)
+  if (p1 && !p1.ko) {
+    DUNGEON.chests.forEach(function (c) {
+      if (c.open) return;
+      if (c.obj) c.obj.rotation.y += dt * 1.4;
+      if (Math.hypot(p1.pos.x - c.x, p1.pos.z - c.z) < 2.0) openDungeonChest(c, p1);
+    });
+  }
+
+  // Active hazards (Room 4 & Final Boss)
+  if (def.hazards) {
+    DUNGEON.hazardT -= dt;
+    if (DUNGEON.hazardT <= 0) {
+      DUNGEON.hazardT = def.bossRoom ? 2.6 : 1.75;
+      spawnDungeonHazard(world);
+    }
+    for (let i = DUNGEON.hazards.length - 1; i >= 0; i--) {
+      const hz = DUNGEON.hazards[i];
+      hz.t += dt;
+      if (!hz.fired) {
+        hz.ring.scale.setScalar(hz.r * (0.65 + 0.35 * Math.sin(hz.t * 14)));
+        if (hz.t >= hz.warn) {
+          hz.fired = true;
+          if (hz.ring && hz.ring.parent) hz.ring.parent.remove(hz.ring);
+          const dummyOwner = { team: 99, ultT: -1, meter: 0, dmgDealt: 0, kos: 0, pos: new THREE.Vector3(hz.x, hz.y, hz.z) };
+          if (hz.kind === "spikes") {
+            world.fx.push({ type: "spike", owner: dummyOwner, team: 99, x: hz.x, y: hz.y, z: hz.z, rad: hz.r * 0.9, h: 2.5, t: 0, life: 0.7, col: "#ff4757", dmg: 14, hitEvery: 9, lastHit: {}, cluster: true });
+          } else if (hz.kind === "fire") {
+            world.fx.push({ type: "pillar", owner: dummyOwner, team: 99, x: hz.x, z: hz.z, t: 0, life: 0.75, col: "#ff6b1a", fire: true, big: true, dmg: 15, hitEvery: 0.35, lastHit: {} });
+          } else {
+            world.fx.push({ type: "proj", owner: dummyOwner, team: 99, kind: "meteor", x: hz.x, y: 12, z: hz.z, vx: 0, vy: -22, vz: 0, g: 12, size: 1.5, t: 0, life: 1.2, col: "#e1b12c", dmg: 16, boom: true, hitEvery: 9, lastHit: {} });
+          }
+          DUNGEON.hazards.splice(i, 1);
+        }
+      }
+    }
+  }
+
+  // Final Boss multi-phase pattern: at 50% HP, boss swaps forms & gains full ult!
+  if (def.bossRoom && DUNGEON.bossPhase === 0) {
+    const boss = MATCH.fighters.find(function (f) { return f.isBoss && !f.ko; });
+    if (boss && boss.hp < boss.maxHp * 0.55) {
+      DUNGEON.bossPhase = 1;
+      boss.meter = GAME_DATA.meterMax;
+      showBigText("BOSS PHASE 2: ECLIPSE!", "#ff4757", true);
+      spawnDungeonHazard(world); spawnDungeonHazard(world);
+    }
+  }
+
+  // Multi-wave check: if all enemies in current wave are KO'd and another wave exists, spawn it!
+  const aliveEnemies = MATCH.fighters.filter(function (f) { return f.team === 1 && !isOut(f); });
+  if (aliveEnemies.length === 0 && DUNGEON.wave + 1 < def.waves.length) {
+    DUNGEON.wave++;
+    spawnDungeonWave(def.waves[DUNGEON.wave]);
+  }
+  updateDungeonHud();
+}
+
+function updateDungeonHud() {
+  const el = document.getElementById("d-hud"); if (!el) return;
+  if (!DUNGEON.active || MODE3 !== "match") { el.style.display = "none"; return; }
+  const def = DUNGEON_ROOMS[DUNGEON.room]; if (!def) { el.style.display = "none"; return; }
+  const p1 = MATCH.fighters.find(function (f) { return f.ctrl === "p1"; });
+  const left = MATCH.fighters.filter(function (f) { return f.team === 1 && !isOut(f); }).length;
+  const buffs = [];
+  if (p1 && p1.dmgBuffT > 0) buffs.push("💪 +35% DMG " + Math.ceil(p1.dmgBuffT) + "s");
+  if (p1 && p1.spdBuffT > 0) buffs.push("⚡ +35% SPD " + Math.ceil(p1.spdBuffT) + "s");
+  el.style.display = "flex";
+  el.innerHTML = '<b>🏰 ' + def.name + ' (' + (DUNGEON.room + 1) + '/7)</b><span>Enemies: ' + left + '</span>' +
+    (buffs.length ? '<span class="dbuff">' + buffs.join(" · ") + '</span>' : '');
+}
+
+function onDungeonRoomEnd(winner) {
+  const p1 = MATCH.fighters.find(function (f) { return f.ctrl === "p1"; });
+  if (winner === 0) {
+    DUNGEON.playerHpRatio = p1 ? Math.max(0.65, p1.hp / p1.maxHp) : 1;
+    DUNGEON.room++;
+    if (DUNGEON.room >= DUNGEON_ROOMS.length) {
+      finishDungeonVictory();
+    } else {
+      showBigText("ROOM CLEARED!", "#2ed573");
+      setTimeout(function () { if (DUNGEON.active) launchDungeonRoom(); }, 1100);
+    }
+  } else {
+    // Defeated: show Retry Room / Restart Dungeon / Menu
+    document.getElementById("r-title").textContent = "DEFEATED IN " + DUNGEON_ROOMS[DUNGEON.room].name.toUpperCase();
+    document.getElementById("r-title").style.color = "#ff4757";
+    document.getElementById("r-sub").textContent = "Tip: Open golden chests for potions & boosts, and hold attack to charge ranged shots!";
+    const btn = document.getElementById("r-rematch");
+    btn.textContent = "🔁 Retry Room";
+    btn.onclick = function () { launchDungeonRoom(); };
+    const chg = document.getElementById("r-change");
+    chg.textContent = "🏰 Restart Dungeon";
+    chg.onclick = function () { startDungeonRun(DUNGEON.ch, 0); };
+    showScreen3("result", true);
+  }
+}
+
+function finishDungeonVictory() {
+  DUNGEON.active = false;
+  const firstTime = !isGodUnlocked();
+  unlockGodChar();
+  playSFX("unlock");
+  document.getElementById("r-title").textContent = "🏆 DUNGEON CONQUERED! (7/7)";
+  document.getElementById("r-title").style.color = "#ffd32a";
+  document.getElementById("r-sub").textContent = firstTime
+    ? "✨ NEW FIGHTER UNLOCKED: GOD OF LIGHT / GOD OF DARKNESS! Select them in any mode!"
+    : "✨ Reward claimed! God of Light / God of Darkness is unlocked in your roster!";
+  const btn = document.getElementById("r-rematch");
+  btn.textContent = "🏰 Play Dungeon Again";
+  btn.onclick = function () { startDungeonRun(DUNGEON.ch, 0); };
+  const chg = document.getElementById("r-change");
+  chg.textContent = "🌟 Try God of Light / Darkness";
+  chg.onclick = function () { openSetup("1v1"); };
+  showScreen3("result", true);
+}
+
 // ===== main3d.js =====
 // ============================================================
 //  MAIN 3D: screens, overlays, attract-mode demo, game loop
@@ -2749,20 +3639,21 @@ function showScreen3(name) {
   if (IS_TOUCH) document.body.classList.add("touch");
   applyBg();
   INPUT.active = name === "match";
-  if (name === "gallery") { galReset3(); if (!document.querySelector("#g-cards .card")) fillCards(document.getElementById("g-cards"), galSelect3); galSelect3(GAL3.ch); }
+  if (name === "gallery") { galReset3(); if (!document.querySelector("#g-cards .card")) fillCards(document.getElementById("g-cards"), galSelect3, true); galSelect3(GAL3.ch); }
   if ((name === "menu" || name === "setup" || name === "rules" || name === "bracket") && (!MATCH.cfg || !MATCH.cfg.demo || !MATCH.active)) startDemo();
   if (name !== "champion" && CHAMP.scene) { disposeScene(CHAMP.scene); CHAMP.scene = null; }
   onResize();
 }
 const IS_TOUCH = ("ontouchstart" in window) || (navigator.maxTouchPoints || 0) > 0;
 
-function fillCards(container, onPick) {
+function fillCards(container, onPick, allowLocked) {
   container.innerHTML = "";
-  [["weapon", "⚔️ Weapon Fighters"], ["block", "🧱 Block Breaker Fighters"]].forEach(function (grp) {
+  [["weapon", "⚔️ Weapon Fighters"], ["block", "🧱 Block Breaker Fighters"], ["special", "🌟 Special Fighters (v4)"]].forEach(function (grp) {
     const h = document.createElement("h4"); h.className = "grp"; h.textContent = grp[1]; container.appendChild(h);
     CHARACTERS.filter(function (c) { return c.group === grp[0]; }).forEach(function (ch) {
-      const d = document.createElement("div"); d.className = "card"; d.dataset.id = ch.id;
-      d.innerHTML = '<img src="' + renderThumb(ch, false) + '" alt=""><div class="cn">' + ch.name + '</div><div class="cu">' + ch.ult.name + "</div>";
+      const locked = !allowLocked && !isCharUnlocked(ch);
+      const d = document.createElement("div"); d.className = "card" + (locked ? " locked" : ""); d.dataset.id = ch.id;
+      d.innerHTML = '<img src="' + renderThumb(ch, false) + '" alt=""><div class="cn">' + ch.name + '</div><div class="cu">' + (locked ? "Beat Dungeon Mode to unlock" : ch.ult.name) + "</div>";
       d.onclick = function () { onPick(ch); }; container.appendChild(d);
     });
   });
@@ -2813,10 +3704,10 @@ function boot3() {
   nav("nav-gallery", function () { showScreen3("gallery"); });
   nav("nav-play", function () { openSetup(SETUP.mode); });
   document.querySelectorAll("#menu [data-go]").forEach(function (b) { b.onclick = function () { if (b.dataset.go === "gallery") showScreen3("gallery"); else if (b.dataset.go === "tour44") { SETUP.tourSize = 44; openSetup("tour"); } else { if (b.dataset.go === "tour") SETUP.tourSize = 8; openSetup(b.dataset.go); } }; });
-  nav("m-menu", function () { disposeMatch(); showScreen3("menu"); });
-  nav("r-change", function () { openSetup(SETUP.mode); }); nav("r-menu", function () { disposeMatch(); showScreen3("menu"); });
+  nav("m-menu", function () { DUNGEON.active = false; updateDungeonHud(); disposeMatch(); showScreen3("menu"); });
+  nav("r-change", function () { openSetup(SETUP.mode); }); nav("r-menu", function () { DUNGEON.active = false; updateDungeonHud(); disposeMatch(); showScreen3("menu"); });
   nav("c-again", function () { openSetup("tour"); }); nav("c-menu", function () { showScreen3("menu"); });
-  galInit3(); setupInit(); tourInit();
+  galInit3(); setupInit(); tourInit(); tutInit();
   showScreen3("menu"); onResize();
   let last = performance.now();
   function frame(now) {
@@ -2842,6 +3733,38 @@ function tick(real) {
   if (MATCH.world) renderMatch(real);
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot3); else boot3();
+
+// ---- Interactive Tutorial Overlay (first visit + Menu button) ----
+const TUT_STEPS = [
+  { t: "1 / 4 · Movement & Jumping", b: "Move with <b>W A S D</b> (or Arrow keys in 1P). Jump over platforms and attacks with <b>Space</b> (or Numpad . for P2).<br><br>Dash to dodge with <b>Q</b> (P2: Numpad Enter)!" },
+  { t: "2 / 4 · Attack & Charge Aiming", b: "Tap <b>Left Click</b> or <b>J</b> for a quick attack.<br><br>With <b>Ranged fighters</b> (Bow, Lazer, Greedy, God of Light, etc.), <b>HOLD</b> attack to charge! Watch the aim line on the ground:<br>• 0.0–0.3s: quick shot (wider spread)<br>• 0.3–1.0s: improved accuracy \u0026amp; speed<br>• 1.0s+: max accuracy \u0026amp; bonus damage!" },
+  { t: "3 / 4 · Ultimate → Super Form", b: "Land hits to fill your glowing Ultimate meter, then press <b>K</b>, <b>U</b>, or <b>Right Click</b> (P2: Numpad 2) to transform into your <b>Super Form</b> and unleash your big Ultimate!" },
+  { t: "4 / 4 · Dungeon Mode & CPU Levels", b: "Set <b>CPU Difficulty (1–10)</b> in Setup or Rules (5 is Normal).<br><br>Try <b>🏰 Dungeon Mode</b>: beat all 7 rooms (waves, elites, floor hazards, miniboss \u0026amp; final boss) and grab golden chests to unlock <b>God of Light / God of Darkness</b>!" }
+];
+let TUT_IDX = 0;
+function openTutorial() {
+  TUT_IDX = 0;
+  const el = document.getElementById("tutorial"); if (!el) return;
+  el.style.display = "flex"; renderTutStep();
+}
+function closeTutorial() {
+  const el = document.getElementById("tutorial"); if (el) el.style.display = "none";
+  try { localStorage.setItem("su3d_tut_seen", "1"); } catch (e) {}
+}
+function renderTutStep() {
+  const s = TUT_STEPS[TUT_IDX];
+  const body = document.getElementById("tut-body"), nxt = document.getElementById("tut-next");
+  if (body) body.innerHTML = '<div class="tut-step"><b>' + s.t + '</b><br>' + s.b + '</div>';
+  if (nxt) nxt.textContent = TUT_IDX === TUT_STEPS.length - 1 ? "Let's Fight! ⚡" : "Next ▶";
+}
+function tutInit() {
+  const btn = document.getElementById("menu-tut"), skip = document.getElementById("tut-skip"), nxt = document.getElementById("tut-next");
+  if (btn) btn.onclick = openTutorial;
+  if (skip) skip.onclick = closeTutorial;
+  if (nxt) nxt.onclick = function () { if (TUT_IDX + 1 < TUT_STEPS.length) { TUT_IDX++; renderTutStep(); } else closeTutorial(); };
+  let seen = false; try { seen = localStorage.getItem("su3d_tut_seen") === "1"; } catch (e) {}
+  if (!seen) openTutorial();
+}
 </script>
 </body>
 </html>
