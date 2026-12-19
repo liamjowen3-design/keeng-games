@@ -317,6 +317,20 @@ body.touch .tbtns button { width: 66px; height: 66px; font-size: 14px; }
 .v62-roomcards button { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 150px; max-width: 220px; padding: 12px; border-radius: 12px; }
 .v62-roomcards .rc-ic { font-size: 30px; }
 .v62-diff button.on { border-color: #ffd32a; }
+/* v6.3 10 tiers */
+.p63-tier { font-size: 11px; background: #2a2450; border-radius: 999px; padding: 1px 7px; margin-left: 4px; }
+.p63-bar { height: 7px; background: #14102c; border-radius: 4px; overflow: hidden; margin: 4px 0; }
+.p63-bar i { display: block; height: 100%; background: linear-gradient(90deg,#7d5fff,#ffd32a); }
+.p63-up { display: block; width: 100%; text-align: left; margin: 4px 0; padding: 7px 9px; font-size: 12px; min-height: 36px; }
+.p63-up small { display: block; font-weight: normal; opacity: .9; }
+.p63-road { display: flex; gap: 4px; overflow-x: auto; padding: 4px 0 6px; -webkit-overflow-scrolling: touch; }
+.p63-step { flex: 0 0 92px; background: #14102c; border-radius: 7px; padding: 4px; font-size: 10px; border: 1px solid #2a2450; }
+.p63-step b { margin-left: 3px; }
+.p63-step small { display: block; font-weight: bold; }
+.p63-step em { display: block; font-style: normal; opacity: .7; }
+.p63-step.owned { border-color: #2ed573; }
+.p63-step.next { border-color: #ffd32a; }
+.p63-max { color: #ffd32a; font-weight: bold; margin: 4px 0; }
 </style>
 </head>
 <body class="m-menu">
@@ -9600,7 +9614,7 @@ stepMatch = function (dt) {
 const _tryAltAbility_p62 = tryAltAbility;
 tryAltAbility = function (f) {
   const ok = _tryAltAbility_p62(f);
-  try { if (ok && f.altOrbit && f.p62 && f.p62.orbit) f.altOrbit.t += 1.5; if (ok && f.p62 && f.p62.altUp) f.altCd *= 0.7; } catch (e) {}
+  try { if (ok && f.altOrbit && f.p62 && f.p62.orbit) f.altOrbit.t += 1.5; } catch (e) {}
   return ok;
 };
 
@@ -10011,6 +10025,168 @@ uiRogue = function () {
   return h;
 };
 document.addEventListener("click", function (e) { const b = e.target.closest ? e.target.closest("[data-r62diff]") : null; if (b) { V6_PANEL.rogueDiff = b.dataset.r62diff; renderV6Panel(); } });
+
+// ===== tiers_v63.js =====
+// ============================================================
+//  v6.3: 10 TIERS per Specialization Path
+// ============================================================
+const PATH_MAX = 10;
+const TIER_SP = [1, 1, 2, 2, 2, 3, 3, 3, 4, 5];
+const TIER_GEMS = [5, 5, 10, 10, 10, 15, 15, 15, 20, 25];
+const TIER_TITLES = ["Path Initiation", "Combat Conditioning", "Alt Ability Unlock", "Path Effect I", "Mid-Path Milestone", "Enhanced Alt Ability", "Super Form Mastery", "Path Effect II", "Apex Power", "Grandmaster Capstone"];
+
+// path style from its original 3 nodes
+function pathStyle(p) {
+  const all = {};
+  p.nodes.forEach(function (n) { Object.keys(n.fx).forEach(function (k) { all[k] = 1; }); });
+  if (all.burn) return "burn";
+  if (all.frost || all.venom) return "frost";
+  if (all.steal) return "steal";
+  if (all.crit) return "crit";
+  if (all.armor || all.thorns || all.hp) return "guard";
+  if (all.kb || all.shockwave) return "heavy";
+  if (all.meter || all.super) return "ult";
+  if (all.dashcd || all.spd) return "speed";
+  return "power";
+}
+const STYLE_FX = {
+  burn:  [{ dmg: 0.04 }, { atkspd: 0.05 }, {}, { burn: 1 }, { dmg: 0.08, burnUp: 1 }, { altUp: 1 }, { meter: 0.25, super: 2 }, { burnUp: 1, shockwave: 1 }, { dmg: 0.10, hp: 0.05 }, { dmg: 0.15, burnUp: 1 }],
+  frost: [{ dmg: 0.04 }, { spd: 0.04 }, {}, { frost: 1 }, { dmg: 0.06, mark: 0.10 }, { altUp: 1 }, { meter: 0.25, super: 2 }, { venom: 1, mark: 0.10 }, { dmg: 0.10, spd: 0.05 }, { dmg: 0.12, frost: 1, crit: 0.10 }],
+  steal: [{ dmg: 0.04 }, { atkspd: 0.05 }, {}, { steal: 0.06 }, { dmg: 0.06, rage: 0.15 }, { altUp: 1 }, { meter: 0.25, super: 2 }, { steal: 0.06, crit: 0.08 }, { dmg: 0.10, atkspd: 0.08 }, { dmg: 0.15, steal: 0.08, rage: 0.20 }],
+  crit:  [{ dmg: 0.04 }, { crit: 0.05 }, {}, { crit: 0.08 }, { dmg: 0.06, critdmg: 1 }, { altUp: 1 }, { meter: 0.25, super: 2 }, { crit: 0.10, range: 1 }, { dmg: 0.10, spd: 0.05 }, { crit: 0.10, dmg: 0.15, critdmg: 1 }],
+  guard: [{ hp: 0.05 }, { hp: 0.05 }, {}, { armor: 0.06 }, { hp: 0.10, thorns: 0.15 }, { altUp: 1 }, { meter: 0.25, super: 2 }, { armor: 0.06, thorns: 0.15 }, { hp: 0.10, dmg: 0.08 }, { hp: 0.15, armor: 0.08, thorns: 0.20 }],
+  heavy: [{ dmg: 0.04 }, { kb: 0.10 }, {}, { kb: 0.15 }, { dmg: 0.08, shockwave: 1 }, { altUp: 1 }, { meter: 0.25, super: 2 }, { kb: 0.15, shockwave: 1 }, { dmg: 0.10, hp: 0.06 }, { dmg: 0.15, kb: 0.25 }],
+  ult:   [{ dmg: 0.04 }, { meter: 0.10 }, {}, { meter: 0.15 }, { dmg: 0.06, super: 2 }, { altUp: 1 }, { meter: 0.30, super: 3 }, { dmg: 0.08, super: 2 }, { dmg: 0.10, meter: 0.15 }, { dmg: 0.15, meter: 0.30, super: 3 }],
+  speed: [{ spd: 0.04 }, { dashcd: 0.10 }, {}, { spd: 0.06 }, { atkspd: 0.10, dashcd: 0.10 }, { altUp: 1 }, { meter: 0.25, super: 2 }, { spd: 0.06, atkspd: 0.08 }, { dmg: 0.08, spd: 0.06 }, { spd: 0.10, atkspd: 0.15, dashcd: 0.15 }],
+  power: [{ dmg: 0.04 }, { dmg: 0.04 }, {}, { dmg: 0.06 }, { dmg: 0.08, hp: 0.05 }, { altUp: 1 }, { meter: 0.25, super: 2 }, { crit: 0.10, kb: 0.10 }, { dmg: 0.10, spd: 0.05 }, { dmg: 0.15, crit: 0.10 }]
+};
+const FX_WORDS = { dmg: "damage", hp: "HP", spd: "speed", atkspd: "attack speed", kb: "knockback", crit: "crit chance", steal: "lifesteal", rage: "low-HP rage damage", dashcd: "dash cooldown reduction", meter: "Ult meter gain", armor: "damage reduction", burn: "burning hits", burnUp: "stronger burns", frost: "slowing hits", venom: "poison hits", mark: "bonus vs slowed/poisoned", shockwave: "shockwave every 3rd hit", thorns: "thorns", super: "s Super Form", critdmg: "stronger crits", range: "longer range", multishot: "extra projectile", altUp: "Enhanced Alt", noslow: "slow immunity", shockstun: "shock stuns", bey: "Beyblade boost", orbit: "orbit boost" };
+function fxText(fx) {
+  const parts = [];
+  Object.keys(fx).forEach(function (k) {
+    if (k === "alt") return;
+    const v = fx[k];
+    if (k === "super") parts.push("+" + v + "s Super Form");
+    else if (typeof v === "number" && v < 1 && ["burn", "frost", "venom", "shockwave", "critdmg", "range", "multishot", "altUp", "noslow", "shockstun", "bey", "orbit"].indexOf(k) < 0) parts.push("+" + Math.round(v * 100) + "% " + FX_WORDS[k]);
+    else parts.push(FX_WORDS[k] || k);
+  });
+  return parts.join(", ") || "path bonus";
+}
+
+// Expand each 3-node path to 10 tiers. Old nodes: [0]=T1, [1]=alt (now T3), [2]=keystone (now T5)
+const _pathsFor_t63 = pathsFor;
+pathsFor = function (ch) {
+  return _pathsFor_t63(ch).map(function (p) {
+    if (p.nodes.length >= PATH_MAX) return p;
+    const o = p.nodes, style = pathStyle(p), S = STYLE_FX[style];
+    let abName = "Alt Ability"; try { abName = altAbilityFor(ch).name; } catch (e) {}
+    const nodes = [];
+    for (let t = 0; t < PATH_MAX; t++) {
+      if (t === 0) nodes.push({ n: TIER_TITLES[0] + ": " + o[0].n, d: o[0].d, fx: o[0].fx });
+      else if (t === 2) nodes.push({ n: TIER_TITLES[2], d: "Unlocks Alt Ability: " + abName + " (E / ALT)", fx: { alt: 1 } });
+      else if (t === 4) nodes.push({ n: TIER_TITLES[4] + ": " + o[2].n, d: o[2].d, fx: o[2].fx });
+      else if (t === 5) nodes.push({ n: TIER_TITLES[5], d: abName + ": cooldown -30% and +30% power/radius", fx: { altUp: 1 } });
+      else if (t === 9) nodes.push({ n: TIER_TITLES[9] + ": " + p.name.replace("Path of the ", "") + " Grandmaster", d: "Massive mastery: " + fxText(S[9]) + " · glowing apex aura", fx: Object.assign({ apex: 1 }, S[9]) });
+      else if (t === 1) { const fx = Object.assign({}, o[1].fx); delete fx.alt; if (!Object.keys(fx).length) Object.assign(fx, S[1]); nodes.push({ n: TIER_TITLES[1], d: fxText(fx), fx: fx }); }
+      else if (t === 3) { const fx = Object.assign({}, o[1].fx); delete fx.alt; const use = Object.keys(fx).length ? fx : S[3]; nodes.push({ n: TIER_TITLES[3] + (o[1].n ? ": " + o[1].n : ""), d: fxText(use), fx: use }); }
+      else nodes.push({ n: TIER_TITLES[t], d: fxText(S[t]), fx: S[t] });
+    }
+    return { id: p.id, name: p.name, icon: p.icon, desc: p.desc, nodes: nodes, style: style };
+  });
+};
+
+// state: clamp to 10 + migrate old 3-tier saves (old T2 alt -> T3, old T3 keystone -> T5)
+pathState = function (id) {
+  if (!ACC.paths || typeof ACC.paths !== "object") ACC.paths = {};
+  const s = ACC.paths[id] || (ACC.paths[id] = { path: null, lv: 0 });
+  if (s.path && !s.t10) { const map = { 0: 0, 1: 1, 2: 3, 3: 5 }; s.lv = map[Math.max(0, Math.min(3, s.lv | 0))]; s.t10 = true; }
+  if (!s.path) s.t10 = true;
+  s.lv = Math.max(0, Math.min(PATH_MAX, s.lv | 0));
+  return s;
+};
+pathNodeCost = function (level) { level = Math.max(0, Math.min(PATH_MAX - 1, level | 0)); return { sp: TIER_SP[level], gems: TIER_GEMS[level] }; };
+buyPathNode = function (chId, pathId) {
+  const ch = CHAR_BY_ID[chId]; if (!ch) return false;
+  const s = pathState(chId);
+  if (s.path && s.path !== pathId) { v6Toast("🔒 Locked until Rebirth!", "#ff4757"); return false; }
+  if (s.path === pathId && s.lv >= PATH_MAX) return false;
+  const lv = s.path === pathId ? s.lv : 0;
+  const c = pathNodeCost(lv);
+  if (ACC.skillPts >= c.sp) ACC.skillPts -= c.sp;
+  else if (ACC.gems >= c.gems) ACC.gems -= c.gems;
+  else { v6Toast("Need " + c.sp + " ✨ Skill Points (or " + c.gems + " 💎)", "#ff4757"); return false; }
+  s.path = pathId; s.lv = lv + 1; s.t10 = true;
+  saveAcc(); playSFX("unlock");
+  if (s.lv === PATH_MAX) v6Toast("👑 GRANDMASTER! Tier 10 reached!", "#ffd32a", 2500);
+  return true;
+};
+
+// Alt unlock at Tier 3 (was tier 2)
+altUnlockedFor = function (ch, ctrl) {
+  if (!ch) return false;
+  if (MATCH.cfg && MATCH.cfg.sandbox && SB.altAll) return true;
+  if (!(ctrl === "p1" || ctrl === "p2")) return false;
+  try { if (unitSkills(ch.id).alt >= 1) return true; } catch (e) {}
+  try { const s = pathState(ch.id); return !!s.path && s.lv >= 3; } catch (e) { return false; }
+};
+
+// Tier 6 Enhanced Alt: -30% cooldown + stronger alt (damage & radius)
+const _tryAltAbility_t63 = tryAltAbility;
+tryAltAbility = function (f) {
+  const enh = !!(f && f.p62 && f.p62.altUp);
+  const w = MATCH.world, n0 = enh && w ? w.fx.length : 0;
+  const ok = _tryAltAbility_t63(f);
+  try {
+    if (ok && enh && w) {
+      f.altCd *= Math.pow(0.7, Math.min(2, f.p62.altUp));
+      for (let i = n0; i < w.fx.length; i++) {
+        const fx = w.fx[i]; if (!fx || fx.owner !== f) continue;
+        if (fx.dmg) fx.dmg *= 1 + 0.3 * Math.min(2, f.p62.altUp);
+        if (fx.r) fx.r *= 1.2;
+        if (fx.rad) fx.rad *= 1.2;
+      }
+      if (f.altOrbit) f.altOrbit.t *= 1.3;
+      burst3(w, f.pos.x, f.pos.y + 1, f.pos.z, 14, { col: "#ffd32a", spd: 5, life: 0.35 });
+    }
+  } catch (e) {}
+  return ok;
+};
+
+// Tier 10 apex glow
+const _applyPathEffects_t63 = applyPathEffects;
+applyPathEffects = function (f) {
+  _applyPathEffects_t63(f);
+  try {
+    if (f && f.p62 && f.p62.apex && f.model && f.model.root && !f.p62Aura) {
+      const a = glowSprite("#ffd32a", 3.2, 0.45); a.position.y = 1.0; f.model.root.add(a); f.p62Aura = a;
+    }
+  } catch (e) {}
+};
+
+// ---------- 10-tier UI ----------
+pathTreeHtml = function (ch) {
+  const s = pathState(ch.id), paths = pathsFor(ch);
+  let h = '<div class="p62-tree"><div class="p62-head">🌳 <b>Skill Tree & Paths</b> <small>✨ ' + ACC.skillPts + " · 💎 " + ACC.gems + "</small></div>";
+  h += '<div class="p62-note">' + (s.path ? "Chosen: <b>" + paths.filter(function (p) { return p.id === s.path; }).map(function (p) { return p.icon + " " + p.name; }).join("") + "</b> · other paths 🔒 Locked until Rebirth" : "Picking a path (Tier 1) locks the other paths on this unit until you Rebirth!") + "</div>";
+  paths.forEach(function (p) {
+    const locked = pathLocked(ch, p.id), chosen = s.path === p.id, lv = chosen ? s.lv : 0;
+    h += '<div class="p62-path' + (locked ? " locked" : "") + (chosen ? " chosen" : "") + '">';
+    h += '<div class="p62-pname">' + p.icon + " <b>" + p.name + "</b> <span class=\"p63-tier\">Tier " + lv + " / 10</span>" + (locked ? ' <span class="p62-lk">🔒 Locked until Rebirth</span>' : chosen && lv >= 10 ? ' <span class="p62-ok">👑 GRANDMASTER</span>' : "") + "</div>";
+    h += '<div class="p63-bar"><i style="width:' + (lv * 10) + '%"></i></div>';
+    h += '<small class="p62-desc">' + p.desc + "</small>";
+    if (!locked && lv < 10) {
+      const n = p.nodes[lv], c = pathNodeCost(lv);
+      h += '<button type="button" class="go p63-up" data-p62buy="' + p.id + '">' + (lv === 0 ? (s.path ? "Upgrade" : "Choose Path · ") : "") + (lv === 0 && !s.path ? "" : "Upgrade ") + "to Tier " + (lv + 1) + ": " + n.n + '<small>' + n.d + " · " + c.sp + " ✨" + (ACC.skillPts < c.sp ? " (or " + c.gems + " 💎)" : "") + "</small></button>";
+    } else if (lv >= 10) h += '<div class="p63-max">👑 All 10 Tiers complete!</div>';
+    h += '<div class="p63-road">';
+    p.nodes.forEach(function (n, i) {
+      const owned = lv > i, next = !locked && lv === i;
+      h += '<div class="p63-step' + (owned ? " owned" : next ? " next" : "") + '" title="' + n.d.replace(/"/g, "") + '"><span>' + (owned ? "✅" : next ? "⭐" : "🔒") + "</span><b>" + (i + 1) + "</b><small>" + n.n + "</small><em>" + n.d + "</em></div>";
+    });
+    h += "</div></div>";
+  });
+  return h + "</div>";
+};
 </script>
 </body>
 </html>
