@@ -294,6 +294,29 @@ body.m-match #v6-topbar,body.m-gallery #v6-topbar,body.m-shop #v6-topbar{display
 body.touch .tbtns { grid-template-columns: 66px 66px 66px; gap: 8px; }
 body.touch .tbtns button { width: 66px; height: 66px; font-size: 14px; }
 #unit-preview { position: fixed; right: 12px; top: 64px; max-height: calc(100vh - 76px); overflow: auto; box-shadow: 0 8px 30px rgba(0,0,0,.6); }
+
+/* ===== v6.2 ===== */
+#unit-preview { width: 300px; }
+#unit-preview #up-canvas { width: 260px; height: 240px; }
+.p62-tree { text-align: left; margin-top: 6px; border-top: 1px solid #3d3470; padding-top: 6px; }
+.p62-head { display: flex; justify-content: space-between; align-items: center; }
+.p62-note { font-size: 11px; color: #ffd32a; margin: 3px 0 6px; }
+.p62-path { background: #1b1636; border: 2px solid #3d3470; border-radius: 10px; padding: 6px; margin-bottom: 6px; }
+.p62-path.chosen { border-color: #2ed573; }
+.p62-path.locked { opacity: .55; filter: grayscale(.6); }
+.p62-lk { color: #ff6b81; font-size: 11px; }
+.p62-ok { color: #2ed573; font-size: 11px; }
+.p62-desc { display: block; opacity: .75; font-size: 11px; }
+.p62-node { background: #14102c; border-radius: 7px; padding: 4px 6px; margin-top: 4px; font-size: 12px; }
+.p62-node small { display: block; opacity: .8; }
+.p62-node.owned { border-left: 3px solid #2ed573; }
+.p62-node.next { border-left: 3px solid #ffd32a; }
+.p62-node button { margin-top: 3px; font-size: 12px; padding: 5px 9px; min-height: 30px; }
+#v62-rooms { z-index: 120; }
+.v62-roomcards { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 10px 0; }
+.v62-roomcards button { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 150px; max-width: 220px; padding: 12px; border-radius: 12px; }
+.v62-roomcards .rc-ic { font-size: 30px; }
+.v62-diff button.on { border-color: #ffd32a; }
 </style>
 </head>
 <body class="m-menu">
@@ -306,7 +329,7 @@ body.touch .tbtns button { width: 66px; height: 66px; font-size: 14px; }
 <div id="nogl"><div>😢 This device couldn't start 3D (WebGL). Try Safari or Chrome with hardware acceleration on.</div></div>
 
 <header id="topbar">
-  <h1>⚡ Stickmen Arena <span>3D · v6.1</span></h1>
+  <h1>⚡ Stickmen Arena <span>3D · v6.2</span></h1>
   <div class="coin-pill">🪙 <b class="coin-val">0</b> · 🔑 <b class="tok-val">0</b></div>
   <nav><button id="nav-home">🏠</button><button id="nav-play">🥊 Play</button><button id="nav-mm">⚔️ Matchmaking</button><button id="nav-shop">🛍️ Shop</button><button id="nav-gallery">🖼️ Gallery</button></nav>
 </header>
@@ -8795,7 +8818,7 @@ function previewInit() {
     PREV.renderer.setSize(260, 240, false);
   } catch (e) { return false; }
   PREV.scene = new THREE.Scene();
-  PREV.cam = new THREE.PerspectiveCamera(35, 260 / 240, 0.1, 100); PREV.cam.position.set(0, 2.2, 8.5); PREV.cam.lookAt(0, 1.2, 0);
+  PREV.cam = new THREE.PerspectiveCamera(35, 260 / 240, 0.1, 100); PREV.cam.position.set(0, 1.8, 6.4); PREV.cam.lookAt(0, 1.15, 0);
   PREV.scene.add(new THREE.HemisphereLight(0xffffff, 0x444466, 1.1));
   const dl = new THREE.DirectionalLight(0xffffff, 1.1); dl.position.set(3, 6, 5); PREV.scene.add(dl);
   const disc = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.4, 0.12, 32), new THREE.MeshLambertMaterial({ color: 0x2a2450 })); disc.position.y = -0.06; PREV.scene.add(disc);
@@ -8804,7 +8827,7 @@ function previewInit() {
 function previewLoop(last) {
   if (!v6El("unit-preview") || !v6El("unit-preview").classList.contains("show")) { PREV.raf = 0; return; }
   const now = performance.now(), dt = Math.min(0.05, (now - (last || now)) / 1000);
-  if (PREV.model) PREV.model.root.rotation.y += dt * 1.1;
+  if (PREV.model) { PREV.model.root.rotation.y += dt * 1.1; try { if (PREV.fighter) { PREV.fighter.animT += dt; renderFighter3(PREV.fighter, 0); } } catch (e) {} }
   PREV.renderer.render(PREV.scene, PREV.cam);
   PREV.raf = requestAnimationFrame(function () { previewLoop(now); });
 }
@@ -8847,7 +8870,7 @@ function showUnitPreview(ch) {
   });
   if (previewInit()) {
     if (PREV.model) { PREV.scene.remove(PREV.model.root); try { disposeObj(PREV.model.root); } catch (e) {} PREV.model = null; }
-    try { PREV.model = buildStickman(ch, { skin: SKIN_BY_ID[PROG.equippedSkins[ch.id]] || null }); PREV.model.root.scale.setScalar(1); PREV.scene.add(PREV.model.root); } catch (e) { console.error("preview model", e); }
+    try { PREV.fighter = makeFighter3(ch, { yaw: -0.5, skin: SKIN_BY_ID[PROG.equippedSkins[ch.id]] || null }); PREV.model = PREV.fighter.model; PREV.model.root.scale.setScalar(1); PREV.scene.add(PREV.model.root); renderFighter3(PREV.fighter, 0.3); } catch (e) { console.error("preview model", e); }
     if (!PREV.raf) previewLoop();
   }
 }
@@ -9173,6 +9196,821 @@ spawnBasic3 = function (f, world) {
   }
   return r;
 };
+
+// ===== paths_v62.js =====
+// ============================================================
+//  v6.2 SPECIALIZATION PATHS: 3 paths per unit, 3 tiers each.
+//  Picking a path locks the other two on that unit until Rebirth.
+// ============================================================
+// effect codes: dmg, hp, spd, atkspd, kb, crit, steal, rage, dashcd, meter, armor, swing?,
+// burn, frost, venom, shockwave, multishot, range, altUp, bey, orbit, lowhp...
+function P62(id, name, icon, desc, nodes) { return { id: id, name: name, icon: icon, desc: desc, nodes: nodes }; }
+function N62(n, d, fx) { return { n: n, d: d, fx: fx }; }
+
+const PATH_TEMPLATES = {
+  blade: [
+    P62("berserker", "Path of the Berserker", "😡", "Fast, savage swordplay", [
+      N62("Quick Swings", "+18% attack speed", { atkspd: 0.18 }),
+      N62("Blood Edge", "Heal 10% of damage dealt · unlocks your Alt Ability", { steal: 0.10, alt: 1 }),
+      N62("Rage", "Below 40% HP, deal +35% damage", { rage: 0.35, dmg: 0.05 })]),
+    P62("greatsword", "Path of the Greatsword", "🗡️", "Heavy giant-blade cleaves", [
+      N62("Giant Blade", "+12% damage, heavy cleave hits", { dmg: 0.12 }),
+      N62("Crushing Weight", "+30% knockback · unlocks your Alt Ability", { kb: 0.30, alt: 1 }),
+      N62("Shockwave Finisher", "Every 3rd hit releases a shockwave", { shockwave: 1, kb: 0.1 })]),
+    P62("blademaster", "Path of the Blademaster", "🌀", "Speed and perfect footwork", [
+      N62("Fleet Footwork", "Dash cooldown -30%", { dashcd: 0.30 }),
+      N62("Wind Step", "+12% speed · unlocks Whirlwind Dash Alt", { spd: 0.12, alt: 1 }),
+      N62("Blade Dance", "+15% attack speed, Whirlwind Dash recharges 30% faster", { atkspd: 0.15, altUp: 1 })])
+  ],
+  bow: [
+    P62("sniper", "Path of the Sniper", "🎯", "Charged crits and piercing range", [
+      N62("Eagle Eye", "+15% critical hit chance", { crit: 0.15 }),
+      N62("Piercing Range", "Arrows fly farther and faster · unlocks your Alt Ability", { range: 1, alt: 1 }),
+      N62("Deadeye", "Crits deal +80% instead of +60%, +10% damage", { critdmg: 1, dmg: 0.10 })]),
+    P62("tempest", "Path of the Tempest", "🌪️", "Multi-shot volleys", [
+      N62("Rapid Fire", "+15% attack speed", { atkspd: 0.15 }),
+      N62("Split Shot", "Each shot fires an extra arrow · unlocks Triple Volley", { multishot: 1, alt: 1 }),
+      N62("Arrow Storm", "+10% damage and +10% attack speed", { dmg: 0.10, atkspd: 0.10 })]),
+    P62("shadowhunter", "Path of the Shadow Hunter", "🌑", "Frost and venom arrows", [
+      N62("Venom Tips", "Hits poison enemies over time", { venom: 1 }),
+      N62("Frost Arrows", "Hits slow enemies · unlocks your Alt Ability · dash cooldown -20%", { frost: 1, alt: 1, dashcd: 0.20 }),
+      N62("Hunter's Mark", "+20% damage to slowed or poisoned enemies", { mark: 0.20 })])
+  ],
+  magic: [
+    P62("pyro", "Path of the Pyromancer", "🔥", "Burning arcane bolts", [
+      N62("Ember Bolts", "Bolts burn enemies", { burn: 1 }),
+      N62("Fire Nova", "+10% damage · unlocks your Alt Ability", { dmg: 0.10, alt: 1 }),
+      N62("Inferno Core", "Burns last longer and deal +50% burn damage, +8% damage", { burnUp: 1, dmg: 0.08 })]),
+    P62("cryo", "Path of the Cryomancer", "❄️", "Chilling frost magic", [
+      N62("Chilling Bolts", "Bolts slow enemies", { frost: 1 }),
+      N62("Frost Burst", "+15% knockback · unlocks your Alt Ability", { kb: 0.15, alt: 1 }),
+      N62("Absolute Zero", "Slowed enemies take +20% damage, +10% HP", { mark: 0.20, hp: 0.10 })]),
+    P62("archmage", "Path of the Archmage", "🧙", "Master of arcane power", [
+      N62("Arcane Focus", "Ultimate meter charges 30% faster", { meter: 0.30 }),
+      N62("Blink Mastery", "Dash cooldown -25% · unlocks Arcane Blink", { dashcd: 0.25, alt: 1 }),
+      N62("Arcane Overflow", "+15% damage and Super Form lasts +3s", { dmg: 0.15, super: 3 })])
+  ],
+  shotgun: [
+    P62("breacher", "Path of the Breacher", "🚪", "Close-range devastation", [
+      N62("Wide Choke", "+10% damage up close", { dmg: 0.10 }),
+      N62("Riot Shield", "+15% HP · unlocks Heavy Slug", { hp: 0.15, alt: 1, armor: 0.08 }),
+      N62("Breach & Clear", "+25% knockback and +10% damage", { kb: 0.25, dmg: 0.10 })]),
+    P62("slugger", "Path of the Slugger", "💥", "Heavy long-range slugs", [
+      N62("Rifled Barrel", "Shots fly farther", { range: 1 }),
+      N62("Heavy Slugs", "+30% knockback · unlocks Heavy Slug", { kb: 0.30, alt: 1 }),
+      N62("Slug Master", "+18% damage", { dmg: 0.18 })]),
+    P62("inferno", "Path of the Inferno", "🔥", "Dragon's-breath fire shells", [
+      N62("Fire Shells", "Pellets burn enemies", { burn: 1 }),
+      N62("Redline Burn", "+10% damage · unlocks Heavy Slug", { dmg: 0.10, alt: 1 }),
+      N62("Dragon's Breath", "Burns deal +60% damage, +10% attack speed", { burnUp: 1, atkspd: 0.10 })])
+  ],
+  obsidian: [
+    P62("tidal", "Path of the Tidal Lord", "🌊", "Bigger geysers, faster water", [
+      N62("Rushing Tide", "+10% attack speed", { atkspd: 0.10 }),
+      N62("Greater Geysers", "+12% damage · unlocks Magma Geyser", { dmg: 0.12, alt: 1 }),
+      N62("Tsunami", "+25% knockback, +8% damage", { kb: 0.25, dmg: 0.08 })]),
+    P62("magma", "Path of the Magma King", "🌋", "Lava everywhere", [
+      N62("Molten Touch", "Hits burn enemies", { burn: 1 }),
+      N62("Eruption", "+15% attack speed · unlocks Magma Geyser", { atkspd: 0.15, alt: 1 }),
+      N62("Magma Crown", "Burns +50% damage, +10% damage", { burnUp: 1, dmg: 0.10 })]),
+    P62("eclipse", "Path of the Eclipse Core", "🌘", "Obsidian armor and fast ults", [
+      N62("Obsidian Armor", "Take 12% less damage", { armor: 0.12 }),
+      N62("Core Surge", "Ultimate meter charges 30% faster · unlocks Magma Geyser", { meter: 0.30, alt: 1 }),
+      N62("Eclipse Core", "+15% HP and Super Form +3s", { hp: 0.15, super: 3 })])
+  ],
+  infinity: [
+    P62("beyblade", "Path of the Beyblade", "♾️", "Longer, faster bouncing Beyblade", [
+      N62("Spin Up", "+10% damage", { dmg: 0.10 }),
+      N62("Long Spin", "Beyblade lasts longer · unlocks Mini-Blade Orbit", { bey: 1, alt: 1 }),
+      N62("Infinite Spin", "Beyblade hits harder (+20% damage) and bounces faster", { bey: 1, dmg: 0.10 })]),
+    P62("orbit", "Path of the Orbit", "🪐", "Orbiting mini-blades", [
+      N62("Orbital Guard", "+10% HP", { hp: 0.10 }),
+      N62("Twin Orbit", "Mini-blades orbit longer · unlocks Mini-Blade Orbit", { orbit: 1, alt: 1 }),
+      N62("Ring of Infinity", "Every 3rd hit releases a shockwave", { shockwave: 1 })]),
+    P62("paradox", "Path of the Paradox", "🌀", "Warp speed and fast ults", [
+      N62("Paradox Charge", "Ultimate meter charges 30% faster", { meter: 0.30 }),
+      N62("Warp Dash", "Dash cooldown -30% · unlocks Mini-Blade Orbit", { dashcd: 0.30, alt: 1 }),
+      N62("Time Loop", "+12% speed and +10% attack speed", { spd: 0.12, atkspd: 0.10 })])
+  ],
+  heavy: [
+    P62("colossus", "Path of the Colossus", "🗿", "Unbreakable heavy hitter", [
+      N62("Thick Hide", "+12% HP", { hp: 0.12 }),
+      N62("Iron Guard", "Take 10% less damage · unlocks your Alt Ability", { armor: 0.10, alt: 1 }),
+      N62("Unstoppable", "+20% HP, cannot be slowed", { hp: 0.20, noslow: 1 })]),
+    P62("earthshaker", "Path of the Earthshaker", "💢", "Quakes and knockback", [
+      N62("Heavy Blows", "+25% knockback", { kb: 0.25 }),
+      N62("Tremor", "+10% damage · unlocks Seismic Smash", { dmg: 0.10, alt: 1 }),
+      N62("Earthquake", "Every 3rd hit releases a shockwave", { shockwave: 1 })]),
+    P62("warbringer", "Path of the Warbringer", "⚔️", "Relentless offense", [
+      N62("Brute Force", "+10% damage", { dmg: 0.10 }),
+      N62("Battle Hunger", "Heal 8% of damage dealt · unlocks your Alt Ability", { steal: 0.08, alt: 1 }),
+      N62("War Cry", "Ultimate meter charges 30% faster, +10% damage", { meter: 0.30, dmg: 0.10 })])
+  ],
+  agile: [
+    P62("assassin", "Path of the Assassin", "🗡️", "Crits and quick kills", [
+      N62("Keen Blades", "+15% critical hit chance", { crit: 0.15 }),
+      N62("Quick Hands", "+15% attack speed · unlocks your Alt Ability", { atkspd: 0.15, alt: 1 }),
+      N62("Death Mark", "Crits deal +80%, +8% speed", { critdmg: 1, spd: 0.08 })]),
+    P62("trickster", "Path of the Trickster", "🎭", "Dashes and tricks", [
+      N62("Nimble", "Dash cooldown -30%", { dashcd: 0.30 }),
+      N62("Slip Away", "+12% speed · unlocks your Alt Ability", { spd: 0.12, alt: 1 }),
+      N62("Phantom Reflex", "Dash cooldown -20% more, +10% damage", { dashcd: 0.20, dmg: 0.10 })]),
+    P62("venomancer", "Path of the Venomancer", "🐍", "Poisons and drains", [
+      N62("Poison Coat", "Hits poison enemies", { venom: 1 }),
+      N62("Leech Touch", "Heal 8% of damage dealt · unlocks your Alt Ability", { steal: 0.08, alt: 1 }),
+      N62("Toxic Mastery", "+20% damage to poisoned enemies", { mark: 0.20, venom: 1 })])
+  ],
+  block: [
+    P62("core", "Path of the Core", "🔷", "Power up your core", [
+      N62("Core Charge", "+10% damage", { dmg: 0.10 }),
+      N62("Core Pulse", "+10% HP · unlocks Core Overdrive", { hp: 0.10, alt: 1 }),
+      N62("Core Overload", "+15% damage and +20% knockback", { dmg: 0.15, kb: 0.20 })]),
+    P62("shell", "Path of the Shell", "🛡️", "Tough defensive shell", [
+      N62("Hard Shell", "+12% HP", { hp: 0.12 }),
+      N62("Reflective Coat", "Take 10% less damage · unlocks Core Overdrive", { armor: 0.10, alt: 1 }),
+      N62("Fortress", "Attackers take damage back (thorns), +8% HP", { thorns: 0.25, hp: 0.08 })]),
+    P62("surge", "Path of the Surge", "⚡", "Speed and energy", [
+      N62("Momentum", "+10% speed", { spd: 0.10 }),
+      N62("Overcharge", "Ultimate meter charges 30% faster · unlocks Core Overdrive", { meter: 0.30, alt: 1 }),
+      N62("Hyper Surge", "+15% attack speed, dash cooldown -20%", { atkspd: 0.15, dashcd: 0.20 })])
+  ],
+  shadow: [
+    P62("phantom", "Path of the Phantom", "👻", "Vanish and strike", [
+      N62("Ghost Step", "Dash cooldown -30%", { dashcd: 0.30 }),
+      N62("Haunting", "+10% damage · unlocks your Alt Ability", { dmg: 0.10, alt: 1 }),
+      N62("Phantom Finale", "+15% attack speed, +10% crit chance", { atkspd: 0.15, crit: 0.10 })]),
+    P62("showman", "Path of the Showman", "🎪", "Flashy stage power", [
+      N62("Encore", "Ultimate meter charges 30% faster", { meter: 0.30 }),
+      N62("Spotlight", "+12% damage · unlocks your Alt Ability", { dmg: 0.12, alt: 1 }),
+      N62("Grand Finale", "Super Form lasts +3s, +10% damage", { super: 3, dmg: 0.10 })]),
+    P62("trickmask", "Path of the Masked Trickster", "🎭", "Tricky knockbacks", [
+      N62("Stage Push", "+25% knockback", { kb: 0.25 }),
+      N62("Mask Trick", "+10% speed · unlocks your Alt Ability", { spd: 0.10, alt: 1 }),
+      N62("Crowd Goes Wild", "Every 3rd hit releases a shockwave", { shockwave: 1 })])
+  ],
+  chaos: [
+    P62("wildcard", "Path of the Wildcard", "🎲", "Random power surges", [
+      N62("Lucky Roll", "+10% crit chance", { crit: 0.10 }),
+      N62("Wild Card", "+10% damage · unlocks your Alt Ability", { dmg: 0.10, alt: 1 }),
+      N62("Jackpot", "+20% damage, +10% speed", { dmg: 0.20, spd: 0.10 })]),
+    P62("glitch", "Path of the Glitch", "👾", "Glitchy speed", [
+      N62("Fast Forward", "+15% attack speed", { atkspd: 0.15 }),
+      N62("Skip Frame", "Dash cooldown -30% · unlocks your Alt Ability", { dashcd: 0.30, alt: 1 }),
+      N62("System Crash", "Hits shock-stun sometimes, +10% damage", { shockstun: 1, dmg: 0.10 })]),
+    P62("mvp", "Path of the MVP", "🏀", "All-star athlete (Blake!)", [
+      N62("Fast Break", "+10% speed", { spd: 0.10 }),
+      N62("Court Vision", "Heal 8% of damage dealt · unlocks your Alt Ability", { steal: 0.08, alt: 1 }),
+      N62("Game Winner", "+15% damage and Ultimate meter +25%", { dmg: 0.15, meter: 0.25 })])
+  ],
+  gold: [
+    P62("tycoon", "Path of the Tycoon", "💰", "Greedy power", [
+      N62("Coin Toss", "+10% damage", { dmg: 0.10 }),
+      N62("Gold Rush", "Ultimate meter charges 25% faster · unlocks Gold Magnet", { meter: 0.25, alt: 1 }),
+      N62("Midas Touch", "Hits turn foes slower, +12% damage", { frost: 1, dmg: 0.12 })]),
+    P62("hoarder", "Path of the Hoarder", "🏦", "Tough and rich", [
+      N62("Gold Armor", "+12% HP", { hp: 0.12 }),
+      N62("Vault", "Take 10% less damage · unlocks Gold Magnet", { armor: 0.10, alt: 1 }),
+      N62("Dragon's Hoard", "Heal 10% of damage dealt", { steal: 0.10, hp: 0.08 })]),
+    P62("specter", "Path of the Specter", "👻", "Haunted chains", [
+      N62("Chilling Chains", "Hits slow enemies", { frost: 1 }),
+      N62("Haunted Dash", "Dash cooldown -25% · unlocks Gold Magnet", { dashcd: 0.25, alt: 1 }),
+      N62("Cursed Gold", "+20% damage to slowed enemies", { mark: 0.20 })])
+  ],
+  thorn: [
+    P62("thornking", "Path of the Thorn King", "🌹", "Spikes and thorns", [
+      N62("Briar Skin", "Attackers take thorns damage", { thorns: 0.20 }),
+      N62("Thorny Grip", "Hits slow enemies · unlocks Vine Snare", { frost: 1, alt: 1 }),
+      N62("Crown of Thorns", "Thorns +30%, +10% HP", { thorns: 0.30, hp: 0.10 })]),
+    P62("grove", "Path of the Grove", "🌳", "Nature's resilience", [
+      N62("Deep Roots", "+12% HP", { hp: 0.12 }),
+      N62("Regrowth", "Heal 8% of damage dealt · unlocks Vine Snare", { steal: 0.08, alt: 1 }),
+      N62("Ancient Grove", "+15% HP, take 8% less damage", { hp: 0.15, armor: 0.08 })]),
+    P62("venomvine", "Path of the Venom Vine", "🐍", "Poisonous vines", [
+      N62("Poison Ivy", "Hits poison enemies", { venom: 1 }),
+      N62("Vine Lash", "+20% knockback · unlocks Vine Snare", { kb: 0.20, alt: 1 }),
+      N62("Toxic Bloom", "+20% damage to poisoned enemies, +8% damage", { mark: 0.20, dmg: 0.08 })])
+  ],
+  god: [
+    P62("radiant", "Path of the Radiant", "☀️", "Holy light", [
+      N62("Holy Light", "+10% damage", { dmg: 0.10 }),
+      N62("Blessing", "Heal 8% of damage dealt · unlocks Eclipse Pulse", { steal: 0.08, alt: 1 }),
+      N62("Divine Radiance", "Super Form +3s, +12% damage", { super: 3, dmg: 0.12 })]),
+    P62("void", "Path of the Void", "🌑", "Dark power", [
+      N62("Dark Touch", "Hits burn with dark fire", { burn: 1 }),
+      N62("Void Pull", "+20% knockback · unlocks Eclipse Pulse", { kb: 0.20, alt: 1 }),
+      N62("Eclipse", "Below 40% HP, deal +35% damage", { rage: 0.35 })]),
+    P62("balance", "Path of Balance", "☯️", "Light and dark in harmony", [
+      N62("Harmony", "+8% HP and +5% damage", { hp: 0.08, dmg: 0.05 }),
+      N62("Equilibrium", "Ultimate meter charges 30% faster · unlocks Eclipse Pulse", { meter: 0.30, alt: 1 }),
+      N62("Perfect Balance", "Take 10% less damage, +10% speed", { armor: 0.10, spd: 0.10 })])
+  ],
+  astral: [
+    P62("starcaller", "Path of the Starcaller", "🌠", "Calling down stars", [
+      N62("Starfire", "Hits burn", { burn: 1 }),
+      N62("Starfall Mastery", "+12% damage · unlocks Starfall", { dmg: 0.12, alt: 1 }),
+      N62("Supernova", "Every 3rd hit releases a shockwave", { shockwave: 1 })]),
+    P62("cosmos", "Path of the Cosmos", "🌌", "Cosmic endurance", [
+      N62("Cosmic Body", "+12% HP", { hp: 0.12 }),
+      N62("Nebula Veil", "Take 10% less damage · unlocks Starfall", { armor: 0.10, alt: 1 }),
+      N62("Galactic Core", "+15% HP, heal 8% of damage dealt", { hp: 0.15, steal: 0.08 })]),
+    P62("comet", "Path of the Comet", "☄️", "Comet speed", [
+      N62("Comet Tail", "+10% speed", { spd: 0.10 }),
+      N62("Warp Speed", "Ultimate meter charges 30% faster · unlocks Starfall", { meter: 0.30, alt: 1 }),
+      N62("Meteor Rush", "+15% attack speed, dash cooldown -20%", { atkspd: 0.15, dashcd: 0.20 })])
+  ]
+};
+const PATH_TEMPLATE_BY_ID = {
+  sword: "blade", katana: "blade", rapier: "blade", scimitar: "blade",
+  bow: "bow", crossbow: "bow",
+  wizard: "magic", staff: "magic", scroll: "magic", grimoire: "magic", orb: "magic",
+  shotgun: "shotgun", obsidianwarrior: "obsidian", infinity: "infinity",
+  willymask: "shadow", johnrandom: "chaos", greedy: "gold", splake: "thorn", godduality: "god", astralsovereign: "astral"
+};
+const HEAVY_IDS = ["hammer", "axe", "club", "scythe", "flail", "lance", "spear", "trident", "shield"];
+function pathTemplateFor(ch) {
+  if (!ch) return "agile";
+  if (PATH_TEMPLATE_BY_ID[ch.id]) return PATH_TEMPLATE_BY_ID[ch.id];
+  if (ch.custom) {
+    const w = ch.weapon;
+    if (["sword", "katana", "rapier", "scimitar"].indexOf(w) >= 0) return "blade";
+    if (["bow", "crossbow", "shotgun"].indexOf(w) >= 0) return "bow";
+    if (["staff", "orb", "grimoire", "scroll"].indexOf(w) >= 0) return "magic";
+    if (HEAVY_IDS.indexOf(w) >= 0) return "heavy";
+    return "agile";
+  }
+  if (ch.group === "block") return "block";
+  if (HEAVY_IDS.indexOf(ch.id) >= 0) return "heavy";
+  return "agile";
+}
+// paths for a unit; tier-2 node is renamed to the unit's real Alt Ability
+function pathsFor(ch) {
+  const tpl = PATH_TEMPLATES[pathTemplateFor(ch)];
+  let ab = null; try { ab = altAbilityFor(ch); } catch (e) {}
+  return tpl.map(function (p) {
+    return { id: p.id, name: p.name, icon: p.icon, desc: p.desc, nodes: p.nodes.map(function (n, i) {
+      let d = n.d;
+      if (i === 1 && ab) d = d.replace(/unlocks [^·]*$/, "unlocks Alt: " + ab.name).replace(/unlocks (your Alt Ability|Whirlwind Dash Alt|Triple Volley|Arcane Blink|Heavy Slug|Magma Geyser|Mini-Blade Orbit|Seismic Smash|Core Overdrive|Gold Magnet|Vine Snare|Eclipse Pulse|Starfall)/, "unlocks Alt: " + ab.name);
+      return { n: n.n, d: d, fx: n.fx };
+    }) };
+  });
+}
+
+// ---------- save state ----------
+function pathState(id) {
+  if (!ACC.paths || typeof ACC.paths !== "object") ACC.paths = {};
+  const s = ACC.paths[id] || (ACC.paths[id] = { path: null, lv: 0 });
+  s.lv = Math.max(0, Math.min(3, s.lv | 0));
+  return s;
+}
+function pathNodeCost(level) { return { sp: 2 + level * 2, gems: 10 + level * 15 }; }
+function pathLocked(ch, pathId) { const s = pathState(ch.id); return !!s.path && s.path !== pathId; }
+function buyPathNode(chId, pathId) {
+  const ch = CHAR_BY_ID[chId]; if (!ch) return false;
+  const s = pathState(chId);
+  if (s.path && s.path !== pathId) { v6Toast("🔒 Locked until Rebirth!", "#ff4757"); return false; }
+  if (s.path === pathId && s.lv >= 3) return false;
+  const lv = s.path === pathId ? s.lv : 0;
+  const c = pathNodeCost(lv);
+  if (ACC.skillPts >= c.sp) ACC.skillPts -= c.sp; else if (ACC.gems >= c.gems) ACC.gems -= c.gems; else { v6Toast("Need " + c.sp + " ✨ or " + c.gems + " 💎", "#ff4757"); return false; }
+  s.path = pathId; s.lv = lv + 1;
+  saveAcc(); playSFX("unlock");
+  return true;
+}
+function resetPathsAll() { ACC.paths = {}; ACC.skills = {}; }
+
+// Rebirth resets chosen paths & unit skill trees
+const _doRebirth_p62 = doRebirth;
+doRebirth = function () { const ok = _doRebirth_p62(); if (ok) { resetPathsAll(); saveAcc(); } return ok; };
+
+// Alt ability unlocked by Tier 2 of the chosen path (old alt branch still counts)
+const _altUnlockedFor_p62 = altUnlockedFor;
+altUnlockedFor = function (ch, ctrl) {
+  if (_altUnlockedFor_p62(ch, ctrl)) return true;
+  if (!ch) return false;
+  if (MATCH.cfg && MATCH.cfg.sandbox && SB.altAll) return true;
+  if (!(ctrl === "p1" || ctrl === "p2")) return false;
+  try { const s = pathState(ch.id); return !!s.path && s.lv >= 2; } catch (e) { return false; }
+};
+
+// ---------- apply path effects ----------
+function activePathFx(id) {
+  const ch = CHAR_BY_ID[id]; if (!ch) return null;
+  const s = pathState(id); if (!s.path || s.lv < 1) return null;
+  const p = pathsFor(ch).filter(function (x) { return x.id === s.path; })[0]; if (!p) return null;
+  const fx = {};
+  for (let i = 0; i < s.lv; i++) { const e = p.nodes[i].fx; Object.keys(e).forEach(function (k) { fx[k] = (typeof e[k] === "number" && k !== "alt" ? (fx[k] || 0) + e[k] : e[k]); }); }
+  return fx;
+}
+function applyPathEffects(f) {
+  if (!f || !f.ch || !(f.ctrl === "p1" || f.ctrl === "p2")) return;
+  if (MATCH.cfg && MATCH.cfg.roguelike) return;
+  const fx = activePathFx(f.ch.id); if (!fx) return;
+  f.p62 = fx; f.p62Hits = 0;
+  if (fx.dmg) f.skillDmg = (f.skillDmg || 1) * (1 + fx.dmg);
+  if (fx.hp) { f.maxHp = Math.round(f.maxHp * (1 + fx.hp)); f.hp = f.maxHp; }
+  if (fx.spd) f.skillSpd = (f.skillSpd || 1) * (1 + fx.spd);
+  if (fx.kb) f.skillKb = (f.skillKb || 1) * (1 + fx.kb);
+  if (fx.crit) f.skillCrit = (f.skillCrit || 0) + fx.crit;
+  if (fx.super) f.superBonus = (f.superBonus || 0) + fx.super;
+}
+const _makeFighter3_p62 = makeFighter3;
+makeFighter3 = function (ch, opts) { const f = _makeFighter3_p62(ch, opts); try { applyPathEffects(f); } catch (e) { console.error("path apply", e); } return f; };
+
+const _startDash3_p62 = startDash3;
+startDash3 = function (f, world, dx, dz) {
+  const ok = _startDash3_p62(f, world, dx, dz);
+  try { if (ok && f.p62 && f.p62.dashcd) f.dashCd *= Math.max(0.4, 1 - f.p62.dashcd); } catch (e) {}
+  return ok;
+};
+
+// damage modifiers + armor + thorns
+const _v6PreDamage_p62 = v6PreDamage;
+v6PreDamage = function (fx, target, dmg) {
+  dmg = _v6PreDamage_p62(fx, target, dmg);
+  try {
+    const o = fx.owner;
+    if (o && o.p62) {
+      const e = o.p62;
+      if (e.rage && o.hp < o.maxHp * 0.4) dmg *= 1 + e.rage;
+      if (e.critdmg && fx._p62crit) dmg *= 1.15;
+      if (e.mark && (target.slowT > 0 || target.v62Venom || target.v6Burn)) dmg *= 1 + e.mark;
+    }
+    if (target && target.p62 && target.p62.armor) dmg *= 1 - Math.min(0.5, target.p62.armor);
+  } catch (e) {}
+  return dmg;
+};
+const _v6OnHit_p62 = v6OnHit;
+v6OnHit = function (fx, target, dmg) {
+  _v6OnHit_p62(fx, target, dmg);
+  try {
+    const o = fx.owner; if (!o || !target || dmg <= 0) return;
+    if (o.p62) {
+      const e = o.p62;
+      if (e.steal && !o.ko) o.hp = Math.min(o.maxHp, o.hp + dmg * e.steal);
+      if (e.burn) target.v6Burn = { t: e.burnUp ? 3.2 : 2.0, dps: e.burnUp ? 2.4 : 1.6, owner: o };
+      if (e.venom) { target.v62Venom = { t: 3.0, dps: 1.3, owner: o }; }
+      if (e.frost) target.slowT = Math.max(target.slowT, 1.4);
+      if (e.shockstun && Math.random() < 0.2 && target.ultT < 0) target.stunT = Math.max(target.stunT, 0.35);
+      if (e.shockwave) { o.p62Hits = (o.p62Hits || 0) + 1; if (o.p62Hits % 3 === 0 && MATCH.world) MATCH.world.fx.push(fxBase3(o, "wave", { x: o.pos.x, z: o.pos.z, speed: 10, h: 0.8, life: 0.45, both: true, dmg: GAME_DATA.attackDamage * 0.6, extraKb: 8 })); }
+    }
+    if (target.p62) {
+      if (target.p62.thorns && !o.ko && !fx.thorn) { o.hp = Math.max(1, o.hp - dmg * target.p62.thorns); burst3(MATCH.world, o.pos.x, o.pos.y + 1, o.pos.z, 6, { col: "#7bed9f", spd: 4, life: 0.3 }); }
+      if (target.p62.noslow) target.slowT = 0;
+    }
+  } catch (e) { console.error("path hit", e); }
+};
+
+// per-frame: attack speed, meter, venom, multishot/range, beyblade
+const _stepFighterMatch_p62 = stepFighterMatch;
+stepFighterMatch = function (f, inp, dt) {
+  const e = f.p62;
+  const before = f.atkT;
+  _stepFighterMatch_p62(f, inp, dt);
+  try {
+    if (e && e.atkspd && f.atkT > 0 && before >= 0) f.atkT += dt * e.atkspd * (f.sup > 0.5 ? 1.2 : 1);
+    if (e && e.meter && !f.ko && f.ultT < 0 && f.meter < GAME_DATA.meterMax) f.meter = Math.min(GAME_DATA.meterMax, f.meter + dt * 2.2 * e.meter / 0.3);
+    if (f.v62Venom && !f.ko) { const v = f.v62Venom; v.t -= dt; f.hp = Math.max(1, f.hp - v.dps * dt); if (v.t <= 0) f.v62Venom = null; if (MATCH.world && Math.random() < 0.25) burst3(MATCH.world, f.pos.x, f.pos.y + 1, f.pos.z, 1, { col: "#a3ff12", spd: 1.5, life: 0.3 }); }
+  } catch (er) {}
+};
+// multishot + range + beyblade upgrades: watch new fx
+const _stepMatch_p62 = stepMatch;
+stepMatch = function (dt) {
+  const w = MATCH.world, n0 = w && w.fx ? w.fx.length : 0;
+  _stepMatch_p62(dt);
+  try {
+    if (!w || !w.fx) return;
+    for (let i = n0; i < w.fx.length; i++) {
+      const fx = w.fx[i], o = fx && fx.owner;
+      if (!o || !o.p62 || fx._p62seen) continue;
+      fx._p62seen = true;
+      if (fx.type === "proj") {
+        if (o.p62.range) { fx.life += 0.6; if (fx.vx) { fx.vx *= 1.2; fx.vz *= 1.2; } }
+        if (o.p62.multishot && !fx._p62extra && o.ultT < 0) {
+          const a = Math.atan2(fx.vz, fx.vx) + 0.16, sp = Math.hypot(fx.vx, fx.vz);
+          const cp = Object.assign({}, fx, { vx: Math.cos(a) * sp, vz: Math.sin(a) * sp, _p62extra: true, _p62seen: true, lastHit: {}, obj: null });
+          w.fx.push(cp);
+        }
+      }
+      if (fx.type === "beyblade" && o.p62.bey && !fx._p62bey) { fx._p62bey = true; fx.dur += 1.2 * o.p62.bey; fx.hitEvery = Math.max(0.18, fx.hitEvery - 0.04 * o.p62.bey); }
+    }
+
+  } catch (e) {}
+};
+// orbit path: longer mini-blade orbit
+const _tryAltAbility_p62 = tryAltAbility;
+tryAltAbility = function (f) {
+  const ok = _tryAltAbility_p62(f);
+  try { if (ok && f.altOrbit && f.p62 && f.p62.orbit) f.altOrbit.t += 1.5; if (ok && f.p62 && f.p62.altUp) f.altCd *= 0.7; } catch (e) {}
+  return ok;
+};
+
+// ============================================================
+//  Inline Skill Tree & Paths inside the character preview panel
+// ============================================================
+function pathTreeHtml(ch) {
+  const s = pathState(ch.id), paths = pathsFor(ch);
+  let h = '<div class="p62-tree"><div class="p62-head">🌳 <b>Skill Tree & Paths</b> <small>✨ ' + ACC.skillPts + " · 💎 " + ACC.gems + "</small></div>";
+  h += '<div class="p62-note">' + (s.path ? "Chosen: <b>" + paths.filter(function (p) { return p.id === s.path; }).map(function (p) { return p.icon + " " + p.name; }).join("") + "</b> · other paths 🔒 Locked until Rebirth" : "Picking a path locks the other paths on this unit until you Rebirth!") + "</div>";
+  paths.forEach(function (p) {
+    const locked = pathLocked(ch, p.id), chosen = s.path === p.id, lv = chosen ? s.lv : 0;
+    h += '<div class="p62-path' + (locked ? " locked" : "") + (chosen ? " chosen" : "") + '"><div class="p62-pname">' + p.icon + " <b>" + p.name + "</b>" + (locked ? ' <span class="p62-lk">🔒 Locked until Rebirth</span>' : chosen ? ' <span class="p62-ok">✅ ' + lv + "/3</span>" : "") + "</div><small class=\"p62-desc\">" + p.desc + "</small><div class=\"p62-nodes\">";
+    p.nodes.forEach(function (n, i) {
+      const owned = lv > i, next = !locked && lv === i && (chosen || !s.path);
+      const c = pathNodeCost(i);
+      h += '<div class="p62-node' + (owned ? " owned" : next ? " next" : "") + '"><b>' + (owned ? "✅ " : locked ? "🔒 " : "") + "T" + (i + 1) + " " + n.n + "</b><small>" + n.d + "</small>" +
+        (next ? '<button type="button" class="go" data-p62buy="' + p.id + '">' + (i === 0 && !s.path ? "Choose · " : "") + c.sp + " ✨ / " + c.gems + " 💎</button>" : owned ? "" : "<small>" + (locked ? "🔒 Locked until Rebirth" : "🔒") + "</small>") + "</div>";
+    });
+    h += "</div></div>";
+  });
+  return h + "</div>";
+}
+function renderPathTree(ch) {
+  const card = v6El("unit-preview"); if (!card) return;
+  let box = v6El("up-paths");
+  if (!box) { box = document.createElement("div"); box.id = "up-paths"; card.appendChild(box); }
+  box.innerHTML = pathTreeHtml(ch);
+  box.querySelectorAll("[data-p62buy]").forEach(function (b) {
+    b.onclick = function (ev) {
+      ev.stopPropagation();
+      const s = pathState(ch.id), wasNew = !s.path;
+      if (buyPathNode(ch.id, b.dataset.p62buy)) {
+        if (wasNew) v6Toast("Path chosen! Other paths are 🔒 locked until Rebirth.", "#ffd32a", 3000);
+        renderPathTree(ch);
+        try { showUnitPreviewStatsOnly(ch); } catch (e) {}
+      }
+    };
+  });
+}
+function showUnitPreviewStatsOnly(ch) {
+  const ab = altAbilityFor(ch), altOn = altUnlockedFor(ch, "p1") || (MATCH.cfg && false);
+  const line = document.querySelector("#up-stats .up-line:last-child");
+  if (line && line.innerHTML.indexOf("Alt (E)") >= 0) line.innerHTML = ab.icon + " <b>Alt (E):</b> " + v6Esc(ab.name) + (unitSkills(ch.id).alt >= 1 || (pathState(ch.id).path && pathState(ch.id).lv >= 2) ? " ✅" : " 🔒 <small>Tier 2 of a Path</small>");
+}
+const _showUnitPreview_p62 = showUnitPreview;
+showUnitPreview = function (ch) {
+  _showUnitPreview_p62(ch);
+  try {
+    renderPathTree(ch);
+    showUnitPreviewStatsOnly(ch);
+    const sb = document.querySelector('#up-btns [data-up="skills"]');
+    if (sb) sb.onclick = function () { const b = v6El("up-paths"); if (b) b.scrollIntoView({ behavior: "smooth", block: "nearest" }); };
+  } catch (e) { console.error("path tree", e); }
+};
+
+// Skill Trees panel: show the same paths (replaces old 3-branch view)
+uiSkills = function () {
+  const id = V6_PANEL.skillUnit || V6_PANEL.skillChar, ch = CHAR_BY_ID[id] || CHARACTERS[0];
+  V6_PANEL.skillUnit = ch.id;
+  return '<h3>🌳 Unit Skill Trees & Paths</h3><div class="v6-row"><label>Unit: <select id="sk-char62">' + unitOptions(ch.id, true) + "</select></label></div>" + pathTreeHtml(ch);
+};
+document.addEventListener("change", function (e) { if (e.target && e.target.id === "sk-char62") { V6_PANEL.skillUnit = e.target.value; renderV6Panel(); } });
+document.addEventListener("click", function (e) {
+  const b = e.target.closest ? e.target.closest("#v6-panel [data-p62buy]") : null; if (!b) return;
+  const id = V6_PANEL.skillUnit; if (buyPathNode(id, b.dataset.p62buy)) renderV6Panel();
+});
+
+// ===== rogue_v62.js =====
+// ============================================================
+//  v6.2 ROGUELIKE EXPANSION: 6 classes, difficulty tiers, endless,
+//  branching next-room choices, shrine / merchant, 16+ relics
+// ============================================================
+ROGUE_CLASSES.assassin = { name: "Assassin", icon: "🗡️", units: ["dagger", "shuriken", "katana", "boots"], desc: "Speed, crits & backstabs" };
+ROGUE_CLASSES.juggernaut = { name: "Juggernaut", icon: "🗿", units: ["grower", "hammer", "club", "slammy"], desc: "Huge HP, thorns & shockwaves" };
+
+// expanded permanent class trees (6-7 nodes incl. Capstone)
+ROGUE_TREE.striker = ROGUE_TREE.striker.concat([
+  { id: "swift", name: "Swift Strikes", d: "+6% speed per level", max: 2, cost: 2 },
+  { id: "crit", name: "Keen Edge", d: "+8% crit chance per level", max: 2, cost: 3 },
+  { id: "cap_striker", name: "👑 Capstone: Combo Master", d: "Every 4th hit deals double damage", max: 1, cost: 8 }]);
+ROGUE_TREE.ranger = ROGUE_TREE.ranger.concat([
+  { id: "eagle", name: "Eagle Eye", d: "+8% crit chance per level", max: 2, cost: 3 },
+  { id: "swift", name: "Fleet Footed", d: "+6% speed per level", max: 2, cost: 2 },
+  { id: "cap_ranger", name: "👑 Capstone: Rain of Arrows", d: "25% chance a shot splits into 2", max: 1, cost: 8 }]);
+ROGUE_TREE.arcane = ROGUE_TREE.arcane.concat([
+  { id: "focus", name: "Arcane Focus", d: "Ultimate charges faster", max: 2, cost: 3 },
+  { id: "swift", name: "Mana Flow", d: "+6% speed per level", max: 2, cost: 2 },
+  { id: "cap_arcane", name: "👑 Capstone: Arcane Echo", d: "30% chance hits explode in a small blast", max: 1, cost: 8 }]);
+ROGUE_TREE.vanguard = ROGUE_TREE.vanguard.concat([
+  { id: "thorns", name: "Spiked Armor", d: "Attackers take 15% damage back per level", max: 2, cost: 3 },
+  { id: "vamp", name: "Battle Recovery", d: "Heal 5% of damage dealt per level", max: 2, cost: 2 },
+  { id: "cap_vanguard", name: "👑 Capstone: Fortress", d: "Take 20% less damage", max: 1, cost: 8 }]);
+ROGUE_TREE.assassin = [
+  { id: "crit", name: "Deadly Precision", d: "+10% crit chance per level", max: 3, cost: 2 },
+  { id: "swift", name: "Shadow Speed", d: "+7% speed per level", max: 3, cost: 2 },
+  { id: "ddash", name: "Shadow Dash", d: "Dash cooldown -25% per level", max: 2, cost: 3 },
+  { id: "backstab", name: "Backstab", d: "+20% damage per level when hitting from behind", max: 2, cost: 3 },
+  { id: "vamp", name: "Leech Blades", d: "Heal 6% of damage dealt per level", max: 2, cost: 3 },
+  { id: "second", name: "Smoke Escape", d: "Survive a KO once per run with 40% HP", max: 1, cost: 5 },
+  { id: "cap_assassin", name: "👑 Capstone: Death Mark", d: "Crits deal triple damage instead of +60%", max: 1, cost: 8 }];
+ROGUE_TREE.juggernaut = [
+  { id: "tank", name: "Giant Body", d: "+15% HP per level", max: 3, cost: 2 },
+  { id: "thorns", name: "Thorn Aura", d: "Attackers take 20% damage back per level", max: 3, cost: 3 },
+  { id: "meteor", name: "Seismic Landing", d: "Landing after a jump makes a shockwave", max: 1, cost: 3 },
+  { id: "boss", name: "Boss Slayer", d: "+25% damage to bosses per level", max: 2, cost: 3 },
+  { id: "armor", name: "Thick Skin", d: "Take 6% less damage per level", max: 2, cost: 3 },
+  { id: "second", name: "Unbreakable", d: "Survive a KO once per run with 40% HP", max: 1, cost: 5 },
+  { id: "cap_juggernaut", name: "👑 Capstone: Titan's Wrath", d: "Shockwaves on every landing + 25% knockback", max: 1, cost: 8 }];
+
+const _applyRogueSkills_r62 = applyRogueSkills;
+applyRogueSkills = function (f, cls) {
+  _applyRogueSkills_r62(f, cls);
+  try {
+    if (!f || !cls) return;
+    f.rg = f.rg || { cls: cls };
+    const lv = function (id) { return rogueNodeLv(cls, id); };
+    f.rg.crit = lv("crit"); f.rg.backstab = lv("backstab"); f.rg.thorns = lv("thorns"); f.rg.armorN = lv("armor");
+    f.rg.combo = lv("cap_striker") > 0; f.rg.split = lv("cap_ranger") > 0; f.rg.echo = lv("cap_arcane") > 0;
+    f.rg.fortress = lv("cap_vanguard") > 0; f.rg.deathmark = lv("cap_assassin") > 0; f.rg.titan = lv("cap_juggernaut") > 0;
+    f.rg.focus = lv("focus");
+    if (lv("swift")) f.skillSpd = (f.skillSpd || 1) * (1 + (cls === "assassin" ? 0.07 : 0.06) * lv("swift"));
+    if (f.rg.crit) f.skillCrit = (f.skillCrit || 0) + (cls === "assassin" ? 0.10 : 0.08) * f.rg.crit;
+    if (f.rg.titan) { f.rg.meteor = true; f.skillKb = (f.skillKb || 1) * 1.25; }
+    if (cls === "juggernaut") { f.maxHp = Math.round(f.maxHp * 1.2); f.hp = f.maxHp; }
+    if (cls === "assassin") f.skillSpd = (f.skillSpd || 1) * 1.1;
+  } catch (e) { console.error("rogue skills 62", e); }
+};
+
+// ---------- 16+ relics ----------
+function rel62(id, name, d, apply) { return { id: id, name: name, d: d, apply: apply }; }
+const RELICS62 = [
+  rel62("vampirefangs", "🧛 Vampire Fangs", "Heal 12% of damage dealt", function (f) { f.rg = f.rg || {}; f.rg.vamp = (f.rg.vamp || 0) + 0.12; }),
+  rel62("chainlightning", "⚡ Chain Lightning", "Hits can zap a nearby extra enemy", function (f) { f.rg = f.rg || {}; f.rg.chain = (f.rg.chain || 0) + 1; }),
+  rel62("berserkerblood", "😡 Berserker Blood", "Below 40% HP, deal +40% damage", function (f) { f.rl = f.rl || {}; f.rl.rage = 0.40; }),
+  rel62("giantslayer", "🗡️ Giant Slayer", "+40% damage to bosses & elites", function (f) { f.rl = f.rl || {}; f.rl.giant = 0.40; }),
+  rel62("frostaura", "❄️ Frost Aura", "Enemies near you are slowed", function (f) { f.rl = f.rl || {}; f.rl.frost = (f.rl.frost || 0) + 1; }),
+  rel62("meteorboots", "☄️ Meteor Boots", "Landing after a jump makes a shockwave", function (f) { f.rg = f.rg || {}; f.rg.meteor = true; }),
+  rel62("phoenix", "🔥 Phoenix Feather", "1 free revive per run!", function (f) { if (!ROGUE.phoenixUsed && !ROGUE.phoenix) ROGUE.phoenix = 1; }),
+  rel62("overclock", "🌟 Overclocked Ult", "Ultimate meter charges 50% faster", function (f) { f.rl = f.rl || {}; f.rl.ult = (f.rl.ult || 0) + 1; }),
+  rel62("twinstrike", "✌️ Twin Strike", "25% chance to hit twice", function (f) { f.rl = f.rl || {}; f.rl.twin = (f.rl.twin || 0) + 1; }),
+  rel62("golden greed", "💰 Golden Greed", "+1 bonus Gold per kill", function (f) { ROGUE.greed = ROGUE.relics.filter(function (r) { return r.id === "goldengreed"; }).length; }),
+  rel62("thornsshell", "🌵 Thorns Shell", "Attackers take 25% damage back", function (f) { f.rl = f.rl || {}; f.rl.thorns = (f.rl.thorns || 0) + 0.25; }),
+  rel62("swiftwind", "💨 Swift Wind", "+15% speed", function (f) { f.skillSpd = (f.skillSpd || 1) * 1.15; }),
+  rel62("titanheart", "💗 Titan Heart", "+30% max HP & heal", function (f) { f.maxHp = Math.round(f.maxHp * 1.3); f.hp = f.maxHp; }),
+  rel62("venomedge", "🐍 Venom Edge", "Hits poison enemies", function (f) { f.rl = f.rl || {}; f.rl.venom = 1; }),
+  rel62("arcanesurge", "🔮 Arcane Surge", "+20% damage", function (f) { f.skillDmg = (f.skillDmg || 1) * 1.20; }),
+  rel62("clover", "🍀 Lucky Clover", "+15% crit chance", function (f) { f.skillCrit = (f.skillCrit || 0) + 0.15; })
+];
+// fix id with space
+RELICS62[9].id = "goldengreed";
+RELICS62.forEach(function (r) { if (!RELICS.some(function (x) { return x.id === r.id; })) RELICS.push(r); });
+function relicById62(id) { return RELICS.filter(function (r) { return r.id === id; })[0]; }
+
+// ---------- difficulty ----------
+const ROGUE_DIFFS = { normal: { name: "Normal", icon: "🙂", mult: 1, enemy: 1 }, hard: { name: "Hard", icon: "😓", mult: 1.5, enemy: 1.3 }, nightmare: { name: "Nightmare", icon: "💀", mult: 2.25, enemy: 1.65 } };
+if (!V6_PANEL.rogueDiff) V6_PANEL.rogueDiff = "normal";
+
+const _startRoguelike_r62 = startRoguelike;
+startRoguelike = function (cls, ch) {
+  ROGUE.diff = V6_PANEL.rogueDiff || "normal"; ROGUE.gold = 0; ROGUE.phoenix = 0; ROGUE.phoenixUsed = false; ROGUE.greed = 0; ROGUE.endless = false; ROGUE.stage = 1;
+  ROGUE.nextType = "combat"; ROGUE.pendingUlt = 0; ROGUE.roomType = "combat";
+  _startRoguelike_r62(cls, ch);
+};
+
+// room specs by type
+rogueWaveSpecs = function (room) {
+  const ids = ["sword", "bow", "spear", "axe", "dagger", "katana", "hammer", "scythe"];
+  const diff = ROGUE_DIFFS[ROGUE.diff || "normal"].enemy;
+  const depth = room + ((ROGUE.stage || 1) - 1) * 6;
+  const type = ROGUE.roomType || "combat";
+  if (type === "boss") return [{ id: "grower", name: "ROGUE TITAN BOSS", hp: 3.2 * diff + depth * 0.1, dmg: 1.05 * diff, boss: true, scale: 1.6 }];
+  const n = Math.min(5, 1 + Math.floor(depth / 1.5) + (depth > 2 ? 1 : 0) + (type === "elite" ? 1 : 0));
+  const arr = [];
+  for (let i = 0; i < n; i++) arr.push({ id: ids[(depth * 3 + i * 2) % ids.length], hp: (0.8 + depth * 0.14) * diff * (type === "elite" ? 1.35 : 1), dmg: (0.75 + depth * 0.06) * diff * (type === "elite" ? 1.2 : 1), elite: type === "elite" });
+  if (type === "elite") arr.push({ id: "slammy", name: "ELITE SLAMMY", hp: 1.8 * diff, dmg: 1.0 * diff, elite: true, scale: 1.2 });
+  return arr;
+};
+
+// apply run bonuses after room launch
+const _launchRogueRoom_r62 = launchRogueRoom;
+launchRogueRoom = function () {
+  _launchRogueRoom_r62();
+  try {
+    const p1 = MATCH.fighters.find(function (f) { return f.ctrl === "p1"; });
+    if (p1) {
+      if (ROGUE.maxHpBonus) { p1.maxHp = Math.round(p1.maxHp * (1 + ROGUE.maxHpBonus)); p1.hp = Math.min(p1.maxHp, p1.hp + p1.maxHp * ROGUE.maxHpBonus); }
+      if (ROGUE.pendingUlt) { p1.meter = Math.min(GAME_DATA.meterMax, p1.meter + GAME_DATA.meterMax * ROGUE.pendingUlt); ROGUE.pendingUlt = 0; }
+    }
+    updateRogueHud();
+  } catch (e) { console.error("rogue launch 62", e); }
+};
+updateRogueHud = function () {
+  const el = v6El("d-hud"); if (!el || !ROGUE.active || MODE3 !== "match") return;
+  el.style.display = "flex";
+  const dd = ROGUE_DIFFS[ROGUE.diff || "normal"];
+  el.innerHTML = "<b>🌀 ROGUELIKE · " + ROGUE_CLASSES[ROGUE.cls].icon + " " + ROGUE_CLASSES[ROGUE.cls].name + "</b><span>" + dd.icon + " " + dd.name + "</span><span>Room " + (ROGUE.room + 1) + (ROGUE.endless ? " · ♾️ Endless" : "/" + ROGUE.rooms) + "</span><span>💰 " + (ROGUE.gold || 0) + "</span>" + (ROGUE.phoenix ? "<span>🔥 x" + ROGUE.phoenix + "</span>" : "") + "<span>Relics: " + (ROGUE.relics.map(function (r) { return r.name.split(" ")[0]; }).join(" ") || "none") + "</span>";
+};
+
+function roguePtsAward(base) { const m = ROGUE_DIFFS[ROGUE.diff || "normal"].mult; const v = Math.round(base * m * 10) / 10; ACC.roguePts = Math.round((ACC.roguePts + v) * 10) / 10; ROGUE.ptsEarned = Math.round((ROGUE.ptsEarned + v) * 10) / 10; }
+
+// ---------- room clear -> choose next room ----------
+onRogueEnd = function (w) {
+  const p1 = MATCH.fighters.find(function (f) { return f.ctrl === "p1"; });
+  if (w === 0) {
+    ROGUE.hpRatio = p1 ? Math.max(0.3, p1.hp / p1.maxHp) : 1;
+    const kills = MATCH.fighters.filter(function (f) { return f.team === 1; }).length;
+    ROGUE.kills += kills;
+    ROGUE.gold = (ROGUE.gold || 0) + kills * (2 + (ROGUE.greed || 0)) + 3;
+    const elite = ROGUE.roomType === "elite";
+    roguePtsAward(elite ? 2 : 1);
+    ROGUE.room++;
+    if (ROGUE.roomType === "boss") {
+      if (ROGUE.endless) { ROGUE.stage = (ROGUE.stage || 1) + 1; saveAcc(); showNextRoomChoices(true); return; }
+      finishRogue(true); return;
+    }
+    saveAcc();
+    showNextRoomChoices(false);
+  } else {
+    if (ROGUE.phoenix > 0) { ROGUE.phoenix--; ROGUE.hpRatio = 0.5; v6Toast("🔥 Phoenix Feather revived you!", "#ff9f43", 2500); showNextRoomChoices(false, true); return; }
+    finishRogue(false);
+  }
+};
+
+function nextRoomOptions() {
+  const roomsLeft = ROGUE.rooms - 1 - ROGUE.room; // rooms before boss
+  const idx = ROGUE.endless ? ((ROGUE.room - ROGUE.rooms) % 6) : ROGUE.room;
+  if (ROGUE.endless ? idx >= 5 : ROGUE.room >= ROGUE.rooms - 1) return ["boss"];
+  const pool = ["combat", "elite", "shrine", "merchant"];
+  const opts = ["combat"];
+  const others = pool.slice(1).sort(function () { return Math.random() - 0.5; });
+  opts.push(others[0]); if (Math.random() < 0.7) opts.push(others[1]);
+  return opts;
+}
+const ROOM_CARDS = {
+  combat: { icon: "⚔️", name: "Combat Room", d: "Standard wave + Relic pick" },
+  elite: { icon: "💀", name: "Elite Room", d: "Tougher enemies · 2x Roguelike Points · Rare Relic" },
+  shrine: { icon: "✨", name: "Shrine / Rest", d: "Heal 60% HP, Free Relic, or +50% Ult Charge" },
+  merchant: { icon: "🛒", name: "Merchant", d: "Spend run Gold on Relics, Max HP or Heal" },
+  boss: { icon: "👑", name: "Boss Room", d: "Final room of this stage!" }
+};
+function rogueOverlay() {
+  let el = v6El("v62-rooms");
+  if (!el) { el = document.createElement("div"); el.id = "v62-rooms"; el.className = "v6-modal"; document.body.appendChild(el); }
+  return el;
+}
+function showNextRoomChoices(afterBoss, retry) {
+  const el = rogueOverlay(); el.style.display = "flex";
+  let opts = nextRoomOptions();
+  let title = "🗺️ Choose Your Path!";
+  let extra = "";
+  if (afterBoss) { opts = nextRoomOptions(); title = "♾️ Endless Mode — Stage " + ROGUE.stage + "!"; }
+  el.innerHTML = '<div class="v6-card"><h2>' + title + '</h2><p class="hint">Pick the next room. 💰 Gold: ' + (ROGUE.gold || 0) + " · 🌀 Points: " + ACC.roguePts + '</p><div class="v62-roomcards">' +
+    opts.map(function (t) { const c = ROOM_CARDS[t]; return '<button data-room="' + t + '"><span class="rc-ic">' + c.icon + "</span><b>" + c.name + "</b><small>" + c.d + "</small></button>"; }).join("") + "</div>" + extra + "</div>";
+  el.querySelectorAll("[data-room]").forEach(function (b) { b.onclick = function () { el.style.display = "none"; enterRogueRoomType(b.dataset.room); }; });
+}
+function enterRogueRoomType(type) {
+  ROGUE.roomType = type;
+  if (type === "shrine") { showShrine(); return; }
+  if (type === "merchant") { showMerchant(); return; }
+  if (type === "combat" || type === "elite") { ROGUE.relicAfter = type; }
+  launchRogueRoom();
+}
+// combat/elite: relic pick happens after clearing -> handled by replacing relic flow in showNextRoomChoices? Simpler: show relic pick BEFORE next-room choice.
+const _showNextRoomChoices_r = showNextRoomChoices;
+showNextRoomChoices = function (afterBoss, retry) {
+  if (!retry && (ROGUE.relicAfter === "combat" || ROGUE.relicAfter === "elite" || ROGUE.relicAfter === "boss" || ROGUE.roomType === "combat" || ROGUE.roomType === "elite" || ROGUE.roomType === "boss") && ROGUE.room > 0 && !afterBoss) {
+    const rare = ROGUE.roomType === "elite";
+    ROGUE.relicAfter = null;
+    showRogueRelicPick62(rare, function () { _showNextRoomChoices_r(afterBoss, retry); });
+    return;
+  }
+  ROGUE.relicAfter = null;
+  _showNextRoomChoices_r(afterBoss, retry);
+};
+function showRogueRelicPick62(rare, done) {
+  const pool = RELICS.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 3);
+  const el = v6El("v6-relic"); if (!el) { done(); return; }
+  el.style.display = "flex";
+  el.querySelector("h2") && (el.querySelector("h2").textContent = rare ? "💎 Rare Relic! Choose one" : "🎁 Choose a Relic!");
+  el.querySelector(".v6-relic-opts").innerHTML = pool.map(function (r) { return '<button data-relic="' + r.id + '"><b>' + r.name + "</b><small>" + r.d + "</small></button>"; }).join("");
+  el.querySelectorAll("[data-relic]").forEach(function (b) { b.onclick = function () { const r = relicById62(b.dataset.relic); if (r) ROGUE.relics.push(r); el.style.display = "none"; done(); }; });
+}
+// old relic pick is no longer called by onRogueEnd
+
+function showShrine() {
+  const el = rogueOverlay(); el.style.display = "flex";
+  el.innerHTML = '<div class="v6-card"><h2>✨ Shrine / Rest</h2><p class="hint">Choose one blessing.</p><div class="v62-roomcards">' +
+    '<button data-shrine="heal"><span class="rc-ic">❤️</span><b>Heal 60% HP</b></button>' +
+    '<button data-shrine="relic"><span class="rc-ic">🎁</span><b>Free Relic</b></button>' +
+    '<button data-shrine="ult"><span class="rc-ic">🌟</span><b>+50% Ult Charge</b></button></div></div>';
+  el.querySelectorAll("[data-shrine]").forEach(function (b) { b.onclick = function () {
+    const k = b.dataset.shrine;
+    if (k === "heal") { ROGUE.hpRatio = Math.min(1, (ROGUE.hpRatio || 1) + 0.6); el.style.display = "none"; showNextRoomChoices(false, true); }
+    else if (k === "ult") { ROGUE.pendingUlt = 0.5; el.style.display = "none"; showNextRoomChoices(false, true); }
+    else { el.style.display = "none"; showRogueRelicPick62(false, function () { showNextRoomChoices(false, true); }); }
+  }; });
+}
+function showMerchant() {
+  const el = rogueOverlay(); el.style.display = "flex";
+  const offers = RELICS.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 3);
+  const gold = ROGUE.gold || 0;
+  el.innerHTML = '<div class="v6-card"><h2>🛒 Merchant</h2><p class="hint">💰 Gold: <b id="merch-gold">' + gold + '</b></p><div class="v62-roomcards">' +
+    offers.map(function (r) { return '<button data-buy="' + r.id + '" data-cost="12"' + (gold < 12 ? " disabled" : "") + '><b>' + r.name + "</b><small>" + r.d + "</small><small>💰 12</small></button>"; }).join("") +
+    '<button data-buy="maxhp" data-cost="10"' + (gold < 10 ? " disabled" : "") + '><span class="rc-ic">💗</span><b>+20% Max HP</b><small>💰 10</small></button>' +
+    '<button data-buy="heal" data-cost="6"' + (gold < 6 ? " disabled" : "") + '><span class="rc-ic">❤️</span><b>Heal 50%</b><small>💰 6</small></button>' +
+    '</div><div class="v6-row center"><button id="merch-leave" class="go">Leave ▶</button></div></div>';
+  el.querySelectorAll("[data-buy]").forEach(function (b) { b.onclick = function () {
+    const cost = +b.dataset.cost; if ((ROGUE.gold || 0) < cost) return;
+    ROGUE.gold -= cost;
+    const k = b.dataset.buy;
+    if (k === "maxhp") ROGUE.maxHpBonus = (ROGUE.maxHpBonus || 0) + 0.2;
+    else if (k === "heal") ROGUE.hpRatio = Math.min(1, (ROGUE.hpRatio || 1) + 0.5);
+    else { const r = relicById62(k); if (r) ROGUE.relics.push(r); }
+    playSFX("coins"); showMerchant();
+  }; });
+  v6El("merch-leave").onclick = function () { el.style.display = "none"; showNextRoomChoices(false, true); };
+}
+
+// ---------- finish: offer Endless ----------
+const _finishRogue_r62 = finishRogue;
+finishRogue = function (won) {
+  if (won && !ROGUE.endless) {
+    ROGUE.awaitChoice = true;
+    const el = rogueOverlay(); el.style.display = "flex";
+    el.innerHTML = '<div class="v6-card"><h2>👑 Boss Defeated!</h2><p class="hint">Keep going in Endless Mode or finish your run?</p><div class="v6-row center"><button id="rg-endless" class="go">♾️ Continue: Endless Mode</button><button id="rg-finish">🏁 Finish Run</button></div></div>';
+    v6El("rg-endless").onclick = function () { el.style.display = "none"; ROGUE.endless = true; ROGUE.stage = 2; ROGUE.awaitChoice = false; showNextRoomChoices(true); };
+    v6El("rg-finish").onclick = function () { el.style.display = "none"; ROGUE.awaitChoice = false; _finishRogue_r62(true); };
+    return;
+  }
+  _finishRogue_r62(won);
+};
+
+// ---------- relic/class combat effects ----------
+const _v6PreDamage_r62 = v6PreDamage;
+v6PreDamage = function (fx, target, dmg) {
+  dmg = _v6PreDamage_r62(fx, target, dmg);
+  try {
+    const o = fx.owner; if (!o || !target) return dmg;
+    if (o.rl) {
+      if (o.rl.rage && o.hp < o.maxHp * 0.4) dmg *= 1 + o.rl.rage;
+      if (o.rl.giant && (target.isBoss || target.elite || (target.maxHp > 180))) dmg *= 1 + o.rl.giant;
+      if (o.rl.twin && Math.random() < 0.25) { dmg *= 2; if (MATCH.world) v6FloatText(MATCH.world, target.pos.x, target.pos.y + 3.2, target.pos.z, "TWIN!", "#74f9ff"); }
+    }
+    if (o.rg) {
+      if (o.rg.backstab) { const toOwner = Math.atan2(o.pos.z - target.pos.z, o.pos.x - target.pos.x); const face = Math.atan2(target.fwd.z, target.fwd.x); if (Math.abs(Math.atan2(Math.sin(toOwner - face), Math.cos(toOwner - face))) > 2.0) dmg *= 1 + 0.2 * o.rg.backstab; }
+      if (o.rg.combo) { o.rg.comboN = (o.rg.comboN || 0) + 1; if (o.rg.comboN % 4 === 0) dmg *= 2; }
+    }
+    if (target.rg && target.rg.armorN) dmg *= 1 - 0.06 * target.rg.armorN;
+    if (target.rg && target.rg.fortress) dmg *= 0.8;
+  } catch (e) {}
+  return dmg;
+};
+const _v6OnHit_r62 = v6OnHit;
+v6OnHit = function (fx, target, dmg) {
+  _v6OnHit_r62(fx, target, dmg);
+  try {
+    const o = fx.owner; if (!o || !target || dmg <= 0) return;
+    if (o.rl && o.rl.venom) target.v62Venom = { t: 3.0, dps: 1.4, owner: o };
+    if (o.rg && o.rg.echo && !fx.echo && Math.random() < 0.3 && MATCH.world) MATCH.world.fx.push(fxBase3(o, "boom", { x: target.pos.x, y: 0.8, z: target.pos.z, r: 2.2, life: 0.35, col: "#a78bfa", dmg: dmg * 0.4, echo: true }));
+    if (target.rl && target.rl.thorns && !o.ko && !fx.thorn) o.hp = Math.max(1, o.hp - dmg * target.rl.thorns);
+    if (target.rg && target.rg.thorns && !o.ko && !fx.thorn) o.hp = Math.max(1, o.hp - dmg * 0.2 * target.rg.thorns * (target.rg.cls === "juggernaut" ? 1 : 0.75));
+  } catch (e) {}
+};
+// phoenix handled at run end; also catch mid-room KO
+const _v6BeforeKO_r62 = v6BeforeKO;
+v6BeforeKO = function (target, owner) {
+  _v6BeforeKO_r62(target, owner);
+};
+
+const _stepFighterMatch_r62 = stepFighterMatch;
+stepFighterMatch = function (f, inp, dt) {
+  _stepFighterMatch_r62(f, inp, dt);
+  try {
+    if (f.rl && f.rl.ult && !f.ko && f.ultT < 0 && f.meter < GAME_DATA.meterMax) f.meter = Math.min(GAME_DATA.meterMax, f.meter + dt * 3 * f.rl.ult);
+    if (f.rg && f.rg.focus && !f.ko && f.ultT < 0 && f.meter < GAME_DATA.meterMax) f.meter = Math.min(GAME_DATA.meterMax, f.meter + dt * 1.5 * f.rg.focus);
+    if (f.rl && f.rl.frost && MATCH.world && !f.ko) {
+      f._frostT = (f._frostT || 0) - dt;
+      if (f._frostT <= 0) { f._frostT = 0.5; MATCH.fighters.forEach(function (t) { if (t.team !== f.team && !t.ko && Math.hypot(t.pos.x - f.pos.x, t.pos.z - f.pos.z) < 3.5) t.slowT = Math.max(t.slowT, 0.7); }); burst3(MATCH.world, f.pos.x, 0.3, f.pos.z, 3, { col: "#bfe9ff", spd: 2, life: 0.4 }); }
+    }
+  } catch (e) {}
+};
+
+// split shot capstone: ranger
+const _stepMatch_r62 = stepMatch;
+stepMatch = function (dt) {
+  const w = MATCH.world, n0 = w && w.fx ? w.fx.length : 0;
+  _stepMatch_r62(dt);
+  try {
+    if (!w || !w.fx) return;
+    for (let i = n0; i < w.fx.length; i++) {
+      const fx = w.fx[i], o = fx && fx.owner;
+      if (!fx || fx.type !== "proj" || !o || !o.rg || !o.rg.split || fx._r62 || fx._p62extra) continue;
+      fx._r62 = true;
+      if (Math.random() < 0.25) { const a = Math.atan2(fx.vz, fx.vx) + 0.18, sp = Math.hypot(fx.vx, fx.vz); w.fx.push(Object.assign({}, fx, { vx: Math.cos(a) * sp, vz: Math.sin(a) * sp, _r62: true, _p62extra: true, lastHit: {}, obj: null })); }
+    }
+  } catch (e) {}
+};
+
+// ---------- Roguelike panel: difficulty selector ----------
+const _uiRogue_r62 = uiRogue;
+uiRogue = function () {
+  let h = _uiRogue_r62();
+  const cur = V6_PANEL.rogueDiff || "normal";
+  const sel = '<div class="v6-row v62-diff"><span class="lbl">Difficulty:</span>' + Object.keys(ROGUE_DIFFS).map(function (k) { const d = ROGUE_DIFFS[k]; return '<button data-r62diff="' + k + '" class="' + (cur === k ? "on" : "") + '">' + d.icon + " " + d.name + "<small>" + (d.mult === 1 ? "normal points" : d.mult + "x Roguelike Points") + "</small></button>"; }).join("") + '<small>♾️ Beat the Boss to unlock Endless Mode!</small></div>';
+  h = h.replace('<h4>🌳', sel + '<h4>🌳');
+  h = h.replace(/fight through \d+ escalating rooms/, "fight through escalating rooms, choose your route between rooms");
+  return h;
+};
+document.addEventListener("click", function (e) { const b = e.target.closest ? e.target.closest("[data-r62diff]") : null; if (b) { V6_PANEL.rogueDiff = b.dataset.r62diff; renderV6Panel(); } });
 </script>
 </body>
 </html>
